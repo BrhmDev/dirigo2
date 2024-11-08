@@ -20,7 +20,7 @@ std::vector<Token> Lexer::tokenize() {
             if (std::isdigit(currentChar)) {
                 // Process numbers
                 tokens.push_back(processNumber());
-            } else if (std::isalpha(currentChar) || currentChar == '_') {
+            } else if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '-' || currentChar == '.') {
                 // Process identifiers and keywords
                 tokens.push_back(processIdentifierOrKeyword());
             } else if (currentChar == '"') {
@@ -48,7 +48,8 @@ Token Lexer::processNumber() {
 
 Token Lexer::processIdentifierOrKeyword() {
     std::string value;
-        while (pos < input.size() && (std::isalnum(input[pos]) || input[pos] == '_')) {
+        while (pos < input.size() && (std::isalnum(input[pos])
+        || input[pos] == '_' || input[pos] == '.' || input[pos] == '-')) {
             value += input[pos++];
         }
 

@@ -3,4 +3,5 @@ project(MB_project)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(MB_project main.cpp)
+add_executable(MB_project main.cpp
+        source/Lexer.cpp)

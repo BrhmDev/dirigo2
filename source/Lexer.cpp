@@ -22,7 +22,14 @@ std::vector<Token> Lexer::tokenize() {
                 tokens.push_back(processNumber());
             } else if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '.') {
                 // Process identifiers and keywords
-                tokens.push_back(processIdentifierOrKeyword());
+                Token identifier = processIdentifierOrKeyword();
+                if (input[pos] == '(') {
+                    tokens.push_back(processFunctionCall(Token()));
+                }
+                else {
+                    tokens.push_back(identifier);
+                }
+
             } else if (currentChar == '"') {
                 // Process strings
                 tokens.push_back(processString());
@@ -50,9 +57,10 @@ Token Lexer::processNumber() {
 Token Lexer::processIdentifierOrKeyword() {
     std::string value;
         while (pos < input.size() && (std::isalnum(input[pos])
-        || input[pos] == '_' || input[pos] == '.' || input[pos] == '-')) {
+        || input[pos] == '_' || input[pos] == '.')) {
             value += input[pos++];
         }
+
 
         if (std::regex_match(value, keywordRegex)) {
             return {TokenType::KEYWORD, value, line};
@@ -81,5 +89,11 @@ Token Lexer::processDelimiter() {
     std::string value(1, input[pos]);
         pos++;
         return {TokenType::DELIMITER, value, line};
+}
+
+Token Lexer::processFunctionCall(Token identifier) {
+    // To be implemented
+    // Process arguments...
+    return Token{};
 }
 

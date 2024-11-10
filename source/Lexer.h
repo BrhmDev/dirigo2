@@ -9,7 +9,7 @@
 #include <regex>
 
 enum class TokenType {
-    KEYWORD, IDENTIFIER, NUMBER, STRING, OPERATOR, DELIMITER, COMMENT, END, INVALID
+    KEYWORD, IDENTIFIER, NUMBER, STRING, OPERATOR, DELIMITER, FUNCTION_CALL, COMMENT, END, INVALID
 };
 
 struct Token {
@@ -25,9 +25,8 @@ class Lexer {
     size_t pos;
     int line;
 
-    std::regex keywordRegex{
-        R"(\b(if|for|endif|endfor|make|copy|move|delete)\b)"
-    };
+    std::regex keywordRegex{R"(\b(if|for|endif|endfor|make|copy|move|delete)\b)"};
+    std::regex functionRegex{R"((move|copy|delete))"};
 
 public:
     Lexer(const std::string &sourceCode)
@@ -41,6 +40,7 @@ private:
     Token processString();
     Token processOperator();
     Token processDelimiter();
+    Token processFunctionCall(Token identifier);
 
 };
 

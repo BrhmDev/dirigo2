@@ -6,6 +6,7 @@
 #define MB_PROJECT_LEXER_H
 #include <iostream>
 #include <vector>
+#include <regex>
 
 enum class TokenType {
     KEYWORD, IDENTIFIER, NUMBER, STRING, OPERATOR, DELIMITER, COMMENT, END, INVALID
@@ -19,14 +20,21 @@ struct Token {
 
 class Lexer {
     private:
+    std::vector<Token> tokens_;
     std::string input;
     size_t pos;
     int line;
+
+    std::regex keywordRegex{
+        R"(\b(if|for|endif|endfor|make|copy|move|delete)\b)"
+    };
+
 public:
     Lexer(const std::string &sourceCode)
         : input(sourceCode), pos(0), line(1) {}
 
     std::vector<Token> tokenize();
+
 private:
     Token processNumber();
     Token processIdentifierOrKeyword();

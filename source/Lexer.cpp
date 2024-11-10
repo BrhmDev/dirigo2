@@ -20,7 +20,7 @@ std::vector<Token> Lexer::tokenize() {
             if (std::isdigit(currentChar)) {
                 // Process numbers
                 tokens.push_back(processNumber());
-            } else if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '-' || currentChar == '.') {
+            } else if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '.') {
                 // Process identifiers and keywords
                 tokens.push_back(processIdentifierOrKeyword());
             } else if (currentChar == '"') {
@@ -35,6 +35,7 @@ std::vector<Token> Lexer::tokenize() {
             }
         }
         tokens.push_back({TokenType::END, "", line});
+        tokens_ = tokens;
         return tokens;
 }
 
@@ -53,8 +54,7 @@ Token Lexer::processIdentifierOrKeyword() {
             value += input[pos++];
         }
 
-        // Check if it's a keyword (could be expanded with your own set of keywords)
-        if (value == "make" || value == "if") {
+        if (std::regex_match(value, keywordRegex)) {
             return {TokenType::KEYWORD, value, line};
         } else {
             return {TokenType::IDENTIFIER, value, line};
@@ -82,3 +82,4 @@ Token Lexer::processDelimiter() {
         pos++;
         return {TokenType::DELIMITER, value, line};
 }
+

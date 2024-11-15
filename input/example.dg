@@ -1,0 +1,25 @@
+set x = 0;
+set hello = "Hello";
+set name = "Dirigo";
+
+if false then
+  print(hello);
+end
+
+if true then
+  print(name);
+end
+
+set hello_dirigo = hello + dirigo;
+print(hello_dirigo);
+
+set files = dir("/photos")
+for file in files do
+  move(file, "/photos2");
+end
+
+
+func doThing(a, b, c) then
+  print(a);
+  print(b);
+end

@@ -7,9 +7,36 @@
 #include <iostream>
 #include <vector>
 #include <regex>
+#include <set>
 
 enum class TokenType {
-    KEYWORD, IDENTIFIER, NUMBER, STRING, OPERATOR, DELIMITER, FUNCTION_CALL, COMMENT, END, INVALID
+    KEYWORD_IF,
+    KEYWORD_ELSE,
+    KEYWORD_FOR,
+    KEYWORD_SET,
+    KEYWORD_END,
+
+    IDENTIFIER,
+    NUMBER,
+    STRING,
+    LEFT_PAREN,
+    RIGHT_PAREN,
+    ARG_SEPARATOR,
+
+    OPERATOR_EQUAL,
+    OPERATOR_EQUALS,
+    OPERATOR_NOT,
+    OPERATOR_GREATER,
+    OPERATOR_LESSER,
+
+    OPERATOR_PLUS,
+    OPERATOR_MINUS,
+    OPERATOR_MULTIPLY,
+    OPERATOR_DIVIDE,
+
+    DELIMITER,
+    END,
+    INVALID
 };
 
 struct Token {
@@ -25,23 +52,20 @@ class Lexer {
     size_t pos;
     int line;
 
-    std::regex keywordRegex{R"(\b(if|for|endif|endfor|make|copy|move|delete)\b)"};
-    std::regex functionRegex{R"((move|copy|delete))"};
+    std::map<std::string, TokenType> keywordMap;
 
+    std::map<std::string, TokenType> fixedTokenMap; // map of tokens that have a fixed value
 public:
-    Lexer(const std::string &sourceCode)
-        : input(sourceCode), pos(0), line(1) {}
+    explicit Lexer(const std::string &sourceCode);
 
     std::vector<Token> tokenize();
 
 private:
-    Token processNumber();
-    Token processIdentifierOrKeyword();
-    Token processString();
-    Token processOperator();
-    Token processDelimiter();
-    Token processFunctionCall(Token identifier);
+    void processNumber();
+    void processIdentifierOrKeyword();
+    void processString();
 
+    bool processFixedToken();
 };
 
 

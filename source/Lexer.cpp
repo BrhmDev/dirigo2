@@ -5,8 +5,6 @@
 #include "Lexer.h"
 
 std::vector<Token> Lexer::tokenize() {
-     std::vector<Token> tokens;
-
         while (pos < input.size()) {
             char currentChar = input[pos];
 
@@ -18,82 +16,115 @@ std::vector<Token> Lexer::tokenize() {
             }
 
             if (std::isdigit(currentChar)) {
-                // Process numbers
-                tokens.push_back(processNumber());
-            } else if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '.') {
-                // Process identifiers and keywords
-                Token identifier = processIdentifierOrKeyword();
-                if (input[pos] == '(') {
-                    tokens.push_back(processFunctionCall(Token()));
-                }
-                else {
-                    tokens.push_back(identifier);
-                }
-
-            } else if (currentChar == '"') {
-                // Process strings
-                tokens.push_back(processString());
-            } else if (currentChar == '+' || currentChar == '-' || currentChar == '*' || currentChar == '/') {
-                // Process operators
-                tokens.push_back(processOperator());
-            } else {
-                // Handle invalid characters or delimiters
-                tokens.push_back(processDelimiter());
+                processNumber();
+                continue;
             }
+            if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '.') {
+                processIdentifierOrKeyword();
+                continue;
+            }
+            if (currentChar == '"') {
+                processString();
+                continue;
+            }
+            {
+                // Process remaining fixed tokens
+                bool found = processFixedToken();
+                if (found) continue;
+            }
+            throw std::invalid_argument("Invalid character on line: " + std::to_string(line) + ", cannot procces character: " + currentChar);
         }
-        tokens.push_back({TokenType::END, "", line});
-        tokens_ = tokens;
-        return tokens;
+        tokens_.push_back({TokenType::END, "", line});
+        return tokens_;
 }
 
-Token Lexer::processNumber() {
+void Lexer::processNumber() {
     std::string value;
         while (pos < input.size() && std::isdigit(input[pos])) {
             value += input[pos++];
         }
-        return {TokenType::NUMBER, value, line};
+        tokens_.emplace_back(TokenType::NUMBER, value, line);
 }
 
-Token Lexer::processIdentifierOrKeyword() {
+void Lexer::processIdentifierOrKeyword() {
     std::string value;
-        while (pos < input.size() && (std::isalnum(input[pos])
-        || input[pos] == '_' || input[pos] == '.')) {
-            value += input[pos++];
-        }
+    while (pos < input.size() && (std::isalnum(input[pos])
+    || input[pos] == '_' || input[pos] == '.')) {
+        value += input[pos++];
+    }
 
-
-        if (std::regex_match(value, keywordRegex)) {
-            return {TokenType::KEYWORD, value, line};
-        } else {
-            return {TokenType::IDENTIFIER, value, line};
-        }
+    if (keywordMap.contains(value)) {
+        tokens_.emplace_back(keywordMap[value], value, line);
+    } else {
+        tokens_.emplace_back(TokenType::IDENTIFIER, value, line);
+    }
 }
 
-Token Lexer::processString() {
+void Lexer::processString() {
     std::string value;
-        pos++; // Skip the opening quote
-        while (pos < input.size() && input[pos] != '"') {
-            value += input[pos++];
+    pos++; // Skip the opening quote
+    while (pos < input.size() && input[pos] != '"') {
+        value += input[pos++];
+    }
+    pos++; // Skip the closing quote
+    tokens_.emplace_back(TokenType::STRING, value, line);
+}
+
+bool Lexer::processFixedToken() {
+    TokenType type = TokenType::INVALID;
+    for (const auto &op : fixedTokenMap) {
+        bool matched = true;
+        for (int i = 0; i < op.first.length(); ++i) {
+            if (input[pos + i] != op.first[i]) {
+                matched = false;
+                break;
+            }
         }
-        pos++; // Skip the closing quote
-        return {TokenType::STRING, value, line};
+        if (matched) {
+            type = op.second;
+            pos += op.first.length();
+        }
+    }
+    if (type != TokenType::INVALID) {
+        tokens_.emplace_back(type, "", line);
+    }
+    return type != TokenType::INVALID;
 }
 
-Token Lexer::processOperator() {
-    std::string value(1, input[pos]);
-        pos++;
-        return {TokenType::OPERATOR, value, line};
-}
 
-Token Lexer::processDelimiter() {
-    std::string value(1, input[pos]);
-        pos++;
-        return {TokenType::DELIMITER, value, line};
-}
+Lexer::Lexer(const std::string &sourceCode)
+        : input(sourceCode), pos(0), line(1) {
 
-Token Lexer::processFunctionCall(Token identifier) {
-    // To be implemented
-    // Process arguments...
-    return Token{};
+    keywordMap = {
+            {"if", TokenType::KEYWORD_IF},
+            {"else", TokenType::KEYWORD_ELSE},
+            {"for", TokenType::KEYWORD_FOR},
+            {"set", TokenType::KEYWORD_SET},
+            {"end", TokenType::KEYWORD_END},
+    };
+
+    fixedTokenMap = {
+            {"=", TokenType::OPERATOR_EQUAL},
+            {"==", TokenType::OPERATOR_EQUALS},
+            {"!", TokenType::OPERATOR_NOT},
+            {">", TokenType::OPERATOR_GREATER},
+            {"<", TokenType::OPERATOR_LESSER},
+
+            {"+", TokenType::OPERATOR_PLUS},
+            {"-", TokenType::OPERATOR_MINUS},
+            {"*", TokenType::OPERATOR_MULTIPLY},
+            {"*", TokenType::OPERATOR_DIVIDE},
+
+            {"if", TokenType::KEYWORD_IF},
+            {"else", TokenType::KEYWORD_ELSE},
+            {"for", TokenType::KEYWORD_FOR},
+            {"set", TokenType::KEYWORD_SET},
+            {"end", TokenType::KEYWORD_END},
+
+            {";", TokenType::DELIMITER},
+            {"(", TokenType::LEFT_PAREN},
+            {")", TokenType::RIGHT_PAREN},
+            {",", TokenType::ARG_SEPARATOR},
+    };
 }
 

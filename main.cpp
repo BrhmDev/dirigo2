@@ -3,7 +3,7 @@
 #include "source/FileReader.h"
 
 int main() {
-    std::string inputfile = "input/test.bb";
+    std::string inputfile = "input/example.dg";
     FileReader reader(inputfile);
     reader.readFile();
     auto sourcecode = reader.getContent();

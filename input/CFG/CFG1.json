@@ -1,0 +1,19 @@
+{
+"Variables": [
+    "ARGS",
+    "ARG"
+],
+"Terminals": [
+    "IDENTIFIER",
+    "LEFT_PAREN",
+    "RIGHT_PAREN",
+    "END",
+    "ARG_SEPARATOR",
+    "STRING"
+],
+"Productions": [
+    {"head": "S", "body": ["FUNC_CALL", "END"]},
+    {"head": "FUNC_CALL", "body": ["IDENTIFIER", "LEFT_PAREN", "ARGS", "RIGHT_PAREN"]}
+],
+"Start": "S"
+}

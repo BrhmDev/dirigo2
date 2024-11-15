@@ -15,7 +15,8 @@
     {"head": "S", "body": ["FUNC_CALL", "END"]},
     {"head": "FUNC_CALL", "body": ["IDENTIFIER", "LEFT_PAREN", "ARGS", "RIGHT_PAREN"]},
     {"head": "ARGS", "body": ["ARG"]},
-    {"head": "ARGS", "body": ["ARG", "ARG_SEPARATOR", "ARG"]}
+    {"head": "ARGS", "body": ["ARG", "ARG_SEPARATOR", "ARG"]},
+    {"head": "ARG", "body": ["STRING"]}
 ],
 "Start": "S"
 }

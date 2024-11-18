@@ -14,7 +14,7 @@
 #include <fstream>
 #include "types.h"
 
-class CFG {
+class CFG1 {
 public:
 
     std::vector<Variable> variables;
@@ -23,8 +23,8 @@ public:
     std::string startsymbol;
 
 public:
-    CFG();
-    CFG(const std::string& inputfile);
+    CFG1();
+    CFG1(const std::string& inputfile);
 
     std::vector<Terminal> first(std::string symbol) const;
     std::vector<Terminal> first(std::vector<std::string> body) const;

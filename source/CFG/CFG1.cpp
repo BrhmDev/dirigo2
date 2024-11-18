@@ -2,7 +2,7 @@
 // Created by joachimverleysen on 9/24/24.
 //
 
-#include "CFG.h"
+#include "CFG1.h"
 #include "json.hpp"
 #include "ParseTable.h"
 #include <algorithm>
@@ -10,7 +10,7 @@
 using json = nlohmann::json;
 
 
-void CFG::print() {
+void CFG1::print() {
     std::string V = "V = {";
         for (int i=0; i < variables.size(); i++) {
             V += variables[i];
@@ -64,11 +64,11 @@ void CFG::print() {
 
 
 
-CFG::CFG() {
+CFG1::CFG1() {
         startsymbol = "S";
 }
 
-CFG::CFG(const std::string& inputfile) {
+CFG1::CFG1(const std::string& inputfile) {
 // inlezen uit file
     std::ifstream input(inputfile);
     json j;
@@ -103,11 +103,11 @@ CFG::CFG(const std::string& inputfile) {
 
 }
 
-bool CFG::is_terminal(Terminal t) const {
+bool CFG1::is_terminal(Terminal t) const {
     return std::find(terminals.begin(), terminals.end(), t) != terminals.end();
 }
 
-std::vector<Terminal> CFG::first(std::string symbol) const{
+std::vector<Terminal> CFG1::first(std::string symbol) const{
     std::vector<Terminal> result;
 
     if (symbol == "") {
@@ -140,7 +140,7 @@ std::vector<Terminal> CFG::first(std::string symbol) const{
 
 
 
-std::vector<Terminal> CFG::follow(std::string symbol) const{
+std::vector<Terminal> CFG1::follow(std::string symbol) const{
     std::vector<Terminal> result;
     if (symbol == startsymbol)
         result.push_back("<EOS>");
@@ -185,7 +185,7 @@ std::vector<Terminal> CFG::follow(std::string symbol) const{
 }
 
 
-void CFG::print_first() {
+void CFG1::print_first() {
     std::cout << " >> FIRST:" << std::endl;
     for (auto variable : variables) {
 
@@ -204,7 +204,7 @@ void CFG::print_first() {
     }
 }
 
-void CFG::print_follow() {
+void CFG1::print_follow() {
     std::cout << " >> FOLLOW:" << std::endl;
     for (auto variable : variables) {
 
@@ -223,7 +223,7 @@ void CFG::print_follow() {
     }
 }
 
-void CFG::ll() {
+void CFG1::ll() {
     std::cout << ">>> Building LL(1) Table" << std::endl;
     print_first();
     print_follow();
@@ -247,7 +247,7 @@ void CFG::ll() {
 
 }
 
-std::vector<Terminal> CFG::first(std::vector<std::string> body) const {
+std::vector<Terminal> CFG1::first(std::vector<std::string> body) const {
     std::vector<std::string> result;
     bool has_epsilon{true};
     for (const auto& symbol : body) {

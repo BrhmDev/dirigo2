@@ -16,3 +16,15 @@ void CFGWrapper::ll() {
 void CFGWrapper::print() {
     cfg.print();
 }
+
+FilePath CFGWrapper::_parseConfig2JSON(const std::string &inputfile) {
+    throw std::logic_error("This function is not implemented yet.");
+
+    // Generate a temporary JSON file
+        //std::filesystem
+
+    // Convert the config file to json
+
+    // Return the filepath of the JSON file
+
+}

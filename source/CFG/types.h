@@ -16,6 +16,7 @@ using ProductionBody = std::vector<std::string>;
 using Rule = std::pair<std::string, ProductionBody>;
 using Variable = std::string;
 using Terminal = std::string;
+using FilePath = std::string;
 
 struct Transition {
     std::string from;

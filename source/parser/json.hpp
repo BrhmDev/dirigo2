@@ -4442,7 +4442,7 @@ namespace detail
 
 This class implements the @ref json_sax interface and processes the SAX events
 to create a JSON value which makes it basically a DOM parser. The structure or
-hierarchy of the JSON value is managed by the stack_ `ref_stack` which contains
+hierarchy of the JSON value is managed by the stack `ref_stack` which contains
 a pointer to the respective array or object for each recursion depth.
 
 After successful parsing, the value that is passed by reference to the
@@ -4591,9 +4591,9 @@ class json_sax_dom_parser
 
   private:
     /*!
-    @invariant If the ref stack_ is empty, then the passed value will be the new
+    @invariant If the ref stack is empty, then the passed value will be the new
                root.
-    @invariant If the ref stack_ contains a value, then it is an array or an
+    @invariant If the ref stack contains a value, then it is an array or an
                object to which we can add elements
     */
     template<typename Value>
@@ -4622,7 +4622,7 @@ class json_sax_dom_parser
 
     /// the parsed JSON value
     BasicJsonType& root;
-    /// stack_ to model hierarchy of values
+    /// stack to model hierarchy of values
     std::vector<BasicJsonType*> ref_stack {};
     /// helper to hold the reference for the next object element
     BasicJsonType* object_element = nullptr;
@@ -4844,9 +4844,9 @@ class json_sax_dom_callback_parser
                start_object() SAX events, because otherwise we would call the
                callback function with an empty array or object, respectively.
 
-    @invariant If the ref stack_ is empty, then the passed value will be the new
+    @invariant If the ref stack is empty, then the passed value will be the new
                root.
-    @invariant If the ref stack_ contains a value, then it is an array or an
+    @invariant If the ref stack contains a value, then it is an array or an
                object to which we can add elements
 
     @return pair of boolean (whether value should be kept) and pointer (to the
@@ -4918,11 +4918,11 @@ class json_sax_dom_callback_parser
 
     /// the parsed JSON value
     BasicJsonType& root;
-    /// stack_ to model hierarchy of values
+    /// stack to model hierarchy of values
     std::vector<BasicJsonType*> ref_stack {};
-    /// stack_ to manage which values to keep
+    /// stack to manage which values to keep
     std::vector<bool> keep_stack {};
-    /// stack_ to manage which object keys to keep
+    /// stack to manage which object keys to keep
     std::vector<bool> key_keep_stack {};
     /// helper to hold the reference for the next object element
     BasicJsonType* object_element = nullptr;
@@ -5299,7 +5299,7 @@ class binary_reader
 
     /*!
     @brief Parses a C-style string from the BSON input.
-    @param[in, out] result  A reference to the string Variable_ where the read
+    @param[in, out] result  A reference to the string variable where the read
                             string is to be stored.
     @return `true` if the \x00-byte indicating the end of the string was
              encountered before the EOF; false` indicates an unexpected EOF.
@@ -5329,7 +5329,7 @@ class binary_reader
            input.
     @param[in] len  The length (including the zero-byte at the end) of the
                     string to be read.
-    @param[in, out] result  A reference to the string Variable_ where the read
+    @param[in, out] result  A reference to the string variable where the read
                             string is to be stored.
     @tparam NumberType The type of the length @a len
     @pre len >= 1
@@ -7359,7 +7359,7 @@ class lexer
     @return token_type::value_string if string could be successfully scanned,
             token_type::parse_error otherwise
 
-    @note In case of errors, Variable_ error_message contains a textual
+    @note In case of errors, variable error_message contains a textual
           description.
     */
     token_type scan_string()
@@ -8381,7 +8381,7 @@ scan_number_done:
 
         if (next_unget)
         {
-            // just reset the next_unget Variable_ and work with current
+            // just reset the next_unget variable and work with current
             next_unget = false;
         }
         else
@@ -8406,7 +8406,7 @@ scan_number_done:
     /*!
     @brief unget current character (read it again on next get)
 
-    We implement unget by setting Variable_ next_unget to true. The input is not
+    We implement unget by setting variable next_unget to true. The input is not
     changed - we just simulate ungetting by modifying chars_read_total,
     chars_read_current_line, and token_string. The next call to get() will
     behave as if the unget character is read again.
@@ -8624,7 +8624,7 @@ scan_number_done:
     /// raw input token string (for error messages)
     std::vector<char> token_string {};
 
-    /// buffer for Variable_-length tokens (numbers, strings)
+    /// buffer for variable-length tokens (numbers, strings)
     string_t token_buffer {};
 
     /// a description of occurred lexer errors
@@ -8821,7 +8821,7 @@ class parser
     JSON_HEDLEY_NON_NULL(2)
     bool sax_parse_internal(SAX* sax)
     {
-        // stack_ to remember the hierarchy of structured values we are parsing
+        // stack to remember the hierarchy of structured values we are parsing
         // true = array; false = object
         std::vector<bool> states;
         // value to avoid a goto (see comment where set to true)
@@ -9004,7 +9004,7 @@ class parser
             // we reached this line after we successfully parsed a value
             if (states.empty())
             {
-                // empty stack_: we reached the end of the hierarchy: done
+                // empty stack: we reached the end of the hierarchy: done
                 return true;
             }
 
@@ -9167,7 +9167,7 @@ namespace detail
 This class models an iterator for primitive JSON types (boolean, number,
 string). It's only purpose is to allow the iterator/const_iterator classes
 to "iterate" over primitive values. Internally, the iterator is modeled by
-a `difference_type` Variable_. Value begin_value (`0`) models the begin,
+a `difference_type` variable. Value begin_value (`0`) models the begin,
 end_value (`1`) models past the end.
 */
 class primitive_iterator_t
@@ -13853,7 +13853,7 @@ class serializer
                 {
                     o->write_characters("{\n", 2);
 
-                    // Variable_ to hold indentation for recursive calls
+                    // variable to hold indentation for recursive calls
                     const auto new_indent = current_indent + indent_step;
                     if (JSON_HEDLEY_UNLIKELY(indent_string.size() < new_indent))
                     {
@@ -13926,7 +13926,7 @@ class serializer
                 {
                     o->write_characters("[\n", 2);
 
-                    // Variable_ to hold indentation for recursive calls
+                    // variable to hold indentation for recursive calls
                     const auto new_indent = current_indent + indent_step;
                     if (JSON_HEDLEY_UNLIKELY(indent_string.size() < new_indent))
                     {
@@ -14686,7 +14686,7 @@ and `from_json()` (@ref adl_serializer by default)
    JSON values can be used like STL containers and provide reverse iterator
    access.
 
-@invariant The member variables_ @a m_value and @a m_type have the following
+@invariant The member variables @a m_value and @a m_type have the following
 relationship:
 - If `m_type == value_t::object`, then `m_value.object != nullptr`.
 - If `m_type == value_t::array`, then `m_value.array != nullptr`.
@@ -15101,7 +15101,7 @@ class basic_json
 
     #### String comparison
 
-    [RFC 7159](http://rfc7159.net/rfc7159) states_:
+    [RFC 7159](http://rfc7159.net/rfc7159) states:
     > Software implementations are typically required to test names of object
     > members for equality. Implementations that transform the textual
     > representation into sequences of Unicode code units and then perform the
@@ -15202,7 +15202,7 @@ class basic_json
     will be automatically be stored as @ref number_unsigned_t or @ref
     number_float_t.
 
-    [RFC 7159](http://rfc7159.net/rfc7159) further states_:
+    [RFC 7159](http://rfc7159.net/rfc7159) further states:
     > Note that when such software is used, numbers that are integers and are
     > in the range \f$[-2^{53}+1, 2^{53}-1]\f$ are interoperable in the sense
     > that implementations will agree exactly on their numeric values.
@@ -15273,7 +15273,7 @@ class basic_json
     deserialization, too large or small integer numbers will be automatically
     be stored as @ref number_integer_t or @ref number_float_t.
 
-    [RFC 7159](http://rfc7159.net/rfc7159) further states_:
+    [RFC 7159](http://rfc7159.net/rfc7159) further states:
     > Note that when such software is used, numbers that are integers and are
     > in the range \f$[-2^{53}+1, 2^{53}-1]\f$ are interoperable in the sense
     > that implementations will agree exactly on their numeric values.
@@ -15334,7 +15334,7 @@ class basic_json
 
     #### Limits
 
-    [RFC 7159](http://rfc7159.net/rfc7159) states_:
+    [RFC 7159](http://rfc7159.net/rfc7159) states:
     > This specification allows implementations to set limits on the range and
     > precision of numbers accepted. Since software that implements IEEE
     > 754-2008 binary64 (double precision) numbers is generally available and
@@ -15405,7 +15405,7 @@ class basic_json
     number    | number_float    | @ref number_float_t
     null      | null            | *no value is stored*
 
-    @note Variable_-length types (objects, arrays, and strings) are stored as
+    @note Variable-length types (objects, arrays, and strings) are stored as
     pointers. The size of the union should not exceed 64 bits if the default
     value types are used.
 
@@ -15541,10 +15541,10 @@ class basic_json
 
         void destroy(value_t t) noexcept
         {
-            // flatten the current json_value to a heap-allocated stack_
+            // flatten the current json_value to a heap-allocated stack
             std::vector<basic_json> stack;
 
-            // move the top-level items to stack_
+            // move the top-level items to stack
             if (t == value_t::array)
             {
                 stack.reserve(array->size());
@@ -15561,12 +15561,12 @@ class basic_json
 
             while (not stack.empty())
             {
-                // move the last item to local Variable_ to be processed
+                // move the last item to local variable to be processed
                 basic_json current_item(std::move(stack.back()));
                 stack.pop_back();
 
                 // if current_item is array/object, move
-                // its children to the stack_ to be processed later
+                // its children to the stack to be processed later
                 if (current_item.is_array())
                 {
                     std::move(current_item.m_value.array->begin(), current_item.m_value.array->end(),
@@ -20614,12 +20614,12 @@ class basic_json
     Serialize the given JSON value @a j to the output stream @a o. The JSON
     value will be serialized using the @ref dump member function.
 
-    - The indentation of the output can be controlled with the member Variable_
+    - The indentation of the output can be controlled with the member variable
       `width` of the output stream @a o. For instance, using the manipulator
       `std::setw(4)` on @a o sets the indentation level to `4` and the
       serialization result is the same as calling `dump(4)`.
 
-    - The indentation character can be controlled with the member Variable_
+    - The indentation character can be controlled with the member variable
       `fill` of the output stream @a o. For instance, the manipulator
       `std::setfill('\\t')` sets indentation to use a tab character rather than
       the default space character.
@@ -21010,7 +21010,7 @@ class basic_json
 
   private:
     //////////////////////
-    // member variables_ //
+    // member variables //
     //////////////////////
 
     /// the type of the current element

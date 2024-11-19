@@ -1,0 +1,73 @@
+//
+// Created by goeie on 10/6/2024.
+//
+
+#ifndef MB_CFG_H
+#define MB_CFG_H
+
+
+#include <string>
+#include <set>
+#include <map>
+#include <list>
+#include <vector>
+
+using Variable = int;
+using Terminal = int;
+
+enum class SymbolType {
+    TERMINAL,
+    VARIABLE
+};
+struct Symbol {
+    SymbolType type;
+    int value;
+};
+
+struct Production {
+
+    Variable variable;
+    std::vector<Symbol> body;
+
+    [[nodiscard]] std::string bodyAsString() const;
+};
+
+class CYKTable {
+    std::map<std::pair<int, int>, std::set<std::string>> table;
+
+public:
+    std::set<std::string>& get(int i, int j);
+
+    void print(int size);
+};
+
+class CFG {
+public:
+    std::vector<std::string> variableNames; // used for printing
+    std::vector<std::string> terminalsValues; // used for printing
+
+    std::vector<Production> productions;
+    int startVariable;
+    explicit CFG(const std::string& fileName);
+
+    [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
+        const std::vector<Production> &productions, const std::string &start);
+
+    void print();
+
+    bool accepts(const std::string &str);
+
+    int variableCount() const;
+
+private:
+    static void printCommaSeparatedList(std::vector<std::string>& list);
+
+    Variable getVariable(const std::string& name);
+
+    Terminal getTerminal(const std::string& name);
+
+    CYKTable calculateCYK(const std::string &str);
+};
+
+
+#endif //MB_CFG_H

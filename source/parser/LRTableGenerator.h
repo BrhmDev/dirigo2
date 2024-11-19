@@ -11,15 +11,17 @@
 
 
 class LRTable {
-    enum class actionType {
+    enum class ActionType {
+        NONE,
         SHIFT,
-        REDUCE
+        REDUCE,
+        ACCEPT,
     };
+
     class Action {
-    private:
-        int value;
     public:
-        actionType actionType;
+        ActionType actionType;
+        int value;
 
         [[nodiscard]] int getShift() const;
         [[nodiscard]] int getProduction() const;
@@ -31,14 +33,20 @@ class LRTable {
         std::vector<int> jumps;
 
     public:
-        Action action(int terminal);
-        int jump(int variable);
+        Action& action(int terminal);
+        int& jump(int variable);
     };
+
+public:
     std::vector<entry> entries;
 
     [[nodiscard]] int nrOfStates() const;
     Action getAction(int state, int terminal);
     int getJump(int state, int variable);
+    void setAction(int state, Terminal terminal, int newState);
+    void setSymbol(int state, Symbol symbol, int newState);
+
+    void setReduction(int state, Terminal terminal, int productionIdx);
 };
 
 class LRTableGenerator {
@@ -52,29 +60,31 @@ class LRTableGenerator {
     };
 
     struct LRState {
-        std::vector<StateProduction> productions;
+        StateProduction stateProduction; // every state can be uniquely identified by its first production
 
 
         bool operator==(const LRState& rhs) const;
     };
 
-    using LRTransitionTable = std::map<LRState, std::vector<std::pair<Symbol, LRState>>>;
+    // using LRTransitionTable = std::map<LRState, std::vector<std::pair<Symbol, LRState>>>;
 
     CFG cfg;
-    LRTransitionTable transitionTable;
+    // LRTransitionTable transitionTable;
+    LRTable lrTable;
     std::vector<LRState> states;
     int stateCount;
-    std::vector<std::vector<Production>> variableToProductions;
-    std::vector<std::vector<Production>> variableToLeftMostProductions;
+    std::vector<std::vector<int>> variableToProductions;
+    std::vector<std::vector<int>> variableToLeftMostProductions;
 
     LRTable generateTable(CFG& cfg);
 
     void generateTable(int state);
 
-    void
-    getLeftMostProductionsRecursive(std::vector<Production> &result, std::set<Variable> &variablesChecked, Symbol s);
+    std::vector<int> getLeftMostProductions(Symbol s);
 
-    std::vector<Production> getLeftMostProductions(Symbol s);
+    void getLeftMostProductionsRecursive(std::vector<int> &result, std::set<Variable> &variablesChecked, Symbol s);
+
+    int generateTable(StateProduction &stateProduction);
 };
 
 

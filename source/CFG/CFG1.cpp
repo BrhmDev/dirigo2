@@ -3,8 +3,6 @@
 //
 
 #include "CFG1.h"
-#include "json.hpp"
-#include "ParseTable.h"
 #include <algorithm>
 
 using json = nlohmann::json;
@@ -266,8 +264,3 @@ std::vector<Terminal> CFG1::first(std::vector<std::string> body) const {
         result.push_back("");
     return result;
 }
-
-
-
-
-

@@ -13,6 +13,8 @@
 #include <iostream>
 #include <fstream>
 #include "types.h"
+#include "json.hpp"
+#include "ParseTable.h"
 
 class CFG1 {
 public:

@@ -11,13 +11,13 @@
 
 
 class LRTable {
+public:
     enum class ActionType {
         NONE,
         SHIFT,
         REDUCE,
         ACCEPT,
     };
-
     class Action {
     public:
         ActionType actionType;

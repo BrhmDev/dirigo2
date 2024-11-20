@@ -10,7 +10,9 @@
 #include "CFG.h"
 
 
+using State = size_t;
 class LRTable {
+
     enum class ActionType {
         NONE,
         SHIFT,
@@ -22,33 +24,35 @@ class LRTable {
     public:
         ActionType actionType;
         int value;
+        static Action shift(State state);
 
-        [[nodiscard]] int getShift() const;
+        [[nodiscard]] State getShift() const;
         [[nodiscard]] int getProduction() const;
     };
 
     struct entry {
     private:
         std::vector<Action> actions;
-        std::vector<int> gotos;
+        std::vector<State> gotos;
 
     public:
-        Action& action(int terminal);
-        int& gotoVariable(int variable);
+        Action& action(Terminal terminal);
+        State& gotoVariable(Variable variable);
     };
 
 public:
     std::vector<entry> entries;
 
     [[nodiscard]] int nrOfStates() const;
-    Action getAction(int state, int terminal);
-    int getJump(int state, int variable);
-    void setAction(int state, Terminal terminal, int newState);
-    void setSymbol(int state, Symbol symbol, int newState);
+    Action getAction(State state, Terminal terminal);
+    State getGoto(State state, Variable variable);
+    void setAction(State state, Terminal terminal, State newState);
+    void setSymbol(State state, Symbol symbol, State newState);
 
-    void setReduction(int state, Terminal terminal, int productionIdx);
+    void setReduction(State state, Terminal terminal, int productionIdx);
 
-    void setReductions(int state, const std::set<Terminal> &terminals, int productionIdx);
+    void setReductions(State state, const std::set<Terminal> &terminals, int productionIdx);
+
 };
 
 class LRTableGenerator {
@@ -78,10 +82,7 @@ private:
     std::vector<std::vector<int>> variableToLeftMostProductions;
     std::set<Variable> nullableVariables;
 
-    std::vector<int> getLeftMostProductions(Symbol s);
-
-    void getLeftMostProductionsRecursive(std::vector<int> &result, std::set<Variable> &variablesChecked, Symbol s);
-
+    std::map<Variable, std::set<Terminal>> firstMap;
 
     std::set<Terminal> first(int i, const std::vector<Symbol> &symbols, const std::set<Terminal> &defaultAhead);
 
@@ -99,6 +100,8 @@ private:
 
 public:
     LRTable generateTable(CFG& cfg);
+
+    void precomputeFirst();
 };
 
 

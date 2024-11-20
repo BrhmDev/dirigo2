@@ -60,6 +60,8 @@ public:
 
     int variableCount() const;
 
+    int addVarialbe(const std::string& name);
+    int addProduction(const Production& p);
 private:
     static void printCommaSeparatedList(std::vector<std::string>& list);
 

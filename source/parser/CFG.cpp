@@ -139,6 +139,16 @@ int CFG::variableCount() const {
     return variableNames.size();
 }
 
+int CFG::addVarialbe(const std::string &name) {
+    variableNames.emplace_back(name);
+    return variableCount() - 1;
+}
+
+int CFG::addProduction(const Production &p) {
+    productions.emplace_back(p);
+    return productions.size() - 1;
+}
+
 
 // Production::Production(const std::string& basicString, const std::vector<std::string>& vector1) {
 //     variable = basicString;

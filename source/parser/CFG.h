@@ -22,6 +22,8 @@ enum class SymbolType {
 struct Symbol {
     SymbolType type;
     int value;
+
+    bool operator==(const Symbol& rhs) const;
 };
 
 struct Production {
@@ -48,6 +50,8 @@ public:
 
     std::vector<Production> productions;
     int startVariable;
+    Symbol epsilonVariable = {SymbolType::VARIABLE, 0};
+
     explicit CFG(const std::string& fileName);
 
     [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,

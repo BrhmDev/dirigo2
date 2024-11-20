@@ -163,3 +163,7 @@ void CYKTable::print(int size) {
         std::cout << std::endl;
     }
 }
+
+bool Symbol::operator==(const Symbol &rhs) const {
+    return type == rhs.type && value == rhs.value;
+}

@@ -47,6 +47,8 @@ public:
     void setSymbol(int state, Symbol symbol, int newState);
 
     void setReduction(int state, Terminal terminal, int productionIdx);
+
+    void setReductions(int state, const std::set<Terminal> &terminals, int productionIdx);
 };
 
 class LRTableGenerator {
@@ -54,7 +56,7 @@ class LRTableGenerator {
     public:
         int dotIdx;
         int production;
-        std::vector<Terminal> lookAhead;
+        std::set<Terminal> lookAhead;
 
         bool operator==(const StateProduction& rhs) const;
     };
@@ -75,6 +77,7 @@ class LRTableGenerator {
     int stateCount;
     std::vector<std::vector<int>> variableToProductions;
     std::vector<std::vector<int>> variableToLeftMostProductions;
+    std::set<Variable> nullableVariables;
 
     LRTable generateTable(CFG& cfg);
 
@@ -84,7 +87,20 @@ class LRTableGenerator {
 
     void getLeftMostProductionsRecursive(std::vector<int> &result, std::set<Variable> &variablesChecked, Symbol s);
 
-    int generateTable(StateProduction &stateProduction);
+    int generateState(StateProduction &stateProduction);
+
+
+
+    std::set<Terminal> first(int i, const std::vector<Symbol> &symbols, const std::set<Terminal> &defaultAhead);
+
+
+    void
+    first(int i, const std::vector<Symbol> &symbols, std::set<Terminal> &result,
+          const std::set<Terminal> &defaultAhead);
+
+    int generateState(const StateProduction &stateProduction);
+
+    int generateState(int currentState, const StateProduction &stateProduction);
 };
 
 

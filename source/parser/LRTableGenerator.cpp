@@ -50,6 +50,12 @@ void LRTable::setReduction(int state, Terminal terminal, int productionIdx) {
     entries[state].action(terminal) = {ActionType::REDUCE, productionIdx};
 }
 
+void LRTable::setReductions(int state, const std::set<Terminal>& terminals, int productionIdx) {
+    for (const Terminal &t: terminals) {
+        setReduction(state, t, productionIdx);
+    }
+}
+
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
     cfg = cfg;
     // transitionTable = LRTransitionTable();
@@ -67,44 +73,89 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
         variableToLeftMostProductions[v] = getLeftMostProductions({SymbolType::VARIABLE, v});
     }
 
-    generateTable(0);
-}
-std::vector<Terminal> first(std::vector<Symbol> symbols, LRS) {
-
-}
-
-int LRTableGenerator::generateTable(StateProduction& stateProduction) {
-    LRState stateID;
-    int currentState = stateCount++;
-    Production cfgProduction = cfg.productions[stateProduction.production];
-    Symbol nextSymbol = cfgProduction.body[stateProduction.dotIdx];
-    if (stateProduction.dotIdx >= cfgProduction.body.size()) {
-        lrTable.setReduction(currentState, , stateProduction.production);
-    }
-
-    stateID.stateProduction = stateProduction;
-    if (nextSymbol.type == SymbolType::VARIABLE) {
-        for (const auto &productionIdx : variableToLeftMostProductions[nextSymbol.value]) {
-            auto production = cfg.productions[productionIdx];
-            if (production.body.empty()) continue;
-            StateProduction newStateProduction = {1, productionIdx}; // calc lookahead too
-
-            auto it = std::find(states.begin(), states.end(), LRState {newStateProduction});
-            int newState = -1;
-            bool alreadyExisted = false;
-            if (it != states.end()) {
-                newState = it - states.begin();
-                alreadyExisted = true;
-            } else {
-                newState = generateTable(newStateProduction);
+    nullableVariables = std::set<Variable>();
+    for (int i = 0; i < cfg.variableCount(); ++i) {
+        for (const auto &productionIdx : variableToProductions[i]) {
+            if (cfg.productions[productionIdx].body.empty()) {
+                nullableVariables.emplace(i);
+                break;
             }
-            Symbol leftMostSymbol = production.body[0];
-            lrTable.setSymbol(currentState, leftMostSymbol, newState);
-
         }
     }
 
+    generateTable(0);
+}
+std::set<Terminal> LRTableGenerator::first(int i, const std::vector<Symbol>& symbols, const std::set<Terminal>& defaultAhead) {
+    std::set<Terminal> result;
+    first(i, symbols, result, defaultAhead);
+    return result;
+}
 
+void LRTableGenerator::first(int i, const std::vector<Symbol>& symbols, std::set<Terminal>& result,const std::set<Terminal>& defaultAhead) {
+    if (i >= symbols.size() + 1) return;
+    if (symbols[0].type == SymbolType::TERMINAL) {
+        result.emplace(symbols[0].value);
+        return;
+    }
+
+    bool nullable = false;
+    for (const auto &productionIdx : variableToLeftMostProductions[symbols[i].value]) {
+        auto production = cfg.productions[productionIdx];
+        if (production.body.empty()) {
+            nullable = true;
+            continue;
+        }
+        if (production.body[0].type == SymbolType::TERMINAL) {
+            result.emplace(production.body[0].value);
+        }
+    }
+    if (nullable && i == symbols.size() - 1) {
+        result.insert(defaultAhead.begin(), defaultAhead.end());
+    } else if (nullable && std::find(symbols.begin(), symbols.begin() + i, symbols[i]) == symbols.end()) {
+        first(i + 1, symbols, result);
+    }
+}
+
+int LRTableGenerator::generateState(int currentState, const StateProduction& stateProduction) {
+    LRState stateID {stateProduction};
+    Production cfgProduction = cfg.productions[stateProduction.production];
+    Symbol nextSymbol = cfgProduction.body[stateProduction.dotIdx];
+
+    if (stateProduction.dotIdx >= cfgProduction.body.size()) {
+        lrTable.setReductions(currentState, stateProduction.lookAhead, stateProduction.production);
+    }
+
+    if (nextSymbol.type == SymbolType::VARIABLE) {
+        std::set<Terminal> ahead = first(stateProduction.dotIdx + 1, cfgProduction.body, stateProduction.lookAhead);
+
+        for (const auto &newProductionIdx : variableToProductions[nextSymbol.value]) {
+            auto newCfgProduction = cfg.productions[newProductionIdx];
+            if (newCfgProduction.body.empty()) {
+                // reduce
+                lrTable.setReductions(currentState, ahead, newProductionIdx);
+            } else {
+                auto leftMostSymbol = cfgProduction.body[0];
+
+                // add transition to new state
+                int newState = -1;
+                StateProduction newStateProduction = {1, newProductionIdx, ahead};
+                auto it = std::find(states.begin(), states.end(), LRState {newStateProduction});
+                if (it != states.end()) {
+                    newState = it - states.begin();
+                } else {
+                    newState = stateCount++;
+                    generateState(newState, newStateProduction);
+                }
+                lrTable.setSymbol(currentState, leftMostSymbol, newState);
+
+                if (leftMostSymbol.type == SymbolType::VARIABLE) {
+                    // continue generatign rest of current state
+                    generateState(currentState, StateProduction {0, newProductionIdx, ahead});
+                }
+            }
+        }
+
+    }
 }
 
 

@@ -24,6 +24,13 @@ CFG::CFG(const std::string& fileName) {
         std::vector<Symbol> symbols;
         for (const auto &item: body) {
             SymbolType type = std::find(variableNames.begin(), variableNames.end(), item) != variableNames.end() ? SymbolType::VARIABLE : SymbolType::TERMINAL;
+            int value;
+            if (type == SymbolType::VARIABLE) {
+                value = std::find(variableNames.begin(), variableNames.end(), item) - variableNames.begin();
+            } else {
+                value = std::find(terminalsValues.begin(),terminalsValues.end(), item) - terminalsValues.begin();
+            }
+            symbols.emplace_back(type, value);
         }
         Production production(getVariable(head), symbols);
         productions.emplace_back(production);
@@ -86,39 +93,39 @@ std::string Production::bodyAsString() const {
     return result.substr(0, result.length() - 1);
 }
 
-bool CFG::accepts(const std::string& str) {
-    auto table = calculateCYK(str);
-    table.print(str.length());
-    auto topEntry = table.get(0, str.length() -1);
-    bool result = topEntry.find(start) != topEntry.end();
-    std::cout << (result ? "true" : "false") << std::endl;
-    return result;
-}
+// bool CFG::accepts(const std::string& str) {
+//     auto table = calculateCYK(str);
+//     table.print(str.length());
+//     auto topEntry = table.get(0, str.length() -1);
+//     bool result = topEntry.find(start) != topEntry.end();
+//     std::cout << (result ? "true" : "false") << std::endl;
+//     return result;
+// }
 
-CYKTable CFG::calculateCYK(const std::string& str) {
-    CYKTable table;
-    for (int length = 1; length <= str.length(); ++length) {
-        for (int start = 0; start + length <= str.length(); start++) {
-            int end = start + length - 1;
-            auto& tableEntry = table.get(start, end);
-            for (const auto &production: productions) {
-                if (start == end) {
-                    if (production.body[0][0] == str[start] && production.body.size() == 1) {
-                        tableEntry.emplace(production.variable);
-                    }
-                    continue;
-                }
-                for (int k = start; k < end; k++) {
-                   if (table.get(start, k).find(production.body[0]) != table.get(start, k).end()
-                    && table.get(k + 1, end).find(production.body[1]) != table.get(k + 1, end).end()) {
-                       tableEntry.emplace(production.variable);
-                   }
-                }
-            }
-        }
-    }
-    return table;
-}
+// CYKTable CFG::calculateCYK(const std::string& str) {
+//     CYKTable table;
+//     for (int length = 1; length <= str.length(); ++length) {
+//         for (int start = 0; start + length <= str.length(); start++) {
+//             int end = start + length - 1;
+//             auto& tableEntry = table.get(start, end);
+//             for (const auto &production: productions) {
+//                 if (start == end) {
+//                     if (production.body[0][0] == str[start] && production.body.size() == 1) {
+//                         tableEntry.emplace(production.variable);
+//                     }
+//                     continue;
+//                 }
+//                 for (int k = start; k < end; k++) {
+//                    if (table.get(start, k).find(production.body[0]) != table.get(start, k).end()
+//                     && table.get(k + 1, end).find(production.body[1]) != table.get(k + 1, end).end()) {
+//                        tableEntry.emplace(production.variable);
+//                    }
+//                 }
+//             }
+//         }
+//     }
+//     return table;
+// }
 
 Variable CFG::getVariable(const std::string &name) {
     return std::find(variableNames.begin(), variableNames.end(), name) - variableNames.end();
@@ -132,11 +139,21 @@ int CFG::variableCount() const {
     return variableNames.size();
 }
 
-
-Production::Production(const std::string& basicString, const std::vector<std::string>& vector1) {
-    variable = basicString;
-    body = vector1;
+int CFG::addVarialbe(const std::string &name) {
+    variableNames.emplace_back(name);
+    return variableCount() - 1;
 }
+
+int CFG::addProduction(const Production &p) {
+    productions.emplace_back(p);
+    return productions.size() - 1;
+}
+
+
+// Production::Production(const std::string& basicString, const std::vector<std::string>& vector1) {
+//     variable = basicString;
+//     body = vector1;
+// }
 
 std::set<std::string>& CYKTable::get(int i, int j) {
     return table[std::make_pair(i, j)];
@@ -162,4 +179,13 @@ void CYKTable::print(int size) {
         }
         std::cout << std::endl;
     }
+}
+
+bool Symbol::operator==(const Symbol &rhs) const {
+    return type == rhs.type && value == rhs.value;
+}
+
+bool Symbol::operator<(const Symbol &rhs) const {
+    if (type != rhs.type) return type == SymbolType::TERMINAL;
+    return value < rhs.value;
 }

@@ -1,7 +1,3 @@
-//
-// Created by goeie on 10/6/2024.
-//
-
 #ifndef MB_CFG_H
 #define MB_CFG_H
 
@@ -22,6 +18,9 @@ enum class SymbolType {
 struct Symbol {
     SymbolType type;
     int value;
+
+    bool operator==(const Symbol& rhs) const;
+    bool operator<(const Symbol& rhs) const;
 };
 
 struct Production {
@@ -48,6 +47,8 @@ public:
 
     std::vector<Production> productions;
     int startVariable;
+    Symbol epsilonVariable = {SymbolType::VARIABLE, 0};
+
     explicit CFG(const std::string& fileName);
 
     [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
@@ -55,10 +56,12 @@ public:
 
     void print();
 
-    bool accepts(const std::string &str);
+    // bool accepts(const std::string &str);
 
     int variableCount() const;
 
+    int addVarialbe(const std::string& name);
+    int addProduction(const Production& p);
 private:
     static void printCommaSeparatedList(std::vector<std::string>& list);
 
@@ -66,7 +69,7 @@ private:
 
     Terminal getTerminal(const std::string& name);
 
-    CYKTable calculateCYK(const std::string &str);
+    // CYKTable calculateCYK(const std::string &str);
 };
 
 

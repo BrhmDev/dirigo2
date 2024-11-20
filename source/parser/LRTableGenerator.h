@@ -10,6 +10,7 @@
 #include "CFG.h"
 
 
+using State = size_t;
 class LRTable {
 public:
     enum class ActionType {
@@ -18,56 +19,61 @@ public:
         REDUCE,
         ACCEPT,
     };
+
     class Action {
     public:
         ActionType actionType;
         int value;
+        static Action shift(State state);
 
-        [[nodiscard]] int getShift() const;
+        [[nodiscard]] State getShift() const;
         [[nodiscard]] int getProduction() const;
     };
 
     struct entry {
     private:
         std::vector<Action> actions;
-        std::vector<int> jumps;
+        std::vector<State> gotos;
 
     public:
-        Action& action(int terminal);
-        int& jump(int variable);
+        Action& action(Terminal terminal);
+        State& gotoVariable(Variable variable);
     };
 
 public:
     std::vector<entry> entries;
 
     [[nodiscard]] int nrOfStates() const;
-    Action getAction(int state, int terminal);
-    int getJump(int state, int variable);
-    void setAction(int state, Terminal terminal, int newState);
-    void setSymbol(int state, Symbol symbol, int newState);
+    Action getAction(State state, Terminal terminal);
+    State getGoto(State state, Variable variable);
+    void setAction(State state, Terminal terminal, State newState);
+    void setSymbol(State state, Symbol symbol, State newState);
 
-    void setReduction(int state, Terminal terminal, int productionIdx);
+    void setReduction(State state, Terminal terminal, int productionIdx);
+
+    void setReductions(State state, const std::set<Terminal> &terminals, int productionIdx);
+
 };
 
 class LRTableGenerator {
-    class StateProduction {
+    class LRProduction {
     public:
         int dotIdx;
         int production;
-        std::vector<Terminal> lookAhead;
+        std::set<Terminal> lookAhead;
 
-        bool operator==(const StateProduction& rhs) const;
+        bool operator==(const LRProduction& rhs) const;
+        bool operator< (const LRProduction& rhs) const;
     };
 
     struct LRState {
-        StateProduction stateProduction; // every state can be uniquely identified by its first production
+        std::set<LRProduction> initialProductions; // every state can be uniquely identified by its initial productions
 
 
         bool operator==(const LRState& rhs) const;
     };
 
-    // using LRTransitionTable = std::map<LRState, std::vector<std::pair<Symbol, LRState>>>;
-
+private:
     CFG cfg;
     // LRTransitionTable transitionTable;
     LRTable lrTable;
@@ -75,16 +81,28 @@ class LRTableGenerator {
     int stateCount;
     std::vector<std::vector<int>> variableToProductions;
     std::vector<std::vector<int>> variableToLeftMostProductions;
+    std::set<Variable> nullableVariables;
 
+    std::map<Variable, std::set<Terminal>> firstMap;
+
+    std::set<Terminal> first(int i, const std::vector<Symbol> &symbols, const std::set<Terminal> &defaultAhead);
+
+
+    void
+    first(int i, const std::vector<Symbol> &symbols, std::set<Terminal> &result,
+          const std::set<Terminal> &defaultAhead);
+
+
+    void closure(const LRProduction &production, std::set<LRProduction> &result);
+
+    void closure(const std::set<LRProduction> &productions, std::set<LRProduction> &result);
+
+    void generateState(int currentState, const LRState &stateID);
+
+public:
     LRTable generateTable(CFG& cfg);
 
-    void generateTable(int state);
-
-    std::vector<int> getLeftMostProductions(Symbol s);
-
-    void getLeftMostProductionsRecursive(std::vector<int> &result, std::set<Variable> &variablesChecked, Symbol s);
-
-    int generateTable(StateProduction &stateProduction);
+    void precomputeFirst();
 };
 
 

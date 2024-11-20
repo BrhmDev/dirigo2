@@ -1,7 +1,3 @@
-//
-// Created by goeie on 10/6/2024.
-//
-
 #ifndef MB_CFG_H
 #define MB_CFG_H
 
@@ -60,7 +56,7 @@ public:
 
     void print();
 
-    bool accepts(const std::string &str);
+    // bool accepts(const std::string &str);
 
     int variableCount() const;
 
@@ -71,7 +67,7 @@ private:
 
     Terminal getTerminal(const std::string& name);
 
-    CYKTable calculateCYK(const std::string &str);
+    // CYKTable calculateCYK(const std::string &str);
 };
 
 

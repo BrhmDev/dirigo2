@@ -18,8 +18,8 @@ LRTable::Action& LRTable::entry::action(int terminal) {
     return actions[terminal];
 }
 
-int& LRTable::entry::jump(int variable) {
-    return jumps[variable];
+int& LRTable::entry::gotoVariable(int variable) {
+    return gotos[variable];
 }
 
 LRTable::Action LRTable::LRTable::getAction(int state, int terminal) {
@@ -31,7 +31,7 @@ void LRTable::setAction(int state, Terminal terminal, int newState) {
 }
 
 int LRTable::LRTable::getJump(int state, int variable) {
-    return entries[state].jump(variable);
+    return entries[state].gotoVariable(variable);
 }
 
 int LRTable::LRTable::nrOfStates() const {
@@ -42,7 +42,7 @@ void LRTable::setSymbol(int state, Symbol symbol, int newState) {
     if (symbol.type == SymbolType::TERMINAL) {
         entries[state].action(symbol.value) = Action {ActionType::SHIFT, newState};
     } else {
-        entries[state].jump(symbol.value) = newState;
+        entries[state].gotoVariable(symbol.value) = newState;
     }
 }
 
@@ -116,48 +116,64 @@ void LRTableGenerator::first(int i, const std::vector<Symbol>& symbols, std::set
     }
 }
 
-int LRTableGenerator::generateState(int currentState, const StateProduction& stateProduction) {
-    LRState stateID {stateProduction};
-    Production cfgProduction = cfg.productions[stateProduction.production];
-    Symbol nextSymbol = cfgProduction.body[stateProduction.dotIdx];
+void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
+    std::set<LRProduction> stateProductions = stateID.initialProductions;
+    closure(stateID.initialProductions, stateProductions);
 
-    if (stateProduction.dotIdx >= cfgProduction.body.size()) {
-        lrTable.setReductions(currentState, stateProduction.lookAhead, stateProduction.production);
+    std::map<Symbol, std::vector<LRProduction>> firstSymbolToStateProduction;
+    for (const LRProduction &p : stateProductions) {
+        Production cfgProduction = cfg.productions[p.production];
+        if (p.dotIdx >= cfgProduction.body.size()) {
+            // reduce
+            lrTable.setReductions(currentState,p.lookAhead,p.production);
+            continue;
+        }
+        firstSymbolToStateProduction[cfgProduction.body[0]].emplace_back(p);
     }
+    for (const auto &item: firstSymbolToStateProduction) {
+        Symbol firstSymbol = item.first;
 
-    if (nextSymbol.type == SymbolType::VARIABLE) {
-        std::set<Terminal> ahead = first(stateProduction.dotIdx + 1, cfgProduction.body, stateProduction.lookAhead);
-
-        for (const auto &newProductionIdx : variableToProductions[nextSymbol.value]) {
-            auto newCfgProduction = cfg.productions[newProductionIdx];
-            if (newCfgProduction.body.empty()) {
-                // reduce
-                lrTable.setReductions(currentState, ahead, newProductionIdx);
-            } else {
-                auto leftMostSymbol = cfgProduction.body[0];
-
-                // add transition to new state
-                int newState = -1;
-                StateProduction newStateProduction = {1, newProductionIdx, ahead};
-                auto it = std::find(states.begin(), states.end(), LRState {newStateProduction});
-                if (it != states.end()) {
-                    newState = it - states.begin();
-                } else {
-                    newState = stateCount++;
-                    generateState(newState, newStateProduction);
-                }
-                lrTable.setSymbol(currentState, leftMostSymbol, newState);
-
-                if (leftMostSymbol.type == SymbolType::VARIABLE) {
-                    // continue generatign rest of current state
-                    generateState(currentState, StateProduction {0, newProductionIdx, ahead});
-                }
-            }
+        std::vector<LRProduction> newStateInitialProductions = item.second;
+        for (LRProduction& p: newStateInitialProductions) {
+            p.dotIdx++;
         }
 
+        LRState newState = {std::set<LRProduction>(newStateInitialProductions.begin(), newStateInitialProductions.end())};
+        auto it = std::find(states.begin(), states.end(), newState);
+
+        int newStateIdx;
+        if (it != states.end()) {
+            newStateIdx = it - states.begin();
+        } else {
+            newStateIdx = stateCount++;
+            generateState(newStateIdx, newState);
+        }
+        // shift or goto
+        lrTable.setSymbol(currentState, firstSymbol, newStateIdx);
     }
 }
 
+void LRTableGenerator::closure(const LRProduction& production, std::set<LRProduction>& result) {
+    Production cfgProduction = cfg.productions[production.production];
+    if (cfgProduction.body.empty()) return;
+    Symbol nextSymbol = cfgProduction.body[production.dotIdx];
+    if (nextSymbol.type != SymbolType::VARIABLE) return;
+
+    std::set<Terminal> ahead = first(production.dotIdx + 1, cfgProduction.body, production.lookAhead);
+    for (const auto &newProductionIdx : variableToProductions[nextSymbol.value]) {
+        LRProduction newProduction = {0, newProductionIdx, ahead};
+        if (!result.contains(newProduction)) {
+            result.emplace(newProduction);
+            closure(newProduction, result);
+        }
+    }
+}
+
+void LRTableGenerator::closure(const std::set<LRProduction>& productions, std::set<LRProduction>& result) {
+    for (const auto &p : productions) {
+        closure(p, result);
+    }
+}
 
 void LRTableGenerator::getLeftMostProductionsRecursive(std::vector<int>& result, std::set<Variable>& variablesChecked ,Symbol s) {
     auto newProductions = variableToProductions[s.value];
@@ -181,12 +197,18 @@ std::vector<int> LRTableGenerator::getLeftMostProductions(Symbol s) {
     return result;
 }
 
-bool LRTableGenerator::StateProduction::operator==(const LRTableGenerator::StateProduction &rhs) const {
+bool LRTableGenerator::LRProduction::operator==(const LRTableGenerator::LRProduction &rhs) const {
     return dotIdx == rhs.dotIdx
         && production == rhs.production
         && lookAhead == rhs.lookAhead;
 }
 
+bool LRTableGenerator::LRProduction::operator<(const LRTableGenerator::LRProduction &rhs) const {
+    if (dotIdx != rhs.dotIdx) return dotIdx < rhs.dotIdx;
+    if (production != rhs.production) return production < rhs.production;
+    return lookAhead < rhs.lookAhead;
+}
+
 bool LRTableGenerator::LRState::operator==(const LRTableGenerator::LRState &rhs) const {
-    return stateProduction == rhs.stateProduction;
+    return initialProductions == rhs.initialProductions;
 }

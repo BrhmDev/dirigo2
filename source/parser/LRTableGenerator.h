@@ -30,11 +30,11 @@ class LRTable {
     struct entry {
     private:
         std::vector<Action> actions;
-        std::vector<int> jumps;
+        std::vector<int> gotos;
 
     public:
         Action& action(int terminal);
-        int& jump(int variable);
+        int& gotoVariable(int variable);
     };
 
 public:
@@ -52,26 +52,25 @@ public:
 };
 
 class LRTableGenerator {
-    class StateProduction {
+    class LRProduction {
     public:
         int dotIdx;
         int production;
         std::set<Terminal> lookAhead;
 
-        bool operator==(const StateProduction& rhs) const;
+        bool operator==(const LRProduction& rhs) const;
+        bool operator< (const LRProduction& rhs) const;
     };
 
     struct LRState {
-        StateProduction stateProduction; // every state can be uniquely identified by its first production
+        std::set<LRProduction> initialProductions; // every state can be uniquely identified by its initial productions
 
 
         bool operator==(const LRState& rhs) const;
     };
 
-    // using LRTransitionTable = std::map<LRState, std::vector<std::pair<Symbol, LRState>>>;
-
+private:
     CFG cfg;
-    // LRTransitionTable transitionTable;
     LRTable lrTable;
     std::vector<LRState> states;
     int stateCount;
@@ -79,16 +78,9 @@ class LRTableGenerator {
     std::vector<std::vector<int>> variableToLeftMostProductions;
     std::set<Variable> nullableVariables;
 
-    LRTable generateTable(CFG& cfg);
-
-    void generateTable(int state);
-
     std::vector<int> getLeftMostProductions(Symbol s);
 
     void getLeftMostProductionsRecursive(std::vector<int> &result, std::set<Variable> &variablesChecked, Symbol s);
-
-    int generateState(StateProduction &stateProduction);
-
 
 
     std::set<Terminal> first(int i, const std::vector<Symbol> &symbols, const std::set<Terminal> &defaultAhead);
@@ -98,9 +90,15 @@ class LRTableGenerator {
     first(int i, const std::vector<Symbol> &symbols, std::set<Terminal> &result,
           const std::set<Terminal> &defaultAhead);
 
-    int generateState(const StateProduction &stateProduction);
 
-    int generateState(int currentState, const StateProduction &stateProduction);
+    void closure(const LRProduction &production, std::set<LRProduction> &result);
+
+    void closure(const std::set<LRProduction> &productions, std::set<LRProduction> &result);
+
+    void generateState(int currentState, const LRState &stateID);
+
+public:
+    LRTable generateTable(CFG& cfg);
 };
 
 

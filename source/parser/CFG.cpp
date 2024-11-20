@@ -167,3 +167,8 @@ void CYKTable::print(int size) {
 bool Symbol::operator==(const Symbol &rhs) const {
     return type == rhs.type && value == rhs.value;
 }
+
+bool Symbol::operator<(const Symbol &rhs) const {
+    if (type != rhs.type) return type == SymbolType::TERMINAL;
+    return value < rhs.value;
+}

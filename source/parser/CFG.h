@@ -24,6 +24,7 @@ struct Symbol {
     int value;
 
     bool operator==(const Symbol& rhs) const;
+    bool operator<(const Symbol& rhs) const;
 };
 
 struct Production {

@@ -14,6 +14,8 @@ private:
 public:
     explicit CFGWrapper(const std::string& inputfile) : cfg(inputfile), cfg1(inputfile){}
 
+    CFGWrapper() = default;
+
     static FilePath _parseConfig2JSON(const std::string& inputfile);
 
     void toCNF();

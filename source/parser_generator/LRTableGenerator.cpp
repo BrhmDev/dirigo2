@@ -191,7 +191,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
     std::set<LRProduction> stateProductions = stateID.initialProductions;
     closure(stateID.initialProductions, stateProductions);
 
-    std::map<Symbol, std::vector<LRProduction>> firstSymbolToStateProduction;
+    std::map<Symbol, std::vector<LRProduction>> nextSymbolToStateProduction;
     for (const LRProduction &p : stateProductions) {
         Production cfgProduction = cfg.productions[p.production];
         if (p.dotIdx >= cfgProduction.body.size()) {
@@ -203,10 +203,11 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
             lrTable.setReductions(currentState,p.lookAhead, cfgProduction);
             continue;
         }
-        firstSymbolToStateProduction[cfgProduction.body[0]].emplace_back(p);
+        nextSymbolToStateProduction[cfgProduction.body[p.dotIdx]].emplace_back(p);
     }
-    for (const auto &item: firstSymbolToStateProduction) {
-        Symbol firstSymbol = item.first;
+
+    for (const auto &item: nextSymbolToStateProduction) {
+        Symbol nextSymbol = item.first;
 
         std::vector<LRProduction> newStateInitialProductions = item.second;
         for (LRProduction& p: newStateInitialProductions) {
@@ -224,7 +225,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
             generateState(newStateIdx, newState);
         }
         // shift or goto
-        lrTable.setSymbolTransition(currentState, firstSymbol, newStateIdx);
+        lrTable.setSymbolTransition(currentState, nextSymbol, newStateIdx);
     }
 }
 

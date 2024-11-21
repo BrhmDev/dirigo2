@@ -135,8 +135,12 @@ Terminal CFG::getTerminal(const std::string &name) {
     return std::find(terminalsValues.begin(), terminalsValues.end(), name) - terminalsValues.end();
 }
 
-int CFG::variableCount() const {
+size_t CFG::variableCount() const {
     return variableNames.size();
+}
+
+size_t CFG::terminalCount() const {
+    return terminalsValues.size();
 }
 
 int CFG::addVarialbe(const std::string &name) {

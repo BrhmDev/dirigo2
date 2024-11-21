@@ -1,6 +1,3 @@
-//
-// Created by goeie on 11/18/2024.
-//
 
 #ifndef MB_PROJECT_LRTABLEGENERATOR_H
 #define MB_PROJECT_LRTABLEGENERATOR_H
@@ -10,7 +7,7 @@
 #include "CFG.h"
 
 
-using State = size_t;
+using State = int32_t;
 class LRTable {
 
     enum class ActionType {
@@ -21,38 +18,59 @@ class LRTable {
     };
 
     class Action {
+    private:
+        uint32_t value;
+
+        explicit Action(ActionType actionType, int32_t value);
+
     public:
+        Action();
+
         ActionType actionType;
-        int value;
+
         static Action shift(State state);
+        static Action reduce(Production &p);
+        static Action accept();
 
         [[nodiscard]] State getShift() const;
-        [[nodiscard]] int getProduction() const;
+        [[nodiscard]] std::tuple<Variable, size_t> getReduction() const;
     };
 
-    struct entry {
+    struct Entry {
     private:
         std::vector<Action> actions;
         std::vector<State> gotos;
 
     public:
+        explicit Entry(size_t nrOfVariables, size_t nrOfTerminals);
+
         Action& action(Terminal terminal);
         State& gotoVariable(Variable variable);
     };
 
+    std::vector<Entry> entries;
+
+    void ensureTableSize(State state);
+
 public:
-    std::vector<entry> entries;
+    size_t nrOfVariables;
+    size_t nrOfTerminals;
 
-    [[nodiscard]] int nrOfStates() const;
+    explicit LRTable(size_t nrOfVariables, size_t nrOfTerminals);
+
+    [[nodiscard]] size_t nrOfStates() const;
+
     Action getAction(State state, Terminal terminal);
+
     State getGoto(State state, Variable variable);
-    void setAction(State state, Terminal terminal, State newState);
-    void setSymbol(State state, Symbol symbol, State newState);
 
-    void setReduction(State state, Terminal terminal, int productionIdx);
+    void setSymbolTransition(State state, Symbol symbol, State newState);
 
-    void setReductions(State state, const std::set<Terminal> &terminals, int productionIdx);
+    void setReduction(State state, Terminal terminal, Production &p);
 
+    void setReductions(State state, const std::set<Terminal> &terminals, Production &p);
+
+    void setAccept(State state, Terminal terminal);
 };
 
 class LRTableGenerator {
@@ -83,6 +101,9 @@ private:
     std::set<Variable> nullableVariables;
 
     std::map<Variable, std::set<Terminal>> firstMap;
+
+    Terminal endOfInput;
+    Variable augmentedStart;
 
     std::set<Terminal> first(int i, const std::vector<Symbol> &symbols, const std::set<Terminal> &defaultAhead);
 

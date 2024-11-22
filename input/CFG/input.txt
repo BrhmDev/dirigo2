@@ -1,3 +1,5 @@
+start: <START>
+
 <STMT> => <Function> | <Assignment> | <IF_STMT> | <FOR_STMT>
 
 <STMT_BLOCK> => <STMT> <STMT_BLOCK> | e

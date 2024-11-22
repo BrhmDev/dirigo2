@@ -16,8 +16,6 @@ public:
 
     CFGWrapper() = default;
 
-    static FilePath _parseConfig2JSON(const std::string& inputfile);
-
     void toCNF();
 
     bool accepts(const std::string& input);

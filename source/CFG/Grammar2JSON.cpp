@@ -29,7 +29,7 @@ void Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
                 production += line;
             }
             else {
-                processProduction(production, productions);
+                processProduction(production, productions, variables, terminals);
                 production.clear();
                 production_lineNr = 0;
             }
@@ -38,7 +38,8 @@ void Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
     writeJSON(json_out, variables, terminals, productions, startsymbol);
 }
 
-void Grammar2JSON::processProduction(std::string &production, std::set<Rule> productions) {
+void Grammar2JSON::processProduction(std::string &production, std::set<Rule> productions, std::set<Variable> &variables,
+                                     std::set<Terminal> &terminals) {
     Variable head;
     size_t pos = 0;
     while (production[pos] != '<')
@@ -48,19 +49,20 @@ void Grammar2JSON::processProduction(std::string &production, std::set<Rule> pro
     ProductionBody body;
 
     while (pos < production.size()) {
-        if (production[pos] == ' ') {
+        while (production[pos] == ' ') {
             pos++;
-            continue;
         }
         if  (production[pos] == '<') {
             auto variable = processVariable(production, pos);
             body.push_back(variable);
+            variables.emplace(variable);
             pos += variable.size() + 1;
             continue;
         }
         if (production[pos] == '%') {
             auto terminal = processTerminal(production, pos);
             body.push_back(terminal);
+            terminals.emplace(terminal);
             pos += terminal.size() + 1;
             continue;
         }
@@ -68,6 +70,7 @@ void Grammar2JSON::processProduction(std::string &production, std::set<Rule> pro
             Rule rule{head, body};
             productions.emplace(rule);
             body.clear();
+            pos++;
             continue;
         }
     }

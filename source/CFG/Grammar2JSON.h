@@ -16,7 +16,8 @@
 
 class Grammar2JSON {
 private:
-    static void processProduction(std::string &production, std::set<Rule> productions);
+    static void processProduction(std::string &production, std::set<Rule> productions, std::set<Variable> &variables,
+                                  std::set<Terminal> &terminals);
     static Variable processVariable(std::string &production, int pos);
     static Terminal processTerminal(std::string &production, int pos);
     static std::string getStartSymbol(std::string &topline);

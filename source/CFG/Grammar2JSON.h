@@ -16,10 +16,6 @@
 
 class Grammar2JSON {
 private:
-    std::set<Rule> productions_;
-    std::set<Variable> variables_;
-    std::set<Terminal> terminals_;
-private:
     static void processProduction(std::string &production, std::set<Rule> productions);
     static Variable processVariable(std::string &production, int pos);
     static Terminal processTerminal(std::string &production, int pos);

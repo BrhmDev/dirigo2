@@ -3,7 +3,7 @@
 //
 #include "Grammar2JSON.h"
 
-FilePath Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
+void Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
         std::istringstream stream(content);
         std::string line;
 
@@ -25,8 +25,6 @@ FilePath Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
             }
 
         }
-
-        return FilePath{};
 }
 
 void Grammar2JSON::processProduction(std::string &production) {

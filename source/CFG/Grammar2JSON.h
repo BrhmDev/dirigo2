@@ -31,7 +31,7 @@ private:
     void writeStartSymbol(std::ofstream& json_out);
 
 public:
-    FilePath convert(std::string &content, std::ofstream &json_out);
+    void convert(std::string &content, std::ofstream &json_out);
 
 
 

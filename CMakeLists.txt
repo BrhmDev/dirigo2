@@ -12,4 +12,6 @@ add_executable(core source/CFG/core.cpp
         source/CFG/CFG.cpp
         source/CFG/CFGWrapper.cpp
         source/CFG/CFGWrapper.h
+        source/CFG/Grammar2JSON.h
+        source/CFG/Grammar2JSON.cpp
 )

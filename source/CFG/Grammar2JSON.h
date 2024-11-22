@@ -16,9 +16,9 @@
 namespace fs = std::filesystem;
 
 class Grammar2JSON {
-    FilePath convert(std::string& inputfile);
+    FilePath convert(std::string &content, std::ofstream &json_out);
 
-    void processProduction(std::ofstream & json_out, int lineNr);
+    void processProduction(std::ofstream &json_out, std::string &production);
 
 
 

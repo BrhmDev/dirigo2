@@ -20,10 +20,10 @@ void Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
         }
 
         while (std::getline(stream, line)) {
-            if (line.empty())
+            if (line.empty() && production_lineNr == 0)
                 continue;
             if (production_lineNr++ == 0 && line.find("=>") == std::string::npos) {
-                throw std::string("Syntax error in inputfile: Did not find '=>'");
+                throw std::string("Syntax error in grammar_file: Did not find '=>'");
             }
             if (!line.empty()) {
                 production += line;
@@ -38,7 +38,7 @@ void Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
     writeJSON(json_out, variables, terminals, productions, startsymbol);
 }
 
-void Grammar2JSON::processProduction(std::string &production, std::set<Rule> productions, std::set<Variable> &variables,
+void Grammar2JSON::processProduction(std::string &production, std::set<Rule> &productions, std::set<Variable> &variables,
                                      std::set<Terminal> &terminals) {
     Variable head;
     size_t pos = 0;
@@ -47,8 +47,9 @@ void Grammar2JSON::processProduction(std::string &production, std::set<Rule> pro
     head = processVariable(production, pos);
     pos += head.size()+1;
     ProductionBody body;
-
+    char current_char;
     while (pos < production.size()) {
+        current_char = production[pos];
         while (production[pos] == ' ') {
             pos++;
         }
@@ -73,20 +74,30 @@ void Grammar2JSON::processProduction(std::string &production, std::set<Rule> pro
             pos++;
             continue;
         }
+        pos++;
     }
+    Rule rule{head, body};
+    productions.emplace(rule);
 
 }
 
 Variable Grammar2JSON::processVariable(std::string &production, int pos) {
-    throw std::string("Function not implemented");
-    // Add variable to variables_
-    // return <VARIABLE>
+    Variable variable;
+    while(production[pos] != '>') {
+        variable += production[pos++];
+    }
+    variable += ">";
+    return variable;
 }
 
 Terminal Grammar2JSON::processTerminal(std::string &production, int pos) {
-    throw std::string("Function not implemented");
-    // Add terminal to terminals_
-    // return %TERMINAL%
+    Terminal terminal = "%";
+    pos++;
+    while(production[pos] != '%') {
+        terminal += production[pos++];
+    }
+    terminal += "%";
+    return terminal;
 }
 
 void Grammar2JSON::writeJSON(std::ofstream &json_out, std::set<Variable> &variables, std::set<Terminal> &terminals,
@@ -101,31 +112,65 @@ void Grammar2JSON::writeJSON(std::ofstream &json_out, std::set<Variable> &variab
 }
 
 void Grammar2JSON::writeVariables(std::ofstream &json_out, std::set<Variable> &variables) {
-    throw std::string("Function not implemented");
-
+    std::string result;
+    result += "  \"Variables\": [";
+    for (auto v : variables) {
+        result += "\"" + v + "\", ";
+    }
+    result.pop_back();
+    result.pop_back();
+    result += "],\n";
+    json_out << result;
 }
 
 void Grammar2JSON::writeTerminals(std::ofstream &json_out, std::set<Terminal> &terminals) {
-    throw std::string("Function not implemented");
-
+    std::string result;
+    result += "  \"Terminals\": [";
+    for (auto t : terminals) {
+        result += "\"" + t + "\", ";
+    }
+    result.pop_back();
+    result.pop_back();
+    result += "],\n";
+    json_out << result;
 }
 
 void Grammar2JSON::writeProductons(std::ofstream &json_out, std::set<Rule> &productions) {
-    throw std::string("Function not implemented");
-
+    std::string result;
+    result += "  \"Productions\": [\n";
+    for (const auto& production : productions) {
+        result += "    ";
+        result += R"({"head": ")" + production.first + R"(", "body": [)";
+        for (const auto& symbol : production.second) {
+            result += "\"" + symbol + "\", ";
+        }
+        if (! production.second.empty()) {
+            result.pop_back();
+            result.pop_back();
+        }
+        result += "]},\n";
+    }
+    result.pop_back();
+    result.pop_back();  // Remove comma after last production
+    result += "\n  ],\n";
+    json_out << result;
 }
 
 void Grammar2JSON::writeStartSymbol(std::ofstream &json_out, std::string &startsymbol) {
-    throw std::string("Function not implemented");
-
+    std::string result = "  ";
+    result += R"("Start": ")" + startsymbol + "\"\n";
+    json_out << result;
 }
 
 std::string Grammar2JSON::getStartSymbol(std::string &topline) {
-        throw std::string("Function not implemented");
     std::string startsymbol;
     if (topline.find("start:") == std::string::npos)
-        throw std::string("Syntax error in inputfile: no startsymbol specified");
-    // To be implemented
+        throw std::string("Syntax error in grammar_file: no startsymbol specified");
+    int pos = 0;
+    while (topline[pos] != '<')
+        pos++;
+    while (pos < topline.size())
+        startsymbol += topline[pos++];
 
     return startsymbol;
 }

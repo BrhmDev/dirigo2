@@ -9,12 +9,12 @@ add_executable(MB_project main.cpp
         source/Token.h)
 
 add_executable(parserGenerator
-        source/parser/parserGenerator.cpp
-        source/parser/CFG.h
-        source/parser/CFG.cpp
-        source/parser/json.hpp
-        source/parser/LRTableGenerator.h
-        source/parser/LRTableGenerator.cpp
-        source/parser/LALRParser.h
-        source/parser/LALRParser.cpp
+        source/parser_generator/parserGenerator.cpp
+        source/parser_generator/CFG.h
+        source/parser_generator/CFG.cpp
+        source/parser_generator/json.hpp
+        source/parser_generator/LRTableGenerator.h
+        source/parser_generator/LRTableGenerator.cpp
+        source/parser_generator/LALRParser.h
+        source/parser_generator/LALRParser.cpp
 )

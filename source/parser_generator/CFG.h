@@ -7,9 +7,10 @@
 #include <map>
 #include <list>
 #include <vector>
+#include <cstdint>
 
-using Variable = int;
-using Terminal = int;
+using Variable = uint16_t;
+using Terminal = uint16_t;
 
 enum class SymbolType {
     TERMINAL,
@@ -58,7 +59,9 @@ public:
 
     // bool accepts(const std::string &str);
 
-    int variableCount() const;
+    [[nodiscard]] size_t variableCount() const;
+
+    [[nodiscard]] size_t terminalCount() const;
 
     int addVarialbe(const std::string& name);
     int addProduction(const Production& p);

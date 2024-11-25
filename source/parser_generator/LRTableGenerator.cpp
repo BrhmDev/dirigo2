@@ -1,48 +1,62 @@
-//
-// Created by goeie on 11/18/2024.
-//
 
 #include <algorithm>
+#include <cassert>
 #include "LRTableGenerator.h"
 
 State LRTable::Action::getShift() const {
-    return actionType == ActionType::SHIFT ? value : -1;
+    assert(actionType == ActionType::SHIFT);
+    return value;
 }
 
-int LRTable::Action::getProduction() const {
-    return actionType == ActionType::REDUCE ? value : -1;
-}
 
 LRTable::Action LRTable::Action::shift(State state) {
     return LRTable::Action(ActionType::SHIFT, state);
 }
 
+LRTable::Action LRTable::Action::reduce(Production& p) {
+    return  Action {ActionType::REDUCE, static_cast<int32_t>((p.variable | (p.body.size() << 16)))};
+}
 
-LRTable::Action& LRTable::entry::action(int terminal) {
+LRTable::Action LRTable::Action::accept() {
+    return Action {ActionType::ACCEPT, 0};
+}
+LRTable::Action::Action(LRTable::ActionType actionType, int32_t value) : value(value), actionType(actionType) {}
+
+std::tuple<Variable, size_t> LRTable::Action::getReduction() const {
+    assert(actionType == ActionType::REDUCE);
+    return std::tuple(value & 0xFFFF, value >> 16);
+}
+
+LRTable::Action::Action(): actionType(ActionType::NONE), value(0) {}
+
+
+LRTable::Action& LRTable::Entry::action(Terminal terminal) {
     return actions[terminal];
 }
 
-State& LRTable::entry::gotoVariable(Variable variable) {
+State& LRTable::Entry::gotoVariable(Variable variable) {
     return gotos[variable];
+}
+
+LRTable::Entry::Entry(size_t nrOfVariables, size_t nrOfTerminals) {
+    actions = std::vector<Action>(nrOfTerminals);
+    gotos = std::vector<State>(nrOfVariables, -1);
 }
 
 LRTable::Action LRTable::LRTable::getAction(State state, Terminal terminal) {
     return entries[state].action(terminal);
 }
 
-void LRTable::setAction(State state, Terminal terminal, State newState) {
-    entries[state].action(terminal) = Action::shift(newState);
-}
-
 State LRTable::LRTable::getGoto(State state, Variable variable) {
     return entries[state].gotoVariable(variable);
 }
 
-int LRTable::LRTable::nrOfStates() const {
+size_t LRTable::LRTable::nrOfStates() const {
     return entries.size();
 }
 
-void LRTable::setSymbol(State state, Symbol symbol, State newState) {
+void LRTable::setSymbolTransition(State state, Symbol symbol, State newState) {
+    ensureTableSize(state);
     if (symbol.type == SymbolType::TERMINAL) {
         entries[state].action(symbol.value) = Action::shift(newState);
     } else {
@@ -50,20 +64,37 @@ void LRTable::setSymbol(State state, Symbol symbol, State newState) {
     }
 }
 
-void LRTable::setReduction(State state, Terminal terminal, int productionIdx) {
-    entries[state].action(terminal) = {ActionType::REDUCE, productionIdx};
+void LRTable::setReduction(State state, Terminal terminal, Production& p) {
+    ensureTableSize(state);
+    entries[state].action(terminal) = Action::reduce(p);
 }
 
-void LRTable::setReductions(State state, const std::set<Terminal>& terminals, int productionIdx) {
+void LRTable::setReductions(State state, const std::set<Terminal>& terminals, Production& p) {
     for (const Terminal &t: terminals) {
-        setReduction(state, t, productionIdx);
+        setReduction(state, t, p);
+    }
+}
+
+void LRTable::setAccept(State state, Terminal terminal) {
+    ensureTableSize(state);
+    entries[state].action(terminal) = Action::accept();
+}
+
+LRTable::LRTable(size_t nrOfVariables, size_t nrOfTerminals) : nrOfVariables(nrOfVariables),
+                                                               nrOfTerminals(nrOfTerminals) {}
+
+void LRTable::ensureTableSize(State state) {
+    entries.reserve(state + 1);
+    for (size_t i = nrOfStates(); i <= state; ++i) {
+        entries.emplace_back(nrOfVariables, nrOfTerminals);
     }
 }
 
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
-    cfg = cfg;
-    // transitionTable = LRTransitionTable();
+    this->cfg = cfg;
     states = std::vector<LRState>();
+    endOfInput = cfg.terminalCount();
+
     stateCount = 0;
 
     // precomputing steps
@@ -86,10 +117,10 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
 
 
     // augment cfg
-    Variable newStart = cfg.addVarialbe("S'");
-    int productionIdx = cfg.addProduction({newStart, {Symbol {SymbolType::VARIABLE, cfg.startVariable}}});
+    augmentedStart = cfg.addVarialbe("S'");
+    int productionIdx = cfg.addProduction({augmentedStart, {Symbol {SymbolType::VARIABLE, cfg.startVariable}}});
 
-    generateState(stateCount++, LRState {{LRProduction {0, productionIdx, {}}}});
+    generateState(stateCount++, LRState {{LRProduction {0, productionIdx, {endOfInput}}}});
 }
 
 void LRTableGenerator::precomputeFirst() {
@@ -164,8 +195,12 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
     for (const LRProduction &p : stateProductions) {
         Production cfgProduction = cfg.productions[p.production];
         if (p.dotIdx >= cfgProduction.body.size()) {
+            if (cfgProduction.variable == augmentedStart) {
+                lrTable.setAccept(currentState, endOfInput);
+                return;
+            }
             // reduce
-            lrTable.setReductions(currentState,p.lookAhead,p.production);
+            lrTable.setReductions(currentState,p.lookAhead, cfgProduction);
             continue;
         }
         firstSymbolToStateProduction[cfgProduction.body[0]].emplace_back(p);
@@ -189,7 +224,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
             generateState(newStateIdx, newState);
         }
         // shift or goto
-        lrTable.setSymbol(currentState, firstSymbol, newStateIdx);
+        lrTable.setSymbolTransition(currentState, firstSymbol, newStateIdx);
     }
 }
 

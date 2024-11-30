@@ -71,7 +71,7 @@ void Lexer::processString() {
 }
 
 bool Lexer::processFixedToken() {
-    TokenType type = TokenType::INVALID;
+    TokenType type = TokenType::END;
     for (const auto &op : fixedTokenMap) {
         bool matched = true;
         for (int i = 0; i < op.first.length(); ++i) {
@@ -85,10 +85,10 @@ bool Lexer::processFixedToken() {
             pos += op.first.length();
         }
     }
-    if (type != TokenType::INVALID) {
+    if (type != TokenType::END) {
         tokens_.emplace_back(type, "", line);
     }
-    return type != TokenType::INVALID;
+    return type != TokenType::END;
 }
 
 

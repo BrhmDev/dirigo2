@@ -7,6 +7,9 @@
 #include "CFG.h"
 
 
+enum class TokenType;
+enum class VariableType;
+
 using State = int32_t;
 class LRTable {
 
@@ -33,7 +36,7 @@ class LRTable {
         static Action accept();
 
         [[nodiscard]] State getShift() const;
-        [[nodiscard]] std::tuple<Variable, size_t> getReduction() const;
+        [[nodiscard]] std::tuple<VariableType, size_t> getReduction() const;
     };
 
     struct Entry {
@@ -60,9 +63,9 @@ public:
 
     [[nodiscard]] size_t nrOfStates() const;
 
-    Action getAction(State state, Terminal terminal);
+    Action getAction(State state, TokenType tokenType);
 
-    State getGoto(State state, Variable variable);
+    State getGoto(State state, VariableType variable);
 
     void setSymbolTransition(State state, Symbol symbol, State newState);
 

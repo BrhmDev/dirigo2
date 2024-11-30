@@ -22,9 +22,9 @@ LRTable::Action LRTable::Action::accept() {
 }
 LRTable::Action::Action(LRTable::ActionType actionType, int32_t value) : value(value), actionType(actionType) {}
 
-std::tuple<Variable, size_t> LRTable::Action::getReduction() const {
+std::tuple<VariableType, size_t> LRTable::Action::getReduction() const {
     assert(actionType == ActionType::REDUCE);
-    return std::tuple(value & 0xFFFF, value >> 16);
+    return std::tuple(static_cast<VariableType>(value & 0xFFFF), value >> 16);
 }
 
 LRTable::Action::Action(): actionType(ActionType::NONE), value(0) {}
@@ -43,12 +43,12 @@ LRTable::Entry::Entry(size_t nrOfVariables, size_t nrOfTerminals) {
     gotos = std::vector<State>(nrOfVariables, -1);
 }
 
-LRTable::Action LRTable::LRTable::getAction(State state, Terminal terminal) {
-    return entries[state].action(terminal);
+LRTable::Action LRTable::LRTable::getAction(State state, TokenType tokenType) {
+    return entries[state].action(static_cast<Terminal>(tokenType));
 }
 
-State LRTable::LRTable::getGoto(State state, Variable variable) {
-    return entries[state].gotoVariable(variable);
+State LRTable::LRTable::getGoto(State state, VariableType variable) {
+    return entries[state].gotoVariable(static_cast<Variable>(variable));
 }
 
 size_t LRTable::LRTable::nrOfStates() const {

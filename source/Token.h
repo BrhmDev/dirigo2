@@ -36,7 +36,10 @@ enum class TokenType {
 
     DELIMITER,
     END,
-    INVALID
+};
+
+enum class VariableType {
+
 };
 
 struct Token {

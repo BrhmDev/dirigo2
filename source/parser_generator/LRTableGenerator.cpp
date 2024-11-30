@@ -83,6 +83,8 @@ void LRTable::setAccept(State state, Terminal terminal) {
 LRTable::LRTable(size_t nrOfVariables, size_t nrOfTerminals) : nrOfVariables(nrOfVariables),
                                                                nrOfTerminals(nrOfTerminals) {}
 
+LRTable::LRTable() : LRTable(0, 0){}
+
 void LRTable::ensureTableSize(State state) {
     entries.reserve(state + 1);
     for (size_t i = nrOfStates(); i <= state; ++i) {
@@ -91,7 +93,7 @@ void LRTable::ensureTableSize(State state) {
 }
 
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
-    this->cfg = cfg;
+    this->cfg = &cfg;
     states = std::vector<LRState>();
     endOfInput = cfg.terminalCount();
 
@@ -125,9 +127,9 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
 
 void LRTableGenerator::precomputeFirst() {
     std::vector<std::set<Symbol>> firstSymbolMap;
-    for (Variable v = 0; v < cfg.variableCount(); ++v) {
+    for (Variable v = 0; v < cfg->variableCount(); ++v) {
         for (const auto &productionIdx : variableToProductions[v]) {
-            Production cfgProduction = cfg.productions[productionIdx];
+            Production cfgProduction = cfg->productions[productionIdx];
             if (cfgProduction.body.empty()) continue;
             firstSymbolMap[v].emplace(cfgProduction.body[0]);
         }
@@ -135,9 +137,9 @@ void LRTableGenerator::precomputeFirst() {
     bool noChange = false;
     while (!noChange) {
         noChange = true;
-        for (Variable v = 0; v < cfg.variableCount(); ++v) {
+        for (Variable v = 0; v < cfg->variableCount(); ++v) {
             for (const auto &productionIdx : variableToProductions[v]) {
-                Production cfgProduction = cfg.productions[productionIdx];
+                Production cfgProduction = cfg->productions[productionIdx];
                 if (cfgProduction.body.empty()) continue;
                 Symbol firstSymbol = cfgProduction.body[0];
                 if (firstSymbol.type != SymbolType::TERMINAL) continue;
@@ -193,7 +195,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
 
     std::map<Symbol, std::vector<LRProduction>> nextSymbolToStateProduction;
     for (const LRProduction &p : stateProductions) {
-        Production cfgProduction = cfg.productions[p.production];
+        Production cfgProduction = cfg->productions[p.production];
         if (p.dotIdx >= cfgProduction.body.size()) {
             if (cfgProduction.variable == augmentedStart) {
                 lrTable.setAccept(currentState, endOfInput);
@@ -230,7 +232,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
 }
 
 void LRTableGenerator::closure(const LRProduction& production, std::set<LRProduction>& result) {
-    Production cfgProduction = cfg.productions[production.production];
+    Production cfgProduction = cfg->productions[production.production];
     if (cfgProduction.body.empty()) return;
     Symbol nextSymbol = cfgProduction.body[production.dotIdx];
     if (nextSymbol.type != SymbolType::VARIABLE) return;

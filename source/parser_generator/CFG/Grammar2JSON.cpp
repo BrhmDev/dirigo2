@@ -3,7 +3,7 @@
 //
 #include "Grammar2JSON.h"
 
-void Grammar2JSON::convert(std::string &content, std::ofstream &json_out) {
+void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
         std::set<Variable> variables;
         std::set<Terminal> terminals;
         std::set<Rule> productions;
@@ -81,7 +81,7 @@ void Grammar2JSON::processProduction(std::string &production, std::set<Rule> &pr
 
 }
 
-Variable Grammar2JSON::processVariable(std::string &production, int pos) {
+Grammar2JSON::Variable Grammar2JSON::processVariable(std::string &production, int pos) {
     Variable variable;
     while(production[pos] != '>') {
         variable += production[pos++];
@@ -90,7 +90,7 @@ Variable Grammar2JSON::processVariable(std::string &production, int pos) {
     return variable;
 }
 
-Terminal Grammar2JSON::processTerminal(std::string &production, int pos) {
+Grammar2JSON::Terminal Grammar2JSON::processTerminal(std::string &production, int pos) {
     Terminal terminal = "%";
     pos++;
     while(production[pos] != '%') {
@@ -100,7 +100,7 @@ Terminal Grammar2JSON::processTerminal(std::string &production, int pos) {
     return terminal;
 }
 
-void Grammar2JSON::writeJSON(std::ofstream &json_out, std::set<Variable> &variables, std::set<Terminal> &terminals,
+void Grammar2JSON::writeJSON(std::ostream &json_out, std::set<Variable> &variables, std::set<Terminal> &terminals,
                              std::set<Rule> &productions, std::string &startsymbol) {
     json_out << "{" << "\n";
     writeVariables(json_out, variables);
@@ -111,7 +111,7 @@ void Grammar2JSON::writeJSON(std::ofstream &json_out, std::set<Variable> &variab
 
 }
 
-void Grammar2JSON::writeVariables(std::ofstream &json_out, std::set<Variable> &variables) {
+void Grammar2JSON::writeVariables(std::ostream &json_out, std::set<Variable> &variables) {
     std::string result;
     result += "  \"Variables\": [";
     for (auto v : variables) {
@@ -123,7 +123,7 @@ void Grammar2JSON::writeVariables(std::ofstream &json_out, std::set<Variable> &v
     json_out << result;
 }
 
-void Grammar2JSON::writeTerminals(std::ofstream &json_out, std::set<Terminal> &terminals) {
+void Grammar2JSON::writeTerminals(std::ostream &json_out, std::set<Terminal> &terminals) {
     std::string result;
     result += "  \"Terminals\": [";
     for (auto t : terminals) {
@@ -135,7 +135,7 @@ void Grammar2JSON::writeTerminals(std::ofstream &json_out, std::set<Terminal> &t
     json_out << result;
 }
 
-void Grammar2JSON::writeProductons(std::ofstream &json_out, std::set<Rule> &productions) {
+void Grammar2JSON::writeProductons(std::ostream &json_out, std::set<Rule> &productions) {
     std::string result;
     result += "  \"Productions\": [\n";
     for (const auto& production : productions) {
@@ -156,7 +156,7 @@ void Grammar2JSON::writeProductons(std::ofstream &json_out, std::set<Rule> &prod
     json_out << result;
 }
 
-void Grammar2JSON::writeStartSymbol(std::ofstream &json_out, std::string &startsymbol) {
+void Grammar2JSON::writeStartSymbol(std::ostream &json_out, std::string &startsymbol) {
     std::string result = "  ";
     result += R"("Start": ")" + startsymbol + "\"\n";
     json_out << result;

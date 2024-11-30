@@ -43,6 +43,8 @@ public:
 
 class CFG {
 public:
+    CFG(std::iostream &jsonStream);
+
     std::vector<std::string> variableNames; // used for printing
     std::vector<std::string> terminalsValues; // used for printing
 

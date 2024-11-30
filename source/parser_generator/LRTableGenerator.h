@@ -4,7 +4,7 @@
 
 
 #include <vector>
-#include "CFG.h"
+#include "CFG/CFG.h"
 
 
 enum class TokenType;
@@ -12,6 +12,10 @@ enum class VariableType;
 
 using State = int32_t;
 class LRTable {
+public:
+    LRTable();
+
+private:
 
     enum class ActionType {
         NONE,
@@ -95,7 +99,7 @@ class LRTableGenerator {
     };
 
 private:
-    CFG cfg;
+    CFG* cfg;
     LRTable lrTable;
     std::vector<LRState> states;
     int stateCount;

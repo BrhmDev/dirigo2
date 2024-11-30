@@ -160,7 +160,7 @@ void LRTableGenerator::precomputeFirst() {
         for (const auto &s: sSet) {
             terminalSet.emplace(s.value);
         }
-        firstMap[v] = terminalSet;
+        firstTerminalMap[v] = terminalSet;
     }
 }
 
@@ -177,7 +177,7 @@ void LRTableGenerator::first(int i, const std::vector<Symbol>& symbols, std::set
             result.emplace(s.value);
             return;
         }
-        result.insert(firstMap[s.value].begin(), firstMap[s.value].end());
+        result.insert(firstTerminalMap[s.value].begin(), firstTerminalMap[s.value].end());
         if (!nullableVariables.contains(s.value)) {
             break;
         }

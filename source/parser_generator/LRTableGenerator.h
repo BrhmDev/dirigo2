@@ -100,7 +100,7 @@ private:
     std::vector<std::vector<int>> variableToLeftMostProductions;
     std::set<Variable> nullableVariables;
 
-    std::map<Variable, std::set<Terminal>> firstMap;
+    std::map<Variable, std::set<Terminal>> firstTerminalMap;
 
     Terminal endOfInput;
     Variable augmentedStart;

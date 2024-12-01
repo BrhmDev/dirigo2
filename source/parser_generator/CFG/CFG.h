@@ -43,14 +43,13 @@ public:
 
 class CFG {
 public:
+    explicit CFG(std::iostream &jsonStream);
+
     std::vector<std::string> variableNames; // used for printing
     std::vector<std::string> terminalsValues; // used for printing
 
     std::vector<Production> productions;
     int startVariable;
-    Symbol epsilonVariable = {SymbolType::VARIABLE, 0};
-
-    explicit CFG(const std::string& fileName);
 
     [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
         const std::vector<Production> &productions, const std::string &start);
@@ -65,6 +64,13 @@ public:
 
     int addVarialbe(const std::string& name);
     int addProduction(const Production& p);
+
+    std::string getSymbolName(Symbol s);
+
+// CYKTable calculateCYK(const std::string &str);
+    std::string getVariableName(Variable v);
+
+    std::string getTerminalName(Terminal t);
 private:
     static void printCommaSeparatedList(std::vector<std::string>& list);
 
@@ -72,7 +78,6 @@ private:
 
     Terminal getTerminal(const std::string& name);
 
-    // CYKTable calculateCYK(const std::string &str);
 };
 
 

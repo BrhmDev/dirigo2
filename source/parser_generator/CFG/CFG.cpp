@@ -5,12 +5,11 @@
 #include <iostream>
 #include <fstream>
 #include "CFG.h"
-#include "json.hpp"
+#include "../json.hpp"
 
-CFG::CFG(const std::string& fileName) {
-    std::ifstream input(fileName);
+CFG::CFG(std::iostream& jsonStream) {
     nlohmann::json j;
-    input >> j;
+    jsonStream >> j;
 
     std::vector<std::string> v = j["Variables"];
     variableNames = v;
@@ -26,9 +25,9 @@ CFG::CFG(const std::string& fileName) {
             SymbolType type = std::find(variableNames.begin(), variableNames.end(), item) != variableNames.end() ? SymbolType::VARIABLE : SymbolType::TERMINAL;
             int value;
             if (type == SymbolType::VARIABLE) {
-                value = std::find(variableNames.begin(), variableNames.end(), item) - variableNames.begin();
+                value = getVariable(item);
             } else {
-                value = std::find(terminalsValues.begin(),terminalsValues.end(), item) - terminalsValues.begin();
+                value = getTerminal(item);
             }
             symbols.emplace_back(type, value);
         }
@@ -128,11 +127,11 @@ std::string Production::bodyAsString() const {
 // }
 
 Variable CFG::getVariable(const std::string &name) {
-    return std::find(variableNames.begin(), variableNames.end(), name) - variableNames.end();
+    return std::find(variableNames.begin(), variableNames.end(), name) - variableNames.begin();
 }
 
 Terminal CFG::getTerminal(const std::string &name) {
-    return std::find(terminalsValues.begin(), terminalsValues.end(), name) - terminalsValues.end();
+    return std::find(terminalsValues.begin(), terminalsValues.end(), name) - terminalsValues.begin();
 }
 
 size_t CFG::variableCount() const {
@@ -153,6 +152,18 @@ int CFG::addProduction(const Production &p) {
     return productions.size() - 1;
 }
 
+std::string CFG::getSymbolName(Symbol s) {
+    if (s.type == SymbolType::TERMINAL) return terminalsValues[s.value];
+    return variableNames[s.value];
+}
+
+std::string CFG::getVariableName(Variable v) {
+    return variableNames[v];
+}
+
+std::string CFG::getTerminalName(Terminal t) {
+    return terminalsValues[t];
+}
 
 // Production::Production(const std::string& basicString, const std::vector<std::string>& vector1) {
 //     variable = basicString;

@@ -43,16 +43,13 @@ public:
 
 class CFG {
 public:
-    CFG(std::iostream &jsonStream);
+    explicit CFG(std::iostream &jsonStream);
 
     std::vector<std::string> variableNames; // used for printing
     std::vector<std::string> terminalsValues; // used for printing
 
     std::vector<Production> productions;
     int startVariable;
-    Symbol epsilonVariable = {SymbolType::VARIABLE, 0};
-
-    explicit CFG(const std::string& fileName);
 
     [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
         const std::vector<Production> &productions, const std::string &start);

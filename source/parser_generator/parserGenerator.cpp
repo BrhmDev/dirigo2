@@ -12,4 +12,6 @@ int main() {
 
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);
+
+    return 1;
 }

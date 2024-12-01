@@ -16,4 +16,6 @@ add_executable(parserGenerator
         source/parser_generator/LRTableGenerator.cpp
         source/parser_generator/CFG/Grammar2JSON.h
         source/parser_generator/CFG/Grammar2JSON.cpp
+        source/parser_generator/LRTable.h
+        source/parser_generator/LRTable.cpp
 )

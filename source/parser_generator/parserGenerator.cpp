@@ -25,5 +25,9 @@ int main() {
     printTable(cfg, table);
 
 
+    std::ofstream outputFileStream;
+    outputFileStream.open("table.bin", std::ios::out|std::ios::binary);
+    table.save(outputFileStream);
+    outputFileStream.close();
     return 0;
 }

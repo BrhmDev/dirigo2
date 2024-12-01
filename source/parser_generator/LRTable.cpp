@@ -1,7 +1,15 @@
 #include <cassert>
 #include <iostream>
+#include <fstream>
 #include "LRTable.h"
 
+
+void LRTable::ensureTableSize(State state) {
+    entries.reserve(state + 1);
+    for (size_t i = nrOfStates(); i <= state; ++i) {
+        entries.emplace_back(nrOfGotos, nrOfActions);
+    }
+}
 
 State LRTable::Action::getShift() const {
     assert(actionType == ActionType::SHIFT);
@@ -42,9 +50,17 @@ State& LRTable::Entry::gotoVariable(Variable variable) {
     return gotos[variable];
 }
 
-LRTable::Entry::Entry(size_t nrOfVariables, size_t nrOfTerminals) {
-    actions = std::vector<Action>(nrOfTerminals);
-    gotos = std::vector<State>(nrOfVariables, -1);
+LRTable::Entry::Entry(size_t nrOfGotos, size_t nrOfActions) {
+    actions = std::vector<Action>(nrOfActions);
+    gotos = std::vector<State>(nrOfGotos, -1);
+}
+
+int *LRTable::Entry::gotoData() {
+    return gotos.data();
+}
+
+LRTable::Action *LRTable::Entry::actionData() {
+    return actions.data();
 }
 
 LRTable::Action LRTable::LRTable::getAction(State state, TokenType tokenType) {
@@ -84,8 +100,8 @@ void LRTable::setAccept(State state, Terminal terminal) {
     entries[state].action(terminal) = Action::accept();
 }
 
-LRTable::LRTable(size_t nrOfVariables, size_t nrOfTerminals) : nrOfVariables(nrOfVariables),
-                                                               nrOfTerminals(nrOfTerminals) {}
+LRTable::LRTable(size_t nrOfVariables, size_t nrOfTerminals) : nrOfGotos(nrOfVariables),
+                                                               nrOfActions(nrOfTerminals + 1) {}
 
 LRTable::LRTable() : LRTable(0, 0){}
 
@@ -139,4 +155,37 @@ void LRTable::printTableEntry(const std::string& value) {
     static size_t COLUMN_LENGTH = 25;
     size_t leftOver = COLUMN_LENGTH - value.size();
     std::cout << std::string(leftOver / 2, ' ') << value << std::string(leftOver / 2 + (leftOver % 2 != 0 ? 1 : 0), ' ') << "|";
+}
+
+void LRTable::save(std::ofstream& outputStream) {
+
+    LRTable lrTable;
+    outputStream.write((char*) &nrOfActions, sizeof(nrOfActions));
+    outputStream.write((char*) &nrOfGotos, sizeof(nrOfGotos));
+
+    size_t nrOfEntries = entries.size();
+    outputStream.write((char*) &nrOfEntries, sizeof(size_t));
+
+    for (auto &entry : entries) {
+        outputStream.write((char*) entry.gotos.data(), sizeof(int) * nrOfGotos);
+        outputStream.write((char*) entry.actions.data(), sizeof(Action) * nrOfActions);
+    }
+}
+
+LRTable LRTable::load(std::ifstream &inputStream) {
+    LRTable table;
+    inputStream.read((char*) &table.nrOfActions, sizeof(table.nrOfActions));
+    inputStream.read((char*) &table.nrOfGotos, sizeof(table.nrOfGotos));
+
+    size_t nrOfEntries;
+    inputStream.read((char*) &nrOfEntries, sizeof(size_t));
+
+
+    table.entries.resize(nrOfEntries, Entry(table.nrOfGotos, table.nrOfActions)); // data should not have to be initialized but it's not possible to create a vector without initializing the data.
+    for (auto &entry : table.entries) {
+        inputStream.read((char*) entry.gotoData(), sizeof(int) * table.nrOfGotos);
+        inputStream.read((char*) entry.actionData(), sizeof(Action) * table.nrOfActions);
+    }
+
+    return table;
 }

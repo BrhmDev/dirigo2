@@ -5,16 +5,9 @@
 #include "LRTableGenerator.h"
 
 
-void LRTable::ensureTableSize(State state) {
-    entries.reserve(state + 1);
-    for (size_t i = nrOfStates(); i <= state; ++i) {
-        entries.emplace_back(nrOfVariables, nrOfTerminals);
-    }
-}
-
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
     this->cfg = &cfg;
-    lrTable = LRTable(cfg.variableCount(), cfg.terminalCount() + 1);
+    lrTable = LRTable(cfg.variableCount(), cfg.terminalCount());
     states = std::vector<LRState>();
     endOfInput = cfg.terminalCount();
 

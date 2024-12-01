@@ -52,15 +52,19 @@ private:
     };
 
     struct Entry {
+        friend class LRTable;
     private:
         std::vector<Action> actions;
         std::vector<State> gotos;
 
     public:
-        explicit Entry(size_t nrOfVariables, size_t nrOfTerminals);
+        explicit Entry(size_t nrOfGotos, size_t nrOfActions);
 
         Action& action(Terminal terminal);
         State& gotoVariable(Variable variable);
+
+        int* gotoData();
+        Action* actionData();
     };
 
     std::vector<Entry> entries;
@@ -68,8 +72,8 @@ private:
     void ensureTableSize(State state);
 
 public:
-    size_t nrOfVariables;
-    size_t nrOfTerminals;
+    size_t nrOfGotos;
+    size_t nrOfActions;
 
     explicit LRTable(size_t nrOfVariables, size_t nrOfTerminals);
 
@@ -90,4 +94,7 @@ public:
     static void printTableEntry(const std::string &value);
 
     void printTable(std::vector<std::string> &variableNames, std::vector<std::string> &terminalNames);
+
+    void save(std::ofstream &outputStream);
+    static LRTable load(std::ifstream& inputStream);
 };

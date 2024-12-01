@@ -19,3 +19,15 @@ add_executable(parserGenerator
         source/parser_generator/LRTable.h
         source/parser_generator/LRTable.cpp
 )
+add_executable(TableLoadTest
+        source/parser_generator/TableLoadTest.cpp
+        source/parser_generator/CFG/CFG.h
+        source/parser_generator/CFG/CFG.cpp
+        source/parser_generator/json.hpp
+        source/parser_generator/LRTableGenerator.h
+        source/parser_generator/LRTableGenerator.cpp
+        source/parser_generator/CFG/Grammar2JSON.h
+        source/parser_generator/CFG/Grammar2JSON.cpp
+        source/parser_generator/LRTable.h
+        source/parser_generator/LRTable.cpp
+)

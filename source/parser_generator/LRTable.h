@@ -46,6 +46,7 @@ private:
         static Action reduce(Production &p);
         static Action accept();
 
+        [[nodiscard]] bool isNone() const;
         [[nodiscard]] State getShift() const;
         [[nodiscard]] std::tuple<VariableType, size_t> getReduction() const;
     };
@@ -85,4 +86,8 @@ public:
     void setReductions(State state, const std::set<Terminal> &terminals, Production &p);
 
     void setAccept(State state, Terminal terminal);
+
+    static void printTableEntry(const std::string &value);
+
+    void printTable(std::vector<std::string> &variableNames, std::vector<std::string> &terminalNames);
 };

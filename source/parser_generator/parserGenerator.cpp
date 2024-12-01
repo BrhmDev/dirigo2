@@ -1,6 +1,15 @@
 #include "CFG/Grammar2JSON.h"
 #include "LRTableGenerator.h"
 
+
+void printTable(CFG& cfg, LRTable& lrTable) {
+    std::vector<std::string> terminalNames = cfg.terminalsValues;
+    terminalNames.emplace_back("$");
+    std::vector<std::string> variableNames= cfg.variableNames;
+    variableNames.pop_back();
+    lrTable.printTable(variableNames, terminalNames);
+}
+
 int main() {
     FileReader f("input/CFG/grammar.txt");
     if (!f.readFile()) {
@@ -13,5 +22,8 @@ int main() {
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);
 
-    return 1;
+    printTable(cfg, table);
+
+
+    return 0;
 }

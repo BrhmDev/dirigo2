@@ -14,7 +14,7 @@ void LRTable::ensureTableSize(State state) {
 
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
     this->cfg = &cfg;
-    lrTable = LRTable(cfg.variableCount(), cfg.terminalCount());
+    lrTable = LRTable(cfg.variableCount(), cfg.terminalCount() + 1);
     states = std::vector<LRState>();
     endOfInput = cfg.terminalCount();
 

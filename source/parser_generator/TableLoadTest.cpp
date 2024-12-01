@@ -22,8 +22,10 @@ int main() {
     outputFileStream.close();
 
 
+    // import table
     std::ifstream inputFileStream;
     inputFileStream.open("table.bin", std::ios::in|std::ios::binary);
     LRTable loadedTable = LRTable::load(inputFileStream);
+    inputFileStream.close();
     return 0;
 }

@@ -1,5 +1,14 @@
-start: <S>
+start: <START>
 
-<S> => <X> <X>
+<STMT> => <Function> | <Assignment> | <IF_STMT> | <FOR_STMT>
 
-<X> => %a% <X> | %b%
+<STMT_BLOCK> => <STMT> <STMT_BLOCK> | e
+
+<IF_STMT> => %KEYWORD_IF% <STMT_BLOCK> %KEYWORD_END% |
+%KEYWORD_IF% <STMT_BLOCK> %KEYWORD_END% %KEYWORD_ELSE% <STMT_BLOCK> %KEYWORD_END%
+
+<EXPR> => <EXPR> %PLUS% <EXPR> | <Term>
+
+<EXPR_PRIME> => %PLUS% <Term> | %MINUS% <Term>
+
+<Term> => <Factor> | %LEFT_PAREN% <EXPR> %RIGHT_PAREN%

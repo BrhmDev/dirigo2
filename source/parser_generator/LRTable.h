@@ -95,6 +95,6 @@ public:
 
     void printTable(std::vector<std::string> &variableNames, std::vector<std::string> &terminalNames);
 
-    void save(std::ofstream &outputStream);
+    void save(std::ofstream &outputStream) const;
     static LRTable load(std::ifstream& inputStream);
 };

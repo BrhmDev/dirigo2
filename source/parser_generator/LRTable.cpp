@@ -157,7 +157,7 @@ void LRTable::printTableEntry(const std::string& value) {
     std::cout << std::string(leftOver / 2, ' ') << value << std::string(leftOver / 2 + (leftOver % 2 != 0 ? 1 : 0), ' ') << "|";
 }
 
-void LRTable::save(std::ofstream& outputStream) {
+void LRTable::save(std::ofstream& outputStream) const {
 
     LRTable lrTable;
     outputStream.write((char*) &nrOfActions, sizeof(nrOfActions));

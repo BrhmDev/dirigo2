@@ -17,6 +17,7 @@ void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
         std::string topline;
         if (std::getline(stream, topline)) {
             startsymbol = getStartSymbol(topline);
+            variables.emplace(startsymbol);
         }
 
         while (std::getline(stream, line)) {
@@ -28,7 +29,7 @@ void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
             if (!line.empty()) {
                 production += line;
             }
-            else {
+            if (line.empty() || stream.eof()) {
                 processProduction(production, productions, variables, terminals);
                 production.clear();
                 production_lineNr = 0;
@@ -45,6 +46,7 @@ void Grammar2JSON::processProduction(std::string &production, std::set<Rule> &pr
     while (production[pos] != '<')
         pos++;
     head = processVariable(production, pos);
+    variables.emplace(head);
     pos += head.size()+1;
     ProductionBody body;
     char current_char;

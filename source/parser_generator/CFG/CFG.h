@@ -67,6 +67,13 @@ public:
 
     int addVarialbe(const std::string& name);
     int addProduction(const Production& p);
+
+    std::string getSymbolName(Symbol s);
+
+// CYKTable calculateCYK(const std::string &str);
+    std::string getVariableName(Variable v);
+
+    std::string getTerminalName(Terminal t);
 private:
     static void printCommaSeparatedList(std::vector<std::string>& list);
 
@@ -74,7 +81,6 @@ private:
 
     Terminal getTerminal(const std::string& name);
 
-    // CYKTable calculateCYK(const std::string &str);
 };
 
 

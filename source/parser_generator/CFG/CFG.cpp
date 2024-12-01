@@ -152,6 +152,18 @@ int CFG::addProduction(const Production &p) {
     return productions.size() - 1;
 }
 
+std::string CFG::getSymbolName(Symbol s) {
+    if (s.type == SymbolType::TERMINAL) return terminalsValues[s.value];
+    return variableNames[s.value];
+}
+
+std::string CFG::getVariableName(Variable v) {
+    return variableNames[v];
+}
+
+std::string CFG::getTerminalName(Terminal t) {
+    return terminalsValues[t];
+}
 
 // Production::Production(const std::string& basicString, const std::vector<std::string>& vector1) {
 //     variable = basicString;

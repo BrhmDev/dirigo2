@@ -104,7 +104,6 @@ private:
     std::vector<LRState> states;
     int stateCount;
     std::vector<std::vector<int>> variableToProductions;
-    std::vector<std::vector<int>> variableToLeftMostProductions;
     std::set<Variable> nullableVariables;
 
     std::map<Variable, std::set<Terminal>> firstTerminalMap;
@@ -126,10 +125,13 @@ private:
 
     void generateState(int currentState, const LRState &stateID);
 
+    void precomputeFirst();
+
+    void printProduction(const LRProduction &production);
+
+    void printProductions(const std::set<LRProduction> &productions);
 public:
     LRTable generateTable(CFG& cfg);
-
-    void precomputeFirst();
 };
 
 

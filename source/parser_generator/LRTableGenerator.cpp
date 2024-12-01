@@ -1,6 +1,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <iostream>
 #include "LRTableGenerator.h"
 
 State LRTable::Action::getShift() const {
@@ -94,6 +95,7 @@ void LRTable::ensureTableSize(State state) {
 
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
     this->cfg = &cfg;
+    lrTable = LRTable(cfg.variableCount(), cfg.terminalCount());
     states = std::vector<LRState>();
     endOfInput = cfg.terminalCount();
 
@@ -123,10 +125,11 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
     int productionIdx = cfg.addProduction({augmentedStart, {Symbol {SymbolType::VARIABLE, cfg.startVariable}}});
 
     generateState(stateCount++, LRState {{LRProduction {0, productionIdx, {endOfInput}}}});
+    return lrTable;
 }
 
 void LRTableGenerator::precomputeFirst() {
-    std::vector<std::set<Symbol>> firstSymbolMap;
+    std::vector<std::set<Symbol>> firstSymbolMap(cfg->variableCount());
     for (Variable v = 0; v < cfg->variableCount(); ++v) {
         for (const auto &productionIdx : variableToProductions[v]) {
             Production cfgProduction = cfg->productions[productionIdx];
@@ -184,14 +187,49 @@ void LRTableGenerator::first(int i, const std::vector<Symbol>& symbols, std::set
             break;
         }
     }
-    if (i == symbols.size() - 1) {
+    if (i == symbols.size()) {
         result.insert(defaultAhead.begin(), defaultAhead.end());
     }
 }
 
+void LRTableGenerator::printProduction(const LRProduction& production) {
+    auto cfgProduction = cfg->productions[production.production];
+    std::cout << cfg->getVariableName(cfgProduction.variable) << " =>";
+    for (int i = 0; i < cfgProduction.body.size(); ++i) {
+        if (i == production.dotIdx) {
+            std::cout << " .";
+        }
+        std::cout << " " << cfg->getSymbolName(cfgProduction.body[i]);
+    }
+    std::cout << " , ";
+    for (Terminal t: production.lookAhead) {
+        std::string terminalName;
+        if (cfg->terminalCount() == t) { // end of string
+            terminalName = "$";
+        } else {
+            terminalName = cfg->getTerminalName(t);
+        }
+        std::cout << terminalName << " | ";
+    }
+    std::cout << std::endl;
+}
+
+void LRTableGenerator::printProductions(const std::set<LRProduction>& productions) {
+    for (const auto &item: productions) {
+        printProduction(item);
+    }
+}
+
 void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
+    states.emplace_back(stateID);
+
     std::set<LRProduction> stateProductions = stateID.initialProductions;
     closure(stateID.initialProductions, stateProductions);
+
+    // // debug
+    // std::cout << "State: " << currentState << std::endl;
+    // printProductions(stateProductions);
+    // std::cout << std::endl << std::endl;
 
     std::map<Symbol, std::vector<LRProduction>> nextSymbolToStateProduction;
     for (const LRProduction &p : stateProductions) {

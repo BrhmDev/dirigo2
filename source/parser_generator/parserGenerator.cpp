@@ -7,7 +7,7 @@ int main() {
         return 0;
     }
     std::stringstream jsonStream;
-    Grammar2JSON::convert(f.getContent(),std::cout);
+    Grammar2JSON::convert(f.getContent(), jsonStream);
     CFG cfg(jsonStream);
 
     LRTableGenerator tableGenerator;

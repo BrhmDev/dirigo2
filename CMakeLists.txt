@@ -31,3 +31,4 @@ add_executable(TableLoadTest
         source/parser_generator/LRTable.h
         source/parser_generator/LRTable.cpp
 )
+add_executable(parser source/parser/LALRParser.cpp)

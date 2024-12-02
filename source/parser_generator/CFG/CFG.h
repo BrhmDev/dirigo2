@@ -9,76 +9,80 @@
 #include <vector>
 #include <cstdint>
 
-using Variable = uint16_t;
-using Terminal = uint16_t;
+namespace Grammar {
 
-enum class SymbolType {
-    TERMINAL,
-    VARIABLE
-};
-struct Symbol {
-    SymbolType type;
-    int value;
+    using Variable = uint16_t;
+    using Terminal = uint16_t;
 
-    bool operator==(const Symbol& rhs) const;
-    bool operator<(const Symbol& rhs) const;
-};
+    enum class SymbolType {
+        TERMINAL,
+        VARIABLE
+    };
 
-struct Production {
+    struct Symbol {
+        SymbolType type;
+        int value;
 
-    Variable variable;
-    std::vector<Symbol> body;
+        bool operator==(const Symbol& rhs) const;
+        bool operator<(const Symbol& rhs) const;
+    };
 
-    [[nodiscard]] std::string bodyAsString() const;
-};
+    struct Production {
 
-class CYKTable {
-    std::map<std::pair<int, int>, std::set<std::string>> table;
+        Variable variable;
+        std::vector<Symbol> body;
 
-public:
-    std::set<std::string>& get(int i, int j);
+        [[nodiscard]] std::string bodyAsString() const;
+    };
 
-    void print(int size);
-};
+    class CYKTable {
+        std::map<std::pair<int, int>, std::set<std::string>> table;
 
-class CFG {
-public:
-    explicit CFG(std::iostream &jsonStream);
+    public:
+        std::set<std::string>& get(int i, int j);
 
-    std::vector<std::string> variableNames; // used for printing
-    std::vector<std::string> terminalsValues; // used for printing
+        void print(int size);
+    };
 
-    std::vector<Production> productions;
-    int startVariable;
+    class CFG {
+    public:
+        explicit CFG(std::iostream &jsonStream);
 
-    [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
-        const std::vector<Production> &productions, const std::string &start);
+        std::vector<std::string> variableNames; // used for printing
+        std::vector<std::string> terminalsValues; // used for printing
 
-    void print();
+        std::vector<Production> productions;
+        int startVariable;
 
-    // bool accepts(const std::string &str);
+        [[maybe_unused]] CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
+            const std::vector<Production> &productions, const std::string &start);
 
-    [[nodiscard]] size_t variableCount() const;
+        void print();
 
-    [[nodiscard]] size_t terminalCount() const;
+        // bool accepts(const std::string &str);
 
-    int addVarialbe(const std::string& name);
-    int addProduction(const Production& p);
+        [[nodiscard]] size_t variableCount() const;
 
-    std::string getSymbolName(Symbol s);
+        [[nodiscard]] size_t terminalCount() const;
 
-// CYKTable calculateCYK(const std::string &str);
-    std::string getVariableName(Variable v);
+        int addVarialbe(const std::string& name);
+        int addProduction(const Production& p);
 
-    std::string getTerminalName(Terminal t);
-private:
-    static void printCommaSeparatedList(std::vector<std::string>& list);
+        std::string getSymbolName(Symbol s);
 
-    Variable getVariable(const std::string& name);
+    // CYKTable calculateCYK(const std::string &str);
+        std::string getVariableName(Variable v);
 
-    Terminal getTerminal(const std::string& name);
+        std::string getTerminalName(Terminal t);
+    private:
+        static void printCommaSeparatedList(std::vector<std::string>& list);
 
-};
+        Variable getVariable(const std::string& name);
+
+        Terminal getTerminal(const std::string& name);
+
+    };
+}
 
 
 #endif //MB_CFG_H

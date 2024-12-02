@@ -2,6 +2,7 @@ start: <multi_stmt>
 
 # STMT
 <STMT> => <function_call> %DELIMITER%
+    | <dec_stmt>
     | <assign_stmt>
     | <IF_STMT>
     | <FOR_STMT>
@@ -56,5 +57,8 @@ start: <multi_stmt>
 #function declaration statement
 <function_dec_stmt> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% <STMT_BLOCK>
 
-# assignment
+# variable declaration
+<dec_stmt> => %KEYWORD_SET% <assign_stmt>
+
+# variable assignment
 <assign_stmt> => %IDENTIFIER% %OPERATOR_EQUALS% <EXPR> %DELIMITER%

@@ -6,6 +6,7 @@
 #include <vector>
 #include "CFG/CFG.h"
 #include "LRTable.h"
+#include "CFG.h"
 
 
 class LRTableGenerator {
@@ -13,7 +14,7 @@ class LRTableGenerator {
     public:
         int dotIdx;
         int production;
-        std::set<Terminal> lookAhead;
+        std::set<Grammar::Terminal> lookAhead;
 
         bool operator==(const LRProduction& rhs) const;
         bool operator< (const LRProduction& rhs) const;
@@ -27,24 +28,24 @@ class LRTableGenerator {
     };
 
 private:
-    CFG* cfg;
+    Grammar::CFG* cfg;
     LRTable lrTable;
     std::vector<LRState> states;
     int stateCount;
     std::vector<std::vector<int>> variableToProductions;
-    std::set<Variable> nullableVariables;
+    std::set<Grammar::Variable> nullableVariables;
 
-    std::map<Variable, std::set<Terminal>> firstTerminalMap;
+    std::map<Grammar::Variable, std::set<Grammar::Terminal>> firstTerminalMap;
 
-    Terminal endOfInput;
-    Variable augmentedStart;
+    Grammar::Terminal endOfInput;
+    Grammar::Variable augmentedStart;
 
-    std::set<Terminal> first(int i, const std::vector<Symbol> &symbols, const std::set<Terminal> &defaultAhead);
+    std::set<Grammar::Terminal> first(int i, const std::vector<Grammar::Symbol> &symbols, const std::set<Grammar::Terminal> &defaultAhead);
 
 
     void
-    first(int i, const std::vector<Symbol> &symbols, std::set<Terminal> &result,
-          const std::set<Terminal> &defaultAhead);
+    first(int i, const std::vector<Grammar::Symbol> &symbols, std::set<Grammar::Terminal> &result,
+          const std::set<Grammar::Terminal> &defaultAhead);
 
 
     void closure(const LRProduction &production, std::set<LRProduction> &result);
@@ -59,7 +60,7 @@ private:
 
     void printProductions(const std::set<LRProduction> &productions);
 public:
-    LRTable generateTable(CFG& cfg);
+    LRTable generateTable(Grammar::CFG& cfg);
 };
 
 

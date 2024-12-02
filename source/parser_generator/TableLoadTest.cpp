@@ -2,6 +2,7 @@
 #include "../FileReader.h"
 #include "CFG/Grammar2JSON.h"
 #include "LRTableGenerator.h"
+#include "CFG.h"
 
 int main() {
     FileReader f("input/CFG/grammar.txt");
@@ -10,7 +11,7 @@ int main() {
     }
     std::stringstream jsonStream;
     Grammar2JSON::convert(f.getContent(), jsonStream);
-    CFG cfg(jsonStream);
+    Grammar::CFG cfg(jsonStream);
 
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);

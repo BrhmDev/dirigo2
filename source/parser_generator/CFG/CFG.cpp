@@ -7,7 +7,9 @@
 #include "CFG.h"
 #include "../json.hpp"
 
-CFG::CFG(std::iostream& jsonStream) {
+using namespace Grammar;
+
+Grammar::CFG::CFG(std::iostream& jsonStream) {
     nlohmann::json j;
     jsonStream >> j;
 
@@ -20,9 +22,9 @@ CFG::CFG(std::iostream& jsonStream) {
         std::string head = jProduction["head"];
         std::vector<std::string> body = jProduction["body"];
 
-        std::vector<Symbol> symbols;
+        std::vector<Grammar::Symbol> symbols;
         for (const auto &item: body) {
-            SymbolType type = std::find(variableNames.begin(), variableNames.end(), item) != variableNames.end() ? SymbolType::VARIABLE : SymbolType::TERMINAL;
+            Grammar::SymbolType type = std::find(variableNames.begin(), variableNames.end(), item) != variableNames.end() ? SymbolType::VARIABLE : SymbolType::TERMINAL;
             int value;
             if (type == SymbolType::VARIABLE) {
                 value = getVariable(item);
@@ -31,7 +33,7 @@ CFG::CFG(std::iostream& jsonStream) {
             }
             symbols.emplace_back(type, value);
         }
-        Production production(getVariable(head), symbols);
+        Grammar::Production production(getVariable(head), symbols);
         productions.emplace_back(production);
     }
     startVariable= getVariable(j["Start"]);
@@ -47,7 +49,7 @@ int stupidCompare(std::string& first, std::string& second) {
     return withoutTicks(first) < withoutTicks(second);
 }
 
-void CFG::print() {
+void Grammar::CFG::print() {
     std::cout << "V = {";
     printCommaSeparatedList(variableNames);
     std::cout << "}" << std::endl;
@@ -69,7 +71,7 @@ void CFG::print() {
     std::cout << "S = " + variableNames[startVariable];
 }
 
-void CFG::printCommaSeparatedList(std::vector<std::string>& list) {
+void Grammar::CFG::printCommaSeparatedList(std::vector<std::string>& list) {
     std::string toPrint;
     for (const auto &item: list) {
         toPrint += item + ", ";
@@ -77,14 +79,14 @@ void CFG::printCommaSeparatedList(std::vector<std::string>& list) {
     std::cout << toPrint.substr(0, toPrint.length() - 2);
 }
 
-CFG::CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
-         const std::vector<Production> &productions, const std::string &start) : variableNames(variables),
-                                                                                 terminalsValues(terminals),
-                                                                                 productions(productions) {
+Grammar::CFG::CFG(const std::vector<std::string> &variables, const std::vector<std::string> &terminals,
+                  const std::vector<Grammar::Production> &productions, const std::string &start) : variableNames(variables),
+                                                                                                   terminalsValues(terminals),
+                                                                                                   productions(productions) {
     startVariable = getVariable(start);
 }
 
-std::string Production::bodyAsString() const {
+std::string Grammar::Production::bodyAsString() const {
     std::string result;
     for (const auto &item: body) {
         result += item.value + " ";
@@ -126,42 +128,42 @@ std::string Production::bodyAsString() const {
 //     return table;
 // }
 
-Variable CFG::getVariable(const std::string &name) {
+Variable Grammar::CFG::getVariable(const std::string &name) {
     return std::find(variableNames.begin(), variableNames.end(), name) - variableNames.begin();
 }
 
-Terminal CFG::getTerminal(const std::string &name) {
+Terminal Grammar::CFG::getTerminal(const std::string &name) {
     return std::find(terminalsValues.begin(), terminalsValues.end(), name) - terminalsValues.begin();
 }
 
-size_t CFG::variableCount() const {
+size_t Grammar::CFG::variableCount() const {
     return variableNames.size();
 }
 
-size_t CFG::terminalCount() const {
+size_t Grammar::CFG::terminalCount() const {
     return terminalsValues.size();
 }
 
-int CFG::addVarialbe(const std::string &name) {
+int Grammar::CFG::addVarialbe(const std::string &name) {
     variableNames.emplace_back(name);
     return variableCount() - 1;
 }
 
-int CFG::addProduction(const Production &p) {
+int Grammar::CFG::addProduction(const Grammar::Production &p) {
     productions.emplace_back(p);
     return productions.size() - 1;
 }
 
-std::string CFG::getSymbolName(Symbol s) {
+std::string Grammar::CFG::getSymbolName(Grammar::Symbol s) {
     if (s.type == SymbolType::TERMINAL) return terminalsValues[s.value];
     return variableNames[s.value];
 }
 
-std::string CFG::getVariableName(Variable v) {
+std::string Grammar::CFG::getVariableName(Variable v) {
     return variableNames[v];
 }
 
-std::string CFG::getTerminalName(Terminal t) {
+std::string Grammar::CFG::getTerminalName(Terminal t) {
     return terminalsValues[t];
 }
 
@@ -170,11 +172,11 @@ std::string CFG::getTerminalName(Terminal t) {
 //     body = vector1;
 // }
 
-std::set<std::string>& CYKTable::get(int i, int j) {
+std::set<std::string>& Grammar::CYKTable::get(int i, int j) {
     return table[std::make_pair(i, j)];
 }
 
-void CYKTable::print(int size) {
+void Grammar::CYKTable::print(int size) {
 
     for (int length = size - 1; length >= 0 ; --length) {
         std::cout << "|";
@@ -196,11 +198,11 @@ void CYKTable::print(int size) {
     }
 }
 
-bool Symbol::operator==(const Symbol &rhs) const {
+bool Grammar::Symbol::operator==(const Grammar::Symbol &rhs) const {
     return type == rhs.type && value == rhs.value;
 }
 
-bool Symbol::operator<(const Symbol &rhs) const {
-    if (type != rhs.type) return type == SymbolType::TERMINAL;
+bool Grammar::Symbol::operator<(const Grammar::Symbol &rhs) const {
+    if (type != rhs.type) return type == Grammar::SymbolType::TERMINAL;
     return value < rhs.value;
 }

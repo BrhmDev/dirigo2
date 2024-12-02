@@ -4,6 +4,7 @@
 #include <iostream>
 #include "LRTableGenerator.h"
 
+using namespace Grammar;
 
 LRTable LRTableGenerator::generateTable(CFG& cfg) {
     this->cfg = &cfg;

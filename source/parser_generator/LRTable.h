@@ -12,17 +12,12 @@
 
 using State = int32_t;
 
-using Variable = uint16_t;
-using Terminal = uint16_t;
-
 enum class TokenType;
 enum class VariableType;
 
 class LRTable {
 public:
     LRTable();
-
-private:
 
     enum class ActionType {
         NONE,
@@ -43,7 +38,7 @@ private:
         ActionType actionType;
 
         static Action shift(State state);
-        static Action reduce(Production &p);
+        static Action reduce(Grammar::Production &p);
         static Action accept();
 
         [[nodiscard]] bool isNone() const;
@@ -60,13 +55,14 @@ private:
     public:
         explicit Entry(size_t nrOfGotos, size_t nrOfActions);
 
-        Action& action(Terminal terminal);
-        State& gotoVariable(Variable variable);
+        Action& action(Grammar::Terminal terminal);
+        State& gotoVariable(Grammar::Variable variable);
 
         int* gotoData();
         Action* actionData();
     };
 
+private:
     std::vector<Entry> entries;
 
     void ensureTableSize(State state);
@@ -83,13 +79,13 @@ public:
 
     State getGoto(State state, VariableType variable);
 
-    void setSymbolTransition(State state, Symbol symbol, State newState);
+    void setSymbolTransition(State state, Grammar::Symbol symbol, State newState);
 
-    void setReduction(State state, Terminal terminal, Production &p);
+    void setReduction(State state, Grammar::Terminal terminal, Grammar::Production &p);
 
-    void setReductions(State state, const std::set<Terminal> &terminals, Production &p);
+    void setReductions(State state, const std::set<Grammar::Terminal> &terminals, Grammar::Production &p);
 
-    void setAccept(State state, Terminal terminal);
+    void setAccept(State state, Grammar::Terminal terminal);
 
     static void printTableEntry(const std::string &value);
 

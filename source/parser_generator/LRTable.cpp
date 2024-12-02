@@ -2,7 +2,9 @@
 #include <iostream>
 #include <fstream>
 #include "LRTable.h"
+#include "CFG.h"
 
+using namespace Grammar;
 
 void LRTable::ensureTableSize(State state) {
     entries.reserve(state + 1);
@@ -21,7 +23,7 @@ LRTable::Action LRTable::Action::shift(State state) {
     return LRTable::Action(ActionType::SHIFT, state);
 }
 
-LRTable::Action LRTable::Action::reduce(Production& p) {
+LRTable::Action LRTable::Action::reduce(Grammar::Production& p) {
     return  Action {ActionType::REDUCE, static_cast<int32_t>((p.variable | (p.body.size() << 16)))};
 }
 
@@ -75,21 +77,21 @@ size_t LRTable::LRTable::nrOfStates() const {
     return entries.size();
 }
 
-void LRTable::setSymbolTransition(State state, Symbol symbol, State newState) {
+void LRTable::setSymbolTransition(State state, Grammar::Symbol symbol, State newState) {
     ensureTableSize(state);
-    if (symbol.type == SymbolType::TERMINAL) {
+    if (symbol.type == Grammar::SymbolType::TERMINAL) {
         entries[state].action(symbol.value) = Action::shift(newState);
     } else {
         entries[state].gotoVariable(symbol.value) = newState;
     }
 }
 
-void LRTable::setReduction(State state, Terminal terminal, Production& p) {
+void LRTable::setReduction(State state, Terminal terminal, Grammar::Production& p) {
     ensureTableSize(state);
     entries[state].action(terminal) = Action::reduce(p);
 }
 
-void LRTable::setReductions(State state, const std::set<Terminal>& terminals, Production& p) {
+void LRTable::setReductions(State state, const std::set<Terminal>& terminals, Grammar::Production& p) {
     for (const Terminal &t: terminals) {
         setReduction(state, t, p);
     }

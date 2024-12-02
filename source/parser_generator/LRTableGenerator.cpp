@@ -58,7 +58,7 @@ void LRTableGenerator::precomputeFirst() {
                 Production cfgProduction = cfg->productions[productionIdx];
                 if (cfgProduction.body.empty()) continue;
                 Symbol firstSymbol = cfgProduction.body[0];
-                if (firstSymbol.type != SymbolType::TERMINAL) continue;
+                if (firstSymbol.type == SymbolType::TERMINAL) continue;
 
                 auto& firstElements = firstSymbolMap[cfgProduction.variable];
                 size_t currentSize = firstElements.size();

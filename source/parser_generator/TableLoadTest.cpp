@@ -4,8 +4,16 @@
 #include "LRTableGenerator.h"
 #include "CFG.h"
 
+void printTable(Grammar::CFG& cfg, LRTable& lrTable) {
+    std::vector<std::string> terminalNames = cfg.terminalsValues;
+    terminalNames.emplace_back("$");
+    std::vector<std::string> variableNames= cfg.variableNames;
+    variableNames.pop_back();
+    lrTable.printTable(variableNames, terminalNames);
+}
+
 int main() {
-    FileReader f("input/CFG/grammar.txt");
+    FileReader f("input/CFG/grammar.dgram");
     if (!f.readFile()) {
         return 1;
     }
@@ -16,6 +24,7 @@ int main() {
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);
 
+    printTable(cfg, table);
 
     std::ofstream outputFileStream;
     outputFileStream.open("table.bin", std::ios::out|std::ios::binary);

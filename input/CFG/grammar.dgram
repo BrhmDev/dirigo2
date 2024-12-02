@@ -1,0 +1,50 @@
+start: <multi_stmt>
+
+# STMT
+<STMT> => <function_call> %DELIMITER%
+    | <assign_stmt>
+    | <IF_STMT>
+    | <FOR_STMT>
+    | <function_dec_stmt>
+
+<multi_stmt> => <STMT>
+    | <STMT> <multi_stmt>
+
+<STMT_BLOCK> => %LEFT_BRACE% <multi_stmt> %RIGHT_BRACE%
+
+# if statement
+<IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
+            | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK>
+
+# expressions
+<EXPR> => <Term> %OPERATOR_PLUS% <Term>
+    | <Term> %OPERATOR_MINUS% <Term>
+    | %OPERATOR_PLUS% <Term>
+    | %OPERATOR_MINUS% <Term>
+
+
+<Term> => <Factor>
+    | <Factor> <mul_term_tail>
+
+<mul_term_tail> => %OPERATOR_MULTIPLY% <Factor> <mul_term_tail>
+    | %OPERATOR_DIVIDE% <mul_term_tail>
+    | e
+
+<Factor> => %NUMBER%
+    | %IDENTIFIER%
+    | <function_call>
+    | %LEFT_PAREN% <EXPR> %RIGHT_PAREN%
+
+# function_calls
+<argument> => <EXPR>
+
+<arg_list> => <argument> %COMMA% <arg_list>
+    | <argument>
+
+<function_call> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN%
+
+#function declaration statement
+<function_dec_stmt> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% <STMT_BLOCK>
+
+# assignment
+<assign_stmt> => %IDENTIFIER% %OPERATOR_EQUALS% <EXPR> %DELIMITER%

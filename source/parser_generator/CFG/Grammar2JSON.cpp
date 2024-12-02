@@ -11,6 +11,7 @@ void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
         std::istringstream stream(content);
         std::string line;
 
+        int lineNr = 1;
         int production_lineNr=0;
         std::string production;
 
@@ -21,10 +22,11 @@ void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
         }
 
         while (std::getline(stream, line)) {
-            if (line.empty() && production_lineNr == 0)
+            lineNr++;
+            if (line.empty() && production_lineNr == 0 || line.starts_with("#"))
                 continue;
             if (production_lineNr++ == 0 && line.find("=>") == std::string::npos) {
-                throw std::string("Syntax error in grammar_file: Did not find '=>'");
+                throw std::invalid_argument("Syntax error in grammar on line: " + std::to_string(lineNr) + " Did not find '=>'");
             }
             if (!line.empty()) {
                 production += line;

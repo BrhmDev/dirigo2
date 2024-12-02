@@ -36,6 +36,7 @@ enum class TokenType {
 
     DELIMITER,
     END,
+    END_OF_INPUT,
 };
 
 enum class VariableType {

@@ -22,24 +22,20 @@ bool LALRParser::parse(const std::vector<Token> &tokens, const ParseTree &parseT
     std::stack<ParseFrame> stack;
     int tokenIndex = 0; // incremented after consuming an input token
 
-    Symbol symbol = Symbol::token(tokens[0]);
+    Token token = tokens[0];
     LRTable::Action action;
 
     while (action.actionType != LRTable::ActionType::ACCEPT){
         State currentState = stack.empty() ? 0 : stack.top().state;
-        action = table.getAction(currentState, tokens[tokenIndex].type);
+        action = table.getAction(currentState, token.type);
 
         if (action.actionType == LRTable::ActionType::SHIFT){
             tokenIndex++;
 
             currentState = action.getShift();
-            stack.push(ParseFrame(currentState, symbol));
-            if (tokens.size() <= tokenIndex){
-                // err
-                return false;
-            } else {
-                symbol = Symbol::token(tokens[tokenIndex]);
-            }
+            stack.push(ParseFrame(currentState, Symbol::token(token)));
+
+            token = tokens[tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
             std::tuple<VariableType, size_t> rule = action.getReduction();
 
@@ -48,7 +44,7 @@ bool LALRParser::parse(const std::vector<Token> &tokens, const ParseTree &parseT
             }
             VariableType v = std::get<0>(rule);
             stack.push(ParseFrame(table.getGoto(stack.top().state, v), Symbol::variable(v)));
-        }else{
+        } else {
             std::cerr << "Parser error: non-existing action or empty entry." << std::endl;
             return false;
         }

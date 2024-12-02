@@ -16,11 +16,14 @@ start: <multi_stmt>
 <IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
             | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK>
 
+<FOR_STMT> => %KEYWORD_FOR% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
+
 # expressions
 <EXPR> => <Term> %OPERATOR_PLUS% <Term>
     | <Term> %OPERATOR_MINUS% <Term>
     | %OPERATOR_PLUS% <Term>
     | %OPERATOR_MINUS% <Term>
+    | <bool_expr>
 
 
 <Term> => <Factor>
@@ -34,6 +37,11 @@ start: <multi_stmt>
     | %IDENTIFIER%
     | <function_call>
     | %LEFT_PAREN% <EXPR> %RIGHT_PAREN%
+    | %KEYWORD_TRUE%
+    | %KEYWORD_FALSE%
+
+<bool_expr> => <Factor> %KEYWORD_AND% <bool_expr>
+    | <Factor> %KEYWORD_OR% <bool_expr>
 
 # function_calls
 <argument> => <EXPR>

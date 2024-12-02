@@ -10,41 +10,35 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 
 class FileReader {
 private:
-    std::string filename;   // Het pad naar het bestand
-    std::string content;    // De inhoud van het bestand
+    std::string filename;
+    std::string content;
 
 public:
-    // Constructor: stelt het pad naar het bestand in
-    FileReader(const std::string& file) : filename(file) {}
+    explicit FileReader(std::string  file) : filename(std::move(file)) {}
 
-    // Leest het bestand in en slaat de inhoud op in de content string
     bool readFile() {
-        std::ifstream fileStream(filename);  // Open het bestand voor lezen
+        std::ifstream fileStream(filename);
 
         if (!fileStream.is_open()) {
-            std::cerr << "Fout bij openen van bestand: " << filename << std::endl;
+            std::cerr << "Couldn't open file: " << filename << std::endl;
             return false;
         }
 
-        std::ostringstream oss;  // Stringstream om bestand inhoud in op te slaan
-        oss << fileStream.rdbuf();  // Lees de hele inhoud van het bestand
+        std::ostringstream oss;
+        oss << fileStream.rdbuf();
 
-        content = oss.str();  // Zet de inhoud om naar een string
+        content = oss.str();
         return true;
     }
 
-    // Geeft de inhoud van het bestand terug
-    std::string getContent() const {
+    [[nodiscard]] std::string getContent() const {
         return content;
     }
 
-    // Geeft de naam van het bestand terug
-    std::string getFilename() const {
-        return filename;
-    }
 };
 
 

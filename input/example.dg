@@ -2,24 +2,32 @@ set x = 0;
 set hello = "Hello";
 set name = "Dirigo";
 
-if false then
+if (false) {
   print(hello);
-end
+}
 
-if true then
+if (true) {
   print(name);
-end
+}
 
 set hello_dirigo = hello + dirigo;
 print(hello_dirigo);
 
-set files = dir("/photos")
-for file in files do
+set files = dir("/photos");
+
+for (file in files) {
   move(file, "/photos2");
-end
+}
 
 
-func doThing(a, b, c) then
+func doThing(a, b, c) {
   print(a);
   print(b);
-end
+}
+
+
+set i = 0;
+while(i < 5) {
+    print(i);
+    i = i + 1;
+}

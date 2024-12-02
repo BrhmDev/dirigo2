@@ -10,15 +10,6 @@
 #include <vector>
 #include <variant>
 
-struct ParseTreeNode {
-    Token token;
-    std::vector<ParseTreeNode*> children;
-
-    ParseTreeNode(const Token& token): token(token) {}
-
-    ~ParseTreeNode();
-};
-
 enum class SymbolType {
     TOKEN,
     VARIABLE,
@@ -29,16 +20,20 @@ struct Symbol {
     std::variant<Token, VariableType> value;
     static Symbol token(const Token &t);
     static Symbol variable(VariableType v);
+};
 
+struct ParseTree {
+    Symbol content;
+    std::vector<ParseTree*> children;
+
+    ~ParseTree();
 };
 
 struct ParseFrame {
     State state;
-    Symbol symbol;
-};
+    ParseTree* node;
 
-class ParseTree {
-    ParseTreeNode root;
+    ParseFrame(State state, ParseTree* node);
 };
 
 class LALRParser {
@@ -48,7 +43,7 @@ public:
     void setTable(const LRTable &table);
 
 
-    bool parse(const std::vector<Token> &tokens, const ParseTree& parseTree);
+    bool parse(const std::vector<Token> &tokens, ParseTree& parseTree);
 };
 
 

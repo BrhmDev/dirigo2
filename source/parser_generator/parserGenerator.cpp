@@ -12,7 +12,7 @@ void printTable(Grammar::CFG& cfg, LRTable& lrTable) {
 }
 
 int main() {
-    FileReader f("input/CFG/grammar.txt");
+    FileReader f("input/CFG/grammar.dgram");
     if (!f.readFile()) {
         return 0;
     }

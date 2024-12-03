@@ -42,43 +42,35 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
 }
 
 void LRTableGenerator::precomputeFirst() {
-    std::vector<std::set<Symbol>> firstSymbolMap(cfg->variableCount());
+    std::vector<std::set<Variable>> firstSymbolMap(cfg->variableCount());
     for (Variable v = 0; v < cfg->variableCount(); ++v) {
         for (const auto &productionIdx : variableToProductions[v]) {
             Production cfgProduction = cfg->productions[productionIdx];
             if (cfgProduction.body.empty()) continue;
-            firstSymbolMap[v].emplace(cfgProduction.body[0]);
+            if (cfgProduction.body[0].type == SymbolType::VARIABLE) {
+                firstSymbolMap[v].emplace(cfgProduction.body[0].value);
+            } else {
+                firstTerminalMap[v].emplace(cfgProduction.body[0].value);
+            }
         }
     }
     bool noChange = false;
     while (!noChange) {
         noChange = true;
         for (Variable v = 0; v < cfg->variableCount(); ++v) {
-            for (const auto &productionIdx : variableToProductions[v]) {
-                Production cfgProduction = cfg->productions[productionIdx];
-                if (cfgProduction.body.empty()) continue;
-                Symbol firstSymbol = cfgProduction.body[0];
-                if (firstSymbol.type == SymbolType::TERMINAL) continue;
+            auto vars = variableToProductions[v];
+            for (const auto &firstV : firstSymbolMap[v]) {
 
-                auto& firstElements = firstSymbolMap[cfgProduction.variable];
-                size_t currentSize = firstElements.size();
+                auto& firstElements = firstTerminalMap[v];
+                size_t currentSize = firstTerminalMap[v].size();
 
-                auto newElements = firstSymbolMap[firstSymbol.value];
+                auto newElements = firstTerminalMap[firstV];
                 firstElements.insert(newElements.begin(), newElements.end());
                 if (currentSize != firstElements.size()) {
                     noChange = false;
                 }
             }
         }
-    }
-    for (Variable v = 0; v < firstSymbolMap.size(); ++v) {
-        auto sSet = firstSymbolMap[v];
-
-        std::set<Terminal> terminalSet;
-        for (const auto &s: sSet) {
-            terminalSet.emplace(s.value);
-        }
-        firstTerminalMap[v] = terminalSet;
     }
 }
 
@@ -140,10 +132,10 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
     std::set<LRProduction> stateProductions = stateID.initialProductions;
     closure(stateID.initialProductions, stateProductions);
 
-    // // debug
-    // std::cout << "State: " << currentState << std::endl;
-    // printProductions(stateProductions);
-    // std::cout << std::endl << std::endl;
+    // debug
+    std::cout << "State: " << currentState << std::endl;
+    printProductions(stateProductions);
+    std::cout << std::endl << std::endl;
 
     std::map<Symbol, std::vector<LRProduction>> nextSymbolToStateProduction;
     for (const LRProduction &p : stateProductions) {

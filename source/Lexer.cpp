@@ -19,12 +19,12 @@ std::vector<Token> Lexer::tokenize() {
                 processNumber();
                 continue;
             }
-            if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '.') {
-                processIdentifierOrKeyword();
-                continue;
-            }
             if (currentChar == '"') {
                 processString();
+                continue;
+            }
+            if (std::isalpha(currentChar) || currentChar == '_' || currentChar == '.') {
+                processIdentifierOrKeyword();
                 continue;
             }
             {
@@ -34,7 +34,7 @@ std::vector<Token> Lexer::tokenize() {
             }
             throw std::invalid_argument("Invalid character on line: " + std::to_string(line) + ", cannot procces character: " + currentChar);
         }
-        tokens_.push_back({TokenType::END, "", line});
+        tokens_.push_back({TokenType::END_OF_INPUT, "", line});
         return tokens_;
 }
 
@@ -72,7 +72,7 @@ void Lexer::processString() {
 
 bool Lexer::processFixedToken() {
     std::string value;
-    TokenType type = TokenType::END;
+    TokenType type = TokenType::END_OF_INPUT;
     for (const auto &op : fixedTokenMap) {
         bool matched = true;
         for (int i = 0; i < op.first.length(); ++i) {
@@ -83,15 +83,15 @@ bool Lexer::processFixedToken() {
             value += input[pos+i];
 
         }
-        if (matched) {
+        if (matched && op.first.length() > value.length()) {
             type = op.second;
-            pos += op.first.length();
         }
     }
-    if (type != TokenType::END) {
+    if (type != TokenType::END_OF_INPUT) {
+        pos += value.length();
         tokens_.emplace_back(type, value, line);
     }
-    return type != TokenType::END;
+    return type != TokenType::END_OF_INPUT;
 }
 
 
@@ -102,13 +102,18 @@ Lexer::Lexer(const std::string &sourceCode)
             {"if", TokenType::KEYWORD_IF},
             {"else", TokenType::KEYWORD_ELSE},
             {"for", TokenType::KEYWORD_FOR},
+            {"while", TokenType::KEYWORD_WHILE},
             {"set", TokenType::KEYWORD_SET},
-            {"end", TokenType::KEYWORD_END},
+            {"in", TokenType::KEYWORD_IN},
+
+            {"true", TokenType::KEYWORD_TRUE},
+            {"false", TokenType::KEYWORD_FALSE},
     };
 
     fixedTokenMap = {
             {"=", TokenType::OPERATOR_EQUAL},
             {"==", TokenType::OPERATOR_EQUALS},
+            {"!=", TokenType::OPERATOR_NOT_EQUALS},
             {"!", TokenType::OPERATOR_NOT},
             {">", TokenType::OPERATOR_GREATER},
             {"<", TokenType::OPERATOR_LESSER},
@@ -118,16 +123,12 @@ Lexer::Lexer(const std::string &sourceCode)
             {"*", TokenType::OPERATOR_MULTIPLY},
             {"*", TokenType::OPERATOR_DIVIDE},
 
-            {"if", TokenType::KEYWORD_IF},
-            {"else", TokenType::KEYWORD_ELSE},
-            {"for", TokenType::KEYWORD_FOR},
-            {"set", TokenType::KEYWORD_SET},
-            {"end", TokenType::KEYWORD_END},
-
             {";", TokenType::DELIMITER},
             {"(", TokenType::LEFT_PAREN},
             {")", TokenType::RIGHT_PAREN},
-            {",", TokenType::ARG_SEPARATOR},
+            {"{", TokenType::LEFT_BRACE},
+            {"}", TokenType::RIGHT_BRACE},
+            {",", TokenType::COMMA},
     };
 }
 

@@ -3,6 +3,7 @@
 //
 
 #include "Lexer.h"
+#include "../Token.h"
 
 std::vector<Token> Lexer::tokenize() {
         while (pos < input.size()) {
@@ -15,7 +16,7 @@ std::vector<Token> Lexer::tokenize() {
                 continue;
             }
 
-            if (std::isdigit(currentChar)) {
+            if (std::isdigit(currentChar) || (pos + 1 < input.size() && currentChar == '-' && std::isdigit(input[pos + 1]))) {
                 processNumber();
                 continue;
             }
@@ -40,10 +41,13 @@ std::vector<Token> Lexer::tokenize() {
 
 void Lexer::processNumber() {
     std::string value;
-        while (pos < input.size() && std::isdigit(input[pos])) {
-            value += input[pos++];
-        }
-        tokens_.emplace_back(TokenType::NUMBER, value, line);
+    if (input[pos] == '-') {
+        value += input[pos++];
+    }
+    while (pos < input.size() && std::isdigit(input[pos])) {
+        value += input[pos++];
+    }
+    tokens_.emplace_back(TokenType::NUMBER, value, line);
 }
 
 void Lexer::processIdentifierOrKeyword() {
@@ -75,16 +79,16 @@ bool Lexer::processFixedToken() {
     TokenType type = TokenType::END_OF_INPUT;
     for (const auto &op : fixedTokenMap) {
         bool matched = true;
+        if (op.first.length() <= value.length()) continue;
         for (int i = 0; i < op.first.length(); ++i) {
             if (input[pos + i] != op.first[i]) {
                 matched = false;
                 break;
             }
-            value += input[pos+i];
-
         }
-        if (matched && op.first.length() > value.length()) {
+        if (matched) {
             type = op.second;
+            value = op.first;
         }
     }
     if (type != TokenType::END_OF_INPUT) {
@@ -105,6 +109,7 @@ Lexer::Lexer(const std::string &sourceCode)
             {"while", TokenType::KEYWORD_WHILE},
             {"set", TokenType::KEYWORD_SET},
             {"in", TokenType::KEYWORD_IN},
+            {"func", TokenType::KEYWORD_FUNCTION},
 
             {"true", TokenType::KEYWORD_TRUE},
             {"false", TokenType::KEYWORD_FALSE},

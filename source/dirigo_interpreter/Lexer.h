@@ -8,8 +8,10 @@
 #include <vector>
 #include <regex>
 #include <set>
-#include "Token.h"
 
+
+class Token;
+enum class TokenType;
 
 class Lexer {
     private:

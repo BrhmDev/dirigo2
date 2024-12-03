@@ -185,7 +185,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
 
 void LRTableGenerator::closure(const LRProduction& production, std::set<LRProduction>& result) {
     Production cfgProduction = cfg->productions[production.production];
-    if (cfgProduction.body.empty()) return;
+    if (production.dotIdx >= cfgProduction.body.size()) return;
     Symbol nextSymbol = cfgProduction.body[production.dotIdx];
     if (nextSymbol.type != SymbolType::VARIABLE) return;
 

@@ -67,7 +67,10 @@ void Lexer::processIdentifierOrKeyword() {
 void Lexer::processString() {
     std::string value;
     pos++; // Skip the opening quote
-    while (pos < input.size() && input[pos] != '"') {
+    while (input[pos] != '"') {
+        if (pos >= input.size() || input[pos] == '\n') {
+            throw std::invalid_argument(std::to_string(line) + ": expected '\"'.");
+        }
         value += input[pos++];
     }
     pos++; // Skip the closing quote

@@ -18,42 +18,52 @@ start: <multi_stmt>
 <IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
             | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK>
 
-<FOR_STMT> => %KEYWORD_FOR% %LEFT_PAREN% <argument> %KEYWORD_IN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
+<FOR_STMT> => %KEYWORD_FOR% %LEFT_PAREN% %IDENTIFIER% %KEYWORD_IN% <list> %RIGHT_PAREN% <STMT_BLOCK>
+
+<list> => %IDENTIFIER% | <function_call>
 
 <WHILE_STMT> => %KEYWORD_WHILE% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
 
 # expressions
-<EXPR> => <EXPR_eq>
+<EXPR> => <expr_eq>
 
-<EXPR_eq> => <EXPR_eq> %OPERATOR_EQUALS% <EXPR_rel>
-    | <EXPR_eq> %OPERATOR_NOT_EQUALS% <EXPR_rel>
+<expr_eq> =>
+    | <expr_eq> %OPERATOR_EQUALS% <expr_rel>
+    | <expr_eq> %OPERATOR_NOT_EQUALS% <expr_rel>
 
-<EXPR_rel> => <EXPR_add>
-    | <EXPR_rel> %OPERATOR_GREATER% <EXPR_add>
-    | <EXPR_rel> %OPERATOR_LESSER% <EXPR_add>
+<expr_rel> => <expr_add>
+    | <expr_rel> %OPERATOR_GREATER% <expr_add>
+    | <expr_rel> %OPERATOR_LESSER% <expr_add>
 
 
-<EXPR_add> => <Term>
-    | <EXPR_add> %OPERATOR_PLUS% <Term>
-    | <EXPR_add> %OPERATOR_MINUS% <Term>
+<expr_add> => <expr_mul>
+    | <expr_add> %OPERATOR_PLUS% <expr_mul>
+    | <expr_add> %OPERATOR_MINUS% <expr_mul>
 
-<Term> => <Factor>
-    | <Term> %OPERATOR_MULTIPLY% <Factor>
-    | <Term> %OPERATOR_DIVIDE% <Factor>
+<expr_mul> => <factor_prefix>
+    | <expr_mul> %OPERATOR_MULTIPLY% <factor_prefix>
+    | <expr_mul> %OPERATOR_DIVIDE% <factor_prefix>
 
-<Factor> => <Factor_m>
-    | %OPERATOR_MINUS% <Factor_m>
-    | %OPERATOR_PLUS% <Factor_m>
+<factor_prefix> => <factor>
+    | %OPERATOR_MINUS% <factor>
+    | %OPERATOR_PLUS% <factor>
+    | %OPERATOR_NOT% <factor>
 
-<Factor_m> => %NUMBER%
+<factor> => %NUMBER%
     | %IDENTIFIER%
     | <function_call>
     | %LEFT_PAREN% <EXPR> %RIGHT_PAREN%
     | %KEYWORD_TRUE%
     | %KEYWORD_FALSE%
 
+# string concatenation
+<string_concat> => %STRING%
+    | %STRING% %OPERATOR_PLUS% <string_concat>
+    | %IDENTIFIER% %OPERATOR_PLUS% <string_concat>
+    | <function_call> %OPERATOR_PLUS% <string_concat>
+
 # function_calls
-<argument> => <EXPR>
+<argument> => <EXPR> | <string_concat>
 
 <arg_list> => <argument> %COMMA% <arg_list>
     | <argument>
@@ -67,4 +77,4 @@ start: <multi_stmt>
 <dec_stmt> => %KEYWORD_SET% <assign_stmt>
 
 # variable assignment
-<assign_stmt> => %IDENTIFIER% %OPERATOR_EQUALS% <EXPR> %DELIMITER%
+<assign_stmt> => %IDENTIFIER% %OPERATOR_EQUAL% <argument> %DELIMITER%

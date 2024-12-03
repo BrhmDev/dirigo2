@@ -129,7 +129,7 @@ Lexer::Lexer(const std::string &sourceCode)
             {"+", TokenType::OPERATOR_PLUS},
             {"-", TokenType::OPERATOR_MINUS},
             {"*", TokenType::OPERATOR_MULTIPLY},
-            {"*", TokenType::OPERATOR_DIVIDE},
+            {"/", TokenType::OPERATOR_DIVIDE},
 
             {";", TokenType::DELIMITER},
             {"(", TokenType::LEFT_PAREN},

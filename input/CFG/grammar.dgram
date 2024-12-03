@@ -27,8 +27,7 @@ start: <multi_stmt>
 # expressions
 <EXPR> => <expr_eq>
 
-<expr_eq> =>
-    | <expr_rel>
+<expr_eq> => <expr_rel>
     | <expr_eq> %OPERATOR_EQUALS% <expr_rel>
     | <expr_eq> %OPERATOR_NOT_EQUALS% <expr_rel>
 
@@ -44,6 +43,7 @@ start: <multi_stmt>
 <expr_mul> => <factor_prefix>
     | <expr_mul> %OPERATOR_MULTIPLY% <factor_prefix>
     | <expr_mul> %OPERATOR_DIVIDE% <factor_prefix>
+    | %STRING%
 
 <factor_prefix> => <factor>
     | %OPERATOR_MINUS% <factor>
@@ -56,12 +56,6 @@ start: <multi_stmt>
     | %LEFT_PAREN% <EXPR> %RIGHT_PAREN%
     | %KEYWORD_TRUE%
     | %KEYWORD_FALSE%
-
-# string concatenation
-<string_concat> => %STRING%
-    | <string_concat> %OPERATOR_PLUS% %STRING%
-    | <string_concat> %OPERATOR_PLUS% %IDENTIFIER%
-    | <string_concat> %OPERATOR_PLUS% <function_call>
 
 # function_calls
 <argument> => <EXPR> | <string_concat>

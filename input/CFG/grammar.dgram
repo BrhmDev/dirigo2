@@ -24,31 +24,21 @@ start: <multi_stmt>
 # expressions
 <EXPR> => <EXPR_eq>
 
-<EXPR_eq> => <EXPR_rel> <exp_eq_tail>
+<EXPR_eq> => <EXPR_eq> %OPERATOR_EQUALS% <EXPR_rel>
+    | <EXPR_eq> %OPERATOR_NOT_EQUALS% <EXPR_rel>
 
-<expr_eq_tail> => %OPERATOR_EQUALS% <EXPR_rel> <expr_eq_tail>
-    | %OPERATOR_NOT_EQUALS% <EXPR_rel> <expr_eq_tail>
-    | e
-
-<EXPR_rel> => <EXPR_add> <expr_rel_tail>
-
-<expr_rel_tail> => %OPERATOR_GREATER% <EXPR_add> <expr_rel_tail>
-    | %OPERATOR_LESSER% <EXPR_add> <expr_rel_tail>
-    | e
+<EXPR_rel> => <EXPR_add>
+    | <EXPR_rel> %OPERATOR_GREATER% <EXPR_add>
+    | <EXPR_rel> %OPERATOR_LESSER% <EXPR_add>
 
 
-<EXPR_add> => <Term> %OPERATOR_PLUS% <expr_add_tail>
-    | <Term> %OPERATOR_MINUS% <expr_add_tail>
+<EXPR_add> => <Term>
+    | <EXPR_add> %OPERATOR_PLUS% <Term>
+    | <EXPR_add> %OPERATOR_MINUS% <Term>
 
-<expr_add_tail> => %OPERATOR_PLUS% <Term> <expr_add_tail>
-    | %OPERATOR_MINUS% <Term> <expr_add_tail>
-    | e
-
-<Term> => <Factor> <mul_term_tail>
-
-<mul_term_tail> => %OPERATOR_MULTIPLY% <Factor> <mul_term_tail>
-    | %OPERATOR_DIVIDE% <Factor> <mul_term_tail>
-    | e
+<Term> => <Factor>
+    | <Term> %OPERATOR_MULTIPLY% <Factor>
+    | <Term> %OPERATOR_DIVIDE% <Factor>
 
 <Factor> => <Factor_m>
     | %OPERATOR_MINUS% <Factor_m>

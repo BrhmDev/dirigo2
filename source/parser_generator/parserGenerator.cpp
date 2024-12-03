@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "CFG/Grammar2JSON.h"
 #include "LRTableGenerator.h"
 #include "CFG.h"
@@ -11,6 +12,24 @@ void printTable(Grammar::CFG& cfg, LRTable& lrTable) {
     lrTable.printTable(variableNames, terminalNames);
 }
 
+void printEnums(std::vector<std::string>& variables, std::vector<std::string>& terminals, bool forceCaps) {
+    std::cout << "Tokens: " << std::endl << std::endl;
+    for (const auto &item: terminals) {
+        std::string v = item.substr(1, item.length() - 2);
+        if (forceCaps) std::transform(v.begin(), v.end(), v.begin(), ::toupper);
+        std::cout << v + "," << std::endl;
+    }
+    std::cout << "END_OF_INPUT," << std::endl;
+
+
+    std::cout << std::endl << "Vars: " << std::endl << std::endl;
+    for (const auto &item: variables) {
+        std::string v = item.substr(1, item.length() - 2);
+        if (forceCaps) std::transform(v.begin(), v.end(), v.begin(), ::toupper);
+        std::cout << v + "," << std::endl;
+    }
+}
+
 int main() {
     FileReader f("input/CFG/grammar.dgram");
     if (!f.readFile()) {
@@ -20,6 +39,7 @@ int main() {
     Grammar2JSON::convert(f.getContent(), jsonStream);
     Grammar::CFG cfg(jsonStream);
 
+    printEnums(cfg.variableNames, cfg.terminalsValues, true);
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);
 

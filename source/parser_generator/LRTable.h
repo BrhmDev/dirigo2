@@ -79,11 +79,11 @@ public:
 
     State getGoto(State state, VariableType variable);
 
-    void setSymbolTransition(State state, Grammar::Symbol symbol, State newState);
+    bool setSymbolTransition(State state, Grammar::Symbol symbol, State newState);
 
-    void setReduction(State state, Grammar::Terminal terminal, Grammar::Production &p);
+    bool setReduction(State state, Grammar::Terminal terminal, Grammar::Production &p);
 
-    void setReductions(State state, const std::set<Grammar::Terminal> &terminals, Grammar::Production &p);
+    bool setReductions(State state, const std::set<Grammar::Terminal> &terminals, Grammar::Production &p);
 
     void setAccept(State state, Grammar::Terminal terminal);
 

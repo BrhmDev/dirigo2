@@ -77,24 +77,34 @@ size_t LRTable::LRTable::nrOfStates() const {
     return entries.size();
 }
 
-void LRTable::setSymbolTransition(State state, Grammar::Symbol symbol, State newState) {
+bool LRTable::setSymbolTransition(State state, Symbol symbol, State newState) {
     ensureTableSize(state);
     if (symbol.type == Grammar::SymbolType::TERMINAL) {
-        entries[state].action(symbol.value) = Action::shift(newState);
+        Action& action = entries[state].action(symbol.value);
+        if (!action.isNone()) return false;
+        action = Action::shift(state);
     } else {
         entries[state].gotoVariable(symbol.value) = newState;
     }
+    return true;
 }
 
-void LRTable::setReduction(State state, Terminal terminal, Grammar::Production& p) {
+bool LRTable::setReduction(State state, Terminal terminal, Grammar::Production& p) {
     ensureTableSize(state);
-    entries[state].action(terminal) = Action::reduce(p);
+    Action& action = entries[state].action(terminal);
+    if (!action.isNone()) return false;
+    action = Action::reduce(p);
+    return true;
 }
 
-void LRTable::setReductions(State state, const std::set<Terminal>& terminals, Grammar::Production& p) {
+bool LRTable::setReductions(State state, const std::set<Terminal>& terminals, Grammar::Production& p) {
+    bool errors = false;
     for (const Terminal &t: terminals) {
-        setReduction(state, t, p);
+        if (!setReduction(state, t, p)) {
+            errors = true;
+        }
     }
+    return !errors;
 }
 
 void LRTable::setAccept(State state, Terminal terminal) {

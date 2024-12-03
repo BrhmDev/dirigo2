@@ -133,9 +133,9 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
     closure(stateID.initialProductions, stateProductions);
 
     // debug
-    std::cout << "State: " << currentState << std::endl;
-    printProductions(stateProductions);
-    std::cout << std::endl << std::endl;
+    // std::cout << "State: " << currentState << std::endl;
+    // printProductions(stateProductions);
+    // std::cout << std::endl << std::endl;
 
     std::map<Symbol, std::vector<LRProduction>> nextSymbolToStateProduction;
     for (const LRProduction &p : stateProductions) {
@@ -146,7 +146,8 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
                 return;
             }
             // reduce
-            lrTable.setReductions(currentState,p.lookAhead, cfgProduction);
+            bool success = lrTable.setReductions(currentState, p.lookAhead, cfgProduction);
+            if (!success) std::cerr << "Error in state: " + std::to_string(currentState) + ", tried to reduce but action already present." << std::endl;
             continue;
         }
         nextSymbolToStateProduction[cfgProduction.body[p.dotIdx]].emplace_back(p);
@@ -171,7 +172,8 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
             generateState(newStateIdx, newState);
         }
         // shift or goto
-        lrTable.setSymbolTransition(currentState, nextSymbol, newStateIdx);
+        bool success = lrTable.setSymbolTransition(currentState, nextSymbol, newStateIdx);
+        if (!success) std::cerr << "Error in state: " + std::to_string(currentState) + ", tried to shift but action already present." << std::endl;
     }
 }
 

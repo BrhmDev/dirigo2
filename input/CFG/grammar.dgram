@@ -22,29 +22,44 @@ start: <multi_stmt>
 <WHILE_STMT> => %KEYWORD_WHILE% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK>
 
 # expressions
-<EXPR> => <Term> %OPERATOR_PLUS% <Term>
-    | <Term> %OPERATOR_MINUS% <Term>
-    | %OPERATOR_PLUS% <Term>
-    | %OPERATOR_MINUS% <Term>
-    | <bool_expr>
+<EXPR> => <EXPR_eq>
 
+<EXPR_eq> => <EXPR_rel> <exp_eq_tail>
 
-<Term> => <Factor>
-    | <Factor> <mul_term_tail>
-
-<mul_term_tail> => %OPERATOR_MULTIPLY% <Factor> <mul_term_tail>
-    | %OPERATOR_DIVIDE% <mul_term_tail>
+<expr_eq_tail> => %OPERATOR_EQUALS% <EXPR_rel> <expr_eq_tail>
+    | %OPERATOR_NOT_EQUALS% <EXPR_rel> <expr_eq_tail>
     | e
 
-<Factor> => %NUMBER%
+<EXPR_rel> => <EXPR_add> <expr_rel_tail>
+
+<expr_rel_tail> => %OPERATOR_GREATER% <EXPR_add> <expr_rel_tail>
+    | %OPERATOR_LESSER% <EXPR_add> <expr_rel_tail>
+    | e
+
+
+<EXPR_add> => <Term> %OPERATOR_PLUS% <expr_add_tail>
+    | <Term> %OPERATOR_MINUS% <expr_add_tail>
+
+<expr_add_tail> => %OPERATOR_PLUS% <Term> <expr_add_tail>
+    | %OPERATOR_MINUS% <Term> <expr_add_tail>
+    | e
+
+<Term> => <Factor> <mul_term_tail>
+
+<mul_term_tail> => %OPERATOR_MULTIPLY% <Factor> <mul_term_tail>
+    | %OPERATOR_DIVIDE% <Factor> <mul_term_tail>
+    | e
+
+<Factor> => <Factor_m>
+    | %OPERATOR_MINUS% <Factor_m>
+    | %OPERATOR_PLUS% <Factor_m>
+
+<Factor_m> => %NUMBER%
     | %IDENTIFIER%
     | <function_call>
     | %LEFT_PAREN% <EXPR> %RIGHT_PAREN%
     | %KEYWORD_TRUE%
     | %KEYWORD_FALSE%
-
-<bool_expr> => <Factor> %KEYWORD_AND% <bool_expr>
-    | <Factor> %KEYWORD_OR% <bool_expr>
 
 # function_calls
 <argument> => <EXPR>

@@ -2,7 +2,7 @@ set x = 0;
 set hello = "Hello";
 set name = "Dirigo";
 
-if (false) {
+if (hello == name) {
   print(hello);
 }
 
@@ -27,6 +27,8 @@ func doThing(a, b, c) {
 
 
 set i = 0;
+set testDigit = - -5;
+
 while(i < 5) {
     print(i);
     i = i + 1;

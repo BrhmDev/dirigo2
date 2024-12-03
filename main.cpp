@@ -1,5 +1,5 @@
 #include <iostream>
-#include "source/Lexer.h"
+#include "source/dirigo_interpreter/Lexer.h"
 #include "source/FileReader.h"
 
 int main() {

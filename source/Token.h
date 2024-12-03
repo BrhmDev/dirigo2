@@ -16,6 +16,7 @@ enum class TokenType {
     KEYWORD_ELSE,
     KEYWORD_FALSE,
     KEYWORD_FOR,
+    KEYWORD_FUNCTION,
     KEYWORD_IF,
     KEYWORD_IN,
     KEYWORD_SET,

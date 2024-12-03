@@ -97,17 +97,17 @@ void LRTableGenerator::first(int i, const std::vector<Symbol>& symbols, std::set
     }
 }
 
-void LRTableGenerator::printProduction(const LRProduction& production) {
+void LRTableGenerator::printProduction(const LRProduction& production, std::ostream& stream) {
     auto cfgProduction = cfg->productions[production.production];
-    std::cout << cfg->getVariableName(cfgProduction.variable) << " =>";
+    stream << cfg->getVariableName(cfgProduction.variable) << " =>";
     for (int i = 0; i < cfgProduction.body.size(); ++i) {
         if (i == production.dotIdx) {
-            std::cout << " .";
+            stream << " .";
         }
-        std::cout << " " << cfg->getSymbolName(cfgProduction.body[i]);
+        stream << " " << cfg->getSymbolName(cfgProduction.body[i]);
     }
-    if (cfgProduction.body.size() == production.dotIdx) std::cout << " .";
-    std::cout << " , ";
+    if (cfgProduction.body.size() == production.dotIdx) stream << " .";
+    stream << " , ";
     for (Terminal t: production.lookAhead) {
         std::string terminalName;
         if (cfg->terminalCount() == t) { // end of string
@@ -115,14 +115,20 @@ void LRTableGenerator::printProduction(const LRProduction& production) {
         } else {
             terminalName = cfg->getTerminalName(t);
         }
-        std::cout << terminalName << " | ";
+        stream << terminalName << " | ";
     }
-    std::cout << std::endl;
+    stream << std::endl;
 }
 
-void LRTableGenerator::printProductions(const std::set<LRProduction>& productions) {
+void LRTableGenerator::printProductions(const std::set<LRProduction>& productions, std::ostream& stream) {
     for (const auto &item: productions) {
-        printProduction(item);
+        printProduction(item, stream);
+    }
+}
+
+void LRTableGenerator::printProductions(const std::vector<LRProduction>& productions, std::ostream stream) {
+    for (const auto &item: productions) {
+        printProduction(item, stream);
     }
 }
 
@@ -134,7 +140,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
 
     // debug
     // std::cout << "State: " << currentState << std::endl;
-    // printProductions(stateProductions);
+    // printProductions(stateProductions, std::cout);
     // std::cout << std::endl << std::endl;
 
     std::map<Symbol, std::vector<LRProduction>> nextSymbolToStateProduction;

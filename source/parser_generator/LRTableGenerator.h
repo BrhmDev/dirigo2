@@ -56,11 +56,14 @@ private:
 
     void precomputeFirst();
 
-    void printProduction(const LRProduction &production);
-
-    void printProductions(const std::set<LRProduction> &productions);
 public:
     LRTable generateTable(Grammar::CFG& cfg);
+
+    void printProduction(const LRProduction &production, std::ostream& stream);
+
+    void printProductions(const std::set<LRProduction> &productions, std::ostream &stream);
+
+    void printProductions(const std::vector<LRProduction> &productions, std::ostream stream);
 };
 
 

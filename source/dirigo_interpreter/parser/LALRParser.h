@@ -5,10 +5,11 @@
 #ifndef MB_PROJECT_LALRPARSER_H
 #define MB_PROJECT_LALRPARSER_H
 
-#include "../Token.h"
-#include "../parser_generator/LRTable.h"
+#include "../../Token.h"
+#include "../../parser_generator/LRTable.h"
 #include <vector>
 #include <variant>
+#include <filesystem>
 
 enum class SymbolType {
     TOKEN,
@@ -30,10 +31,9 @@ struct ParseTree {
 };
 
 struct ParseFrame {
-    State state;
-    ParseTree* node;
-
-    ParseFrame(State state, ParseTree* node);
+    State state = -1;
+    Symbol symbol;
+    ParseTree* node = nullptr;
 };
 
 class LALRParser {
@@ -43,7 +43,9 @@ public:
     void setTable(const LRTable &table);
 
 
-    bool parse(const std::vector<Token> &tokens, ParseTree& parseTree);
+    bool parse(const std::vector<Token> &tokens);
+
+    void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 };
 
 

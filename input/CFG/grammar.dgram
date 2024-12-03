@@ -6,6 +6,7 @@ start: <multi_stmt>
     | <assign_stmt>
     | <IF_STMT>
     | <FOR_STMT>
+    | <WHILE_STMT>
     | <function_dec_stmt>
 
 <multi_stmt> => <STMT>

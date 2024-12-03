@@ -82,7 +82,7 @@ bool LRTable::setSymbolTransition(State state, Symbol symbol, State newState) {
     if (symbol.type == Grammar::SymbolType::TERMINAL) {
         Action& action = entries[state].action(symbol.value);
         if (!action.isNone()) return false;
-        action = Action::shift(state);
+        action = Action::shift(newState);
     } else {
         entries[state].gotoVariable(symbol.value) = newState;
     }

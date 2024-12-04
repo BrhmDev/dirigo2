@@ -164,7 +164,7 @@ void LRTable::printTable(std::vector<std::string>& variableNames, std::vector<st
 }
 
 void LRTable::printTableEntry(const std::string& value) {
-    static size_t COLUMN_LENGTH = 25;
+    static size_t COLUMN_LENGTH = 27;
     size_t leftOver = COLUMN_LENGTH - value.size();
     std::cout << std::string(leftOver / 2, ' ') << value << std::string(leftOver / 2 + (leftOver % 2 != 0 ? 1 : 0), ' ') << "|";
 }

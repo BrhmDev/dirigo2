@@ -39,12 +39,8 @@ bool LALRParser::parse(const std::vector<Token> &tokens) {
         action = table.getAction(currentState, token.type);
 
         if (action.actionType == LRTable::ActionType::SHIFT){
-            tokenIndex++;
-
-            currentState = action.getShift();
-            stack.push(ParseFrame(currentState, Symbol::token(token)));
-
-            token = tokens[tokenIndex];
+            stack.push(ParseFrame(action.getShift(), Symbol::token(token)));
+            token = tokens[++tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
             std::tuple<VariableType, size_t> rule = action.getReduction();
 

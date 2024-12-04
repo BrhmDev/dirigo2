@@ -203,6 +203,6 @@ bool Grammar::Symbol::operator==(const Grammar::Symbol &rhs) const {
 }
 
 bool Grammar::Symbol::operator<(const Grammar::Symbol &rhs) const {
-    if (type != rhs.type) return type == Grammar::SymbolType::TERMINAL;
+    if (type != rhs.type) return type < rhs.type;
     return value < rhs.value;
 }

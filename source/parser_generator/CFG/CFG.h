@@ -65,7 +65,7 @@ namespace Grammar {
 
         [[nodiscard]] size_t terminalCount() const;
 
-        int addVarialbe(const std::string& name);
+        int addVariable(const std::string& name);
         int addProduction(const Production& p);
 
         std::string getSymbolName(Symbol s);

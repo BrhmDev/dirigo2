@@ -58,7 +58,7 @@ start: <multi_stmt>
     | %KEYWORD_FALSE%
 
 # function_calls
-<argument> => <EXPR> | <string_concat>
+<argument> => <EXPR>
 
 <arg_list> => <argument> %COMMA% <arg_list>
     | <argument>
@@ -66,7 +66,11 @@ start: <multi_stmt>
 <function_call> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN%
 
 #function declaration statement
-<function_dec_stmt> => %KEYWORD_FUNCTION% %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% <STMT_BLOCK>
+<function_dec_stmt> => %KEYWORD_FUNCTION% %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% <function_block>
+
+<function_block> => <STMT_BLOCK> | %LEFT_BRACE% <multi_stmt_nullable> %KEYWORD_RETURN% <EXPR> %DELIMITER% %RIGHT_BRACE%
+
+<multi_stmt_nullable> => <multi_stmt> | e
 
 # variable declaration
 <dec_stmt> => %KEYWORD_SET% <assign_stmt>

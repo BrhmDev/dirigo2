@@ -116,6 +116,7 @@ Lexer::Lexer(const std::string &sourceCode)
 
             {"true", TokenType::KEYWORD_TRUE},
             {"false", TokenType::KEYWORD_FALSE},
+            {"return", TokenType::KEYWORD_RETURN},
     };
 
     fixedTokenMap = {

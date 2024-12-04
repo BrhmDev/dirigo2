@@ -28,10 +28,10 @@ start: <multi_stmt>
 <EXPR> => <expr_or>
 
 <expr_or> => <expr_and>
-    | <expr_and> %OPERATOR_OR% <expr_and>
+    | <expr_or> %OPERATOR_OR% <expr_and>
 
 <expr_and> => <expr_eq>
-    | <expr_eq> %OPERATOR_AND% <expr_eq>
+    | <expr_and> %OPERATOR_AND% <expr_eq>
 
 <expr_eq> => <expr_rel>
     | <expr_eq> %OPERATOR_EQUALS% <expr_rel>

@@ -19,6 +19,8 @@ add_executable(parserGenerator
         source/parser_generator/CFG/Grammar2JSON.cpp
         source/parser_generator/LRTable.h
         source/parser_generator/LRTable.cpp
+        source/program_utils.h
+        source/program_utils.cpp
 )
 add_executable(TableLoadTest
         source/parser_generator/TableLoadTest.cpp
@@ -40,7 +42,13 @@ add_executable(dirigo
         source/dirigo_interpreter/parser/LALRParser.cpp
         source/parser_generator/LRTable.h
         source/parser_generator/LRTable.cpp
+        source/program_utils.h
+        source/program_utils.cpp
 )
 set_target_properties(dirigo PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dirigo/)
 
-configure_file(source/dirigo_interpreter/parser/table.bin ./dirigo COPYONLY) # Copy shortcuts.txt file to executable directory
+add_custom_target(update_dirigo_table
+        COMMAND $<TARGET_FILE:parserGenerator> "source/dirigo_interpreter/parser/grammar.dgram" $<TARGET_FILE_DIR:dirigo>/table.bin
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        DEPENDS parserGenerator
+)

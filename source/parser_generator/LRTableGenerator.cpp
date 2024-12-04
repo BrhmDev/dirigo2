@@ -134,9 +134,7 @@ void LRTableGenerator::printProductions(const std::vector<LRProduction>& product
 
 void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
     states.emplace_back(stateID);
-
-    std::set<LRProduction> stateProductions = stateID.initialProductions;
-    closure(stateID.initialProductions, stateProductions);
+    auto stateProductions = closure(stateID.initialProductions);
 
     // debug
     // std::cout << "State: " << currentState << std::endl;
@@ -183,7 +181,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
     }
 }
 
-void LRTableGenerator::closure(const LRProduction& production, std::set<LRProduction>& result) {
+void LRTableGenerator::closure(const LRProduction& production, std::set<LRProduction, CompareExcludingLookAhead>& result) {
     Production cfgProduction = cfg->productions[production.production];
     if (production.dotIdx >= cfgProduction.body.size()) return;
     Symbol nextSymbol = cfgProduction.body[production.dotIdx];
@@ -192,17 +190,28 @@ void LRTableGenerator::closure(const LRProduction& production, std::set<LRProduc
     std::set<Terminal> ahead = first(production.dotIdx + 1, cfgProduction.body, production.lookAhead);
     for (const auto &newProductionIdx : variableToProductions[nextSymbol.value]) {
         LRProduction newProduction = {0, newProductionIdx, ahead};
-        if (!result.contains(newProduction)) {
-            result.emplace(newProduction);
-            closure(newProduction, result);
+        auto existing  = result.find(newProduction);
+        if (existing != result.end()) {
+            auto& existingProd = *existing;
+
+            newProduction.lookAhead.insert(existingProd.lookAhead.begin(), existingProd.lookAhead.end());
+            if (existingProd.lookAhead.size() == newProduction.lookAhead.size()) {
+                return;
+            }
+            result.erase(existingProd);
         }
+        result.emplace(newProduction);
+        closure(newProduction, result);
     }
 }
 
-void LRTableGenerator::closure(const std::set<LRProduction>& productions, std::set<LRProduction>& result) {
+std::set<LRTableGenerator::LRProduction> LRTableGenerator::closure(const std::set<LRProduction>& productions) {
+    std::set<LRProduction, CompareExcludingLookAhead> result;
+    result.insert(productions.begin(), productions.end());
     for (const auto &p : productions) {
         closure(p, result);
     }
+    return {result.begin(), result.end()};
 }
 
 bool LRTableGenerator::LRProduction::operator==(const LRTableGenerator::LRProduction &rhs) const {
@@ -219,4 +228,10 @@ bool LRTableGenerator::LRProduction::operator<(const LRTableGenerator::LRProduct
 
 bool LRTableGenerator::LRState::operator==(const LRTableGenerator::LRState &rhs) const {
     return initialProductions == rhs.initialProductions;
+}
+
+bool LRTableGenerator::CompareExcludingLookAhead::operator()(const LRTableGenerator::LRProduction &a,
+                                                             const LRTableGenerator::LRProduction &b) const {
+    if (a.dotIdx != b.dotIdx) return a.dotIdx < b.dotIdx;
+    return a.production < b.production;
 }

@@ -48,9 +48,13 @@ private:
           const std::set<Grammar::Terminal> &defaultAhead);
 
 
-    void closure(const LRProduction &production, std::set<LRProduction> &result);
+    struct CompareExcludingLookAhead {
+        bool operator()(const LRTableGenerator::LRProduction& a, const LRTableGenerator::LRProduction& b) const;
+    };
 
-    void closure(const std::set<LRProduction> &productions, std::set<LRProduction> &result);
+    void closure(const LRProduction &production, std::set<LRProduction, CompareExcludingLookAhead> &result);
+
+    std::set<LRProduction> closure(const std::set<LRProduction> &productions);
 
     void generateState(int currentState, const LRState &stateID);
 

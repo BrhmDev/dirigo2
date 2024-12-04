@@ -2,6 +2,7 @@
 #include "CFG/Grammar2JSON.h"
 #include "LRTableGenerator.h"
 #include "CFG.h"
+#include "../program_utils.h"
 
 
 void printTable(Grammar::CFG& cfg, LRTable& lrTable) {
@@ -30,11 +31,18 @@ void printEnums(std::vector<std::string>& variables, std::vector<std::string>& t
     }
 }
 
-int main() {
-    FileReader f("input/CFG/grammar.dgram");
-    if (!f.readFile()) {
-        return 0;
+int main(int argc, char* argv[]) {
+    std::vector<std::string> args = program_utils::getProgramArgs(argc, argv);
+
+    if (args.empty()) {
+        std::cerr << "Need path to dgram." << std::endl;
     }
+
+    FileReader f(args[0]);
+    if (!f.readFile()) {
+        return 1;
+    }
+
     std::stringstream jsonStream;
     Grammar2JSON::convert(f.getContent(), jsonStream);
     Grammar::CFG cfg(jsonStream);
@@ -43,11 +51,14 @@ int main() {
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);
 
-    printTable(cfg, table);
+    // printTable(cfg, table);
 
 
     std::ofstream outputFileStream;
-    outputFileStream.open("table.bin", std::ios::out|std::ios::binary);
+    outputFileStream.open(
+            args.size() >= 2 ? (args[1].ends_with('/') ? args[1] + "table.bin" : args[1]) : "table.bin",
+            std::ios::out|std::ios::binary
+            );
     table.save(outputFileStream);
     outputFileStream.close();
     return 0;

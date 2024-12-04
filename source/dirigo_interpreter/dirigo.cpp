@@ -1,22 +1,13 @@
 #include "Lexer.h"
 #include "../FileReader.h"
 #include "parser/LALRParser.h"
-#include "../GetExeDirectory.hpp"
-
-std::vector<std::string> getProgramArgs(int argc, char* argv[]) {
-    std::vector<std::string> programArgs;
-    programArgs.reserve(argc);
-    for (int i = 1; i < argc; ++i) {
-        programArgs.emplace_back(argv[i]);
-    }
-    return programArgs;
-}
+#include "../program_utils.h"
 
 int main(int argc, char* argv[]) {
-    std::vector<std::string> args = getProgramArgs(argc, argv);
-    auto programDir = GetExeDirectory();
+    std::vector<std::string> args = program_utils::getProgramArgs(argc, argv);
+    auto programDir = program_utils::GetExeDirectory();
 
-    if (args.size() < 1) {
+    if (args.empty()) {
         std::cerr << "Must provide path to dirigo file.";
         return 1;
     }
@@ -34,4 +25,5 @@ int main(int argc, char* argv[]) {
     auto tablePath = programDir.append("table.bin");
     parser.loadTableFromFile(tablePath);
     parser.parse(tokens);
+    return 0;
 }

@@ -1,4 +1,14 @@
-#include <filesystem>
+#include "program_utils.h"
+
+std::vector<std::string> program_utils::getProgramArgs(int argc, char* argv[]) {
+    std::vector<std::string> programArgs;
+    programArgs.reserve(argc);
+    for (int i = 1; i < argc; ++i) {
+        programArgs.emplace_back(argv[i]);
+    }
+    return programArgs;
+}
+
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -8,7 +18,7 @@
 
 // Cross-platform way to get directory of current exe
 // sourced from: https://stackoverflow.com/a/70052837
-inline std::filesystem::path GetExeDirectory()
+std::filesystem::path program_utils::GetExeDirectory()
 {
 #ifdef _WIN32
     // Windows specific

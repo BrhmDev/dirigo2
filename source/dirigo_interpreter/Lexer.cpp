@@ -16,6 +16,11 @@ std::vector<Token> Lexer::tokenize() {
                 continue;
             }
 
+            if (currentChar == '/' && charEquals(pos + 1, '/')) {
+                proccesComment();
+                continue;
+            }
+
             if (std::isdigit(currentChar) || (pos + 1 < input.size() && currentChar == '-' && std::isdigit(input[pos + 1]))) {
                 processNumber();
                 continue;
@@ -37,6 +42,10 @@ std::vector<Token> Lexer::tokenize() {
         }
         tokens_.push_back({TokenType::END_OF_INPUT, "", line});
         return tokens_;
+}
+
+bool Lexer::charEquals(size_t index, char c) {
+    return index < input.size() && input[index] == c;
 }
 
 void Lexer::processNumber() {
@@ -142,5 +151,11 @@ Lexer::Lexer(const std::string &sourceCode)
             {"}", TokenType::RIGHT_BRACE},
             {",", TokenType::COMMA},
     };
+}
+
+void Lexer::proccesComment() {
+    while (pos < input.size() && input[pos] != '\n') {
+        pos++;
+    }
 }
 

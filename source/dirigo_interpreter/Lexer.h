@@ -34,6 +34,10 @@ private:
     void processString();
 
     bool processFixedToken();
+
+    bool charEquals(size_t index, char c);
+
+    void proccesComment();
 };
 
 

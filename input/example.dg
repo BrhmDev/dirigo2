@@ -43,16 +43,17 @@ func mod(a, b) {
     return a - b * (a/b);
 }
 
+// fizzbuzz
 set i = 0;
 while (i < 100) {
     if (mod(i, 3) == 0 && mod(i, 5) == 0) {
-        print("FizzBuzz");
+        print("FizzBuzz"); // print both
     } else {
         if (mod(i, 3) == 0) {
-            print("Fizz");
+            print("Fizz"); // print fizz
         }
         if (mod(i, 5) == 0) {
-            print("Buzz");
+            print("Buzz"); // print buzz
         }
     }
 }

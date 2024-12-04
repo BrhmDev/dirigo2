@@ -3,7 +3,7 @@
 //
 
 #include "Lexer.h"
-#include "../Token.h"
+#include "Token.h"
 
 std::vector<Token> Lexer::tokenize() {
         while (pos < input.size()) {

@@ -5,7 +5,7 @@
 #ifndef MB_PROJECT_LALRPARSER_H
 #define MB_PROJECT_LALRPARSER_H
 
-#include "../../Token.h"
+#include "../Token.h"
 #include "../../parser_generator/LRTable.h"
 #include <vector>
 #include <variant>

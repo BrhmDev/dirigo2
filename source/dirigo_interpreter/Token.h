@@ -19,6 +19,7 @@ enum class TokenType {
     KEYWORD_FUNCTION,
     KEYWORD_IF,
     KEYWORD_IN,
+    KEYWORD_RETURN,
     KEYWORD_SET,
     KEYWORD_TRUE,
     KEYWORD_WHILE,
@@ -58,11 +59,12 @@ enum class VariableType {
     EXPR_REL,
     FACTOR,
     FACTOR_PREFIX,
+    FUNCTION_BLOCK,
     FUNCTION_CALL,
     FUNCTION_DEC_STMT,
     LIST,
     MULTI_STMT,
-    STRING_CONCAT,
+    MULTI_STMT_NULLABLE,
 };
 
 struct Token {

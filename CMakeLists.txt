@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 
 add_executable(MB_project main.cpp
         source/dirigo_interpreter/Lexer.cpp
-        source/Token.h
+        source/dirigo_interpreter/Token.h
         source/dirigo_interpreter/dirigo.cpp)
 
 add_executable(parserGenerator
@@ -37,7 +37,7 @@ add_executable(TableLoadTest
 add_executable(dirigo
         source/dirigo_interpreter/dirigo.cpp
         source/dirigo_interpreter/Lexer.cpp
-        source/Token.h
+        source/dirigo_interpreter/Token.h
         source/dirigo_interpreter/dirigo.cpp
         source/dirigo_interpreter/parser/LALRParser.cpp
         source/parser_generator/LRTable.h

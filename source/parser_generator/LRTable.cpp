@@ -2,7 +2,7 @@
 #include <iostream>
 #include <fstream>
 #include "LRTable.h"
-#include "CFG.h"
+#include "CFG/CFG.h"
 
 using namespace Grammar;
 

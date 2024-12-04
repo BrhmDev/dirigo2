@@ -34,7 +34,7 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
 
 
     // augment cfg
-    augmentedStart = cfg.addVarialbe("S'");
+    augmentedStart = cfg.addVariable("S'");
     int productionIdx = cfg.addProduction({augmentedStart, {Symbol {SymbolType::VARIABLE, cfg.startVariable}}});
 
     generateState(stateCount++, LRState {{LRProduction {0, productionIdx, {endOfInput}}}});

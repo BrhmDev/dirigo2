@@ -144,7 +144,7 @@ size_t Grammar::CFG::terminalCount() const {
     return terminalsValues.size();
 }
 
-int Grammar::CFG::addVarialbe(const std::string &name) {
+int Grammar::CFG::addVariable(const std::string &name) {
     variableNames.emplace_back(name);
     return variableCount() - 1;
 }

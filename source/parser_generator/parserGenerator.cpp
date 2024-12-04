@@ -1,7 +1,7 @@
 #include <algorithm>
 #include "CFG/Grammar2JSON.h"
 #include "LRTableGenerator.h"
-#include "CFG.h"
+#include "CFG/CFG.h"
 #include "../program_utils.h"
 
 

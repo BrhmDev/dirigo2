@@ -6,7 +6,7 @@
 #include <vector>
 #include "CFG/CFG.h"
 #include "LRTable.h"
-#include "CFG.h"
+#include "CFG/CFG.h"
 
 
 class LRTableGenerator {

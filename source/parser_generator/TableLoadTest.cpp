@@ -2,7 +2,7 @@
 #include "../FileReader.h"
 #include "CFG/Grammar2JSON.h"
 #include "LRTableGenerator.h"
-#include "CFG.h"
+#include "CFG/CFG.h"
 
 void printTable(Grammar::CFG& cfg, LRTable& lrTable) {
     std::vector<std::string> terminalNames = cfg.terminalsValues;

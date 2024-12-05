@@ -14,7 +14,7 @@
 struct ParseFrame {
     State state = -1;
     Symbol symbol;
-    AST* node = nullptr;
+    ASTNode* node = nullptr;
 };
 
 class LRParser {
@@ -25,7 +25,7 @@ public:
 
     bool parse(const std::vector<Token> &tokens);
 
-    static AST* createNode(AST* n1, AST* n2, AST* n3, AST* n4); // a maximum of 4 pointers
+    static ASTNode* createNode(ASTNode* n1, ASTNode* n2, ASTNode* n3, ASTNode* n4); // a maximum of 4 pointers
 
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 };

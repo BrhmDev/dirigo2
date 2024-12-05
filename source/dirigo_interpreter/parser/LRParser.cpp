@@ -51,7 +51,7 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
     }
 }
 
-AST *LRParser::createNode(AST *n1, AST *n2, AST *n3, AST *n4) {
+ASTNode *LRParser::createNode(ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
 
     return nullptr;
 }

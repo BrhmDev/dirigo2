@@ -34,6 +34,16 @@ class Interpreter {
     std::stack<StackFrame> stack;
 
     bool run(ASTNode* programRoot);
+
+    Primitive getExpressionValue(ASTNode *expr);
+
+    void executeStatement(ASTNode *statement);
+
+    void executeMulitStatement(ASTNode *multiStatement);
+
+    void executeDeclareStatement(ASTNode *statement);
+
+    void executeAssignStatement(ASTNode *statement, bool declare = false);
 };
 
 

@@ -11,20 +11,25 @@
 
 
 enum class Label {
-    MULTI_STMT,
+    STMT_MULTI,
     STMT,
+    STMT_DEC,
+    STMT_ASSIGN,
+
     EXPR,
     EPXR_ADD,
 };
 
 class ASTNode {
+
+public:
     Label label;
     std::vector<ASTNode*> children;
     Token* token;
 
-public:
     explicit ASTNode(Label label);
     void addChild(ASTNode* child);
+    [[nodiscard]] bool hasToken() const;
     void print() const;
 };
 

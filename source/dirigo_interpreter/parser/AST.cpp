@@ -12,3 +12,7 @@ void ASTNode::addChild(ASTNode *child) {
 void ASTNode::print() const {}
 
 ASTNode::ASTNode(Label label) : label(label) {}
+
+bool ASTNode::hasToken() const {
+    return token != nullptr;
+}

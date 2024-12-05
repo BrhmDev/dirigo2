@@ -29,8 +29,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
         outFile << include;
     }
     outFile << "\n";
-    outFile << "ParseFrame* OnReduce(int production, const std::vector<ParseFrame*>& frames) {\n"
-            << "\tParseFrame* newFrame;\n"
+    outFile << "void OnReduce(int production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame) {\n"
             << "\tswitch (production) {\n";
 
     for (int i = 0; i < code.size(); ++i) {
@@ -40,7 +39,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
         }
         size_t label = ruleCode.find('(')+1;
         outFile << "\t\tcase " + std::to_string(i) + ":\n"
-                << "\t\t\tnewFrame->node = PARSER::createNode(LABEL::"
+                << "\t\t\tresultFrame->node = PARSER::createNode(LABEL::"
                 << ruleCode.substr(label, ruleCode.find(',')-label) + ", ";
 
         size_t pos = 0;
@@ -69,7 +68,6 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
     outFile << "\t\tdefault:\n"
             << "\t\t\tbreak;\n"
             << "\t}\n"
-            << "\treturn newFrame;\n"
             << "}\n";
     outFile.close();
 }

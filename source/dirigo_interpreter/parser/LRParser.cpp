@@ -8,7 +8,7 @@
 #include <fstream>
 #include <filesystem>
 
-extern ParseFrame* OnReduce(int production, const std::vector<ParseFrame*>& frames);
+extern void OnReduce(int production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame);
 
 void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;

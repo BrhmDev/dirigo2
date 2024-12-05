@@ -23,11 +23,11 @@ enum class Label {
 class ASTNode {
 
 public:
-    Label label;
+    std::variant<Label, Token*> content;
     std::vector<ASTNode*> children;
-    Token* token;
 
     explicit ASTNode(Label label);
+    explicit ASTNode(Token* token);
     void addChild(ASTNode* child);
     [[nodiscard]] bool hasToken() const;
     void print() const;

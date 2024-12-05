@@ -6,17 +6,22 @@
 #define MB_PROJECT_AST_H
 
 #include "AbstractParseTree.h"
+#include <vector>
 
 class AST : public ParseTree{
+    std::vector<ParseTree*> children;
+
 public:
     explicit AST(const Symbol& symbol) : ParseTree(symbol) {}
+    void addChild(ParseTree* child) override;
+    void print() const override;
 };
 
 class ASTFactory : public ParseTreeFactory {
 public:
-    ParseTree * createLeaf(const Symbol &symbol) override;
+    ParseTree* createLeaf(const Symbol &symbol) override;
 
-    ParseTree * createInternal(const Symbol &symbol, const std::vector<ParseTree *> &children) override;
+    ParseTree* createInternal(const Symbol& symbol, const std::vector<ParseTree*>& children) override;
 };
 
 

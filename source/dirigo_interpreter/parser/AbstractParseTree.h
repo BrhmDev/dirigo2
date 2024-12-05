@@ -7,21 +7,18 @@
 
 #include "Symbol.h"
 #include <vector>
-#include <memory>
 
 class ParseTree {
 protected:
     Symbol content;
-    std::vector<ParseTree*> children;
 
 public:
-    explicit ParseTree(const Symbol& symbol) : content(symbol) {}
+    explicit ParseTree(Symbol  symbol) : content(std::move(symbol)) {}
 
     virtual ~ParseTree() = default;
 
-    virtual void addChild(std::unique_ptr<ParseTree> child) = 0;
-    virtual const std::vector<std::unique_ptr<ParseTree>>& getChildren() const = 0;
-    virtual void print(int depth = 0) const = 0;
+    virtual void addChild(ParseTree* child) = 0;
+    virtual void print() const = 0;
 
     [[nodiscard]] Symbol getContent() const;
 };

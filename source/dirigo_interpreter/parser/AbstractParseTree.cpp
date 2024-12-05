@@ -4,3 +4,6 @@
 #include "AbstractParseTree.h"
 
 
+Symbol ParseTree::getContent() const {
+    return content;
+}

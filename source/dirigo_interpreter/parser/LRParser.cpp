@@ -8,7 +8,7 @@
 #include <fstream>
 #include <filesystem>
 
-extern void OnReduce(int production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame);
+extern void OnReduce(size_t production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame);
 
 void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;
@@ -31,15 +31,19 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
         action = table.getAction(currentState, token.type);
 
         if (action.actionType == LRTable::ActionType::SHIFT){
-            stack.push(ParseFrame(action.getShift(), Symbol::token(token)));
+            stack.push(ParseFrame(action.getShift(), Symbol::token(token), new ASTNode(&token)));
             token = tokens[++tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
             auto reduction = action.getReduction(table);
+            std::vector<ParseFrame*> reduced;
             for (int i = 0; i < reduction.getSize(); ++i){
+                reduced.push_back(&stack.top());
                 stack.pop();
             }
             VariableType v = reduction.getVariable();
-            stack.push(ParseFrame(table.getGoto(stack.top().state, v), Symbol::variable(v)));
+            auto newFrame = ParseFrame(table.getGoto(stack.top().state, v), Symbol::variable(v));
+            OnReduce(action.getReductionIdx(), reduced,&newFrame);
+            stack.push(newFrame);
         } else if (action.actionType == LRTable::ActionType::ACCEPT) {
             return true;
         } else {

@@ -8,24 +8,66 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
     std::vector<std::string> includes;
 
     std::ifstream inFile(outPath);
-    if (!inFile) {
+    std::ofstream outFile(outPath);
+    if (!inFile || !outFile) {
         std::cerr << "Could not find output file to generate OnReduce." << std::endl;
     }
-
+    // in:
     std::string line;
     while (std::getline(inFile, line)) {
-        if (line.find("#include")) {
-            includes.push_back(line);
+        if (line.find("#include") != std::string::npos || line.find("using") != std::string::npos) {
+            includes.push_back(line + "\n");
         }
     }
     inFile.close();
+    // out:
+    outFile << "\n";
+    for (const auto &include: includes){
+        outFile << include;
+    }
+    outFile << "\n";
+    outFile << "ParseFrame* OnReduce(int production, const std::vector<ParseFrame*>& frames) {\n"
+            << "\tParseFrame* newFrame;\n"
+            << "\tswitch (production) {\n";
 
-    std::ofstream outFile(outPath);
-    if (!outFile) {
-        std::cerr << "Could not find output file to generate OnReduce." << std::endl;
+    for (int i = 0; i < code.size(); ++i) {
+        std::string ruleCode = code[i];
+        if (ruleCode.empty() || !ruleCode.find("create_node")) {
+            continue; // Error?
+        }
+        size_t label = ruleCode.find('(')+1;
+        outFile << "\t\tcase " + std::to_string(i) + ":\n"
+                << "\t\t\tnewFrame->node = PARSER::createNode(LABEL::"
+                << ruleCode.substr(label, ruleCode.find(',')-label) + ", ";
+
+        size_t pos = 0;
+        size_t loopCount = 0;
+        while ((pos = ruleCode.find('$', pos)) != std::string::npos) {
+            pos++;
+            if (std::isdigit(ruleCode[pos])){
+                outFile << "frames[" + ruleCode.substr(pos, 1) + "]->node";
+                if (loopCount != 3) {
+                    outFile << ", ";
+                }
+                loopCount++;
+            }
+        }
+        while (loopCount < 4){
+            outFile << "nullptr";
+            if (loopCount != 3) {
+                outFile << ", ";
+            }
+            loopCount++;
+        }
+        outFile << ");\n";
+        outFile << "\t\t\tbreak;\n";
     }
 
-
+    outFile << "\t\tdefault:\n"
+            << "\t\t\tbreak;\n"
+            << "\t}\n"
+            << "\treturn newFrame;\n"
+            << "}\n";
     outFile.close();
 }
 
@@ -68,8 +110,8 @@ int main(int argc, char* argv[]) {
     }
 
     std::stringstream jsonStream;
-    std::string outPath = "../dirigo_interpreter/parser/generatedReduce";
-    std::vector<std::string> codeOnReduce;
+    std::string outPath = "source/dirigo_interpreter/parser/generatedReduce.cpp";
+    std::vector<std::string> codeOnReduce = {"$$ = create_node(FUNCTION_CALL, $1, $3, NULL, NULL)", "$$ = create_node(FUNCTION_CALL, $1, $2, $3, NULL)"};
     Grammar2JSON::convert(f.getContent(), jsonStream);
 
     generateOnReduce(codeOnReduce, outPath);

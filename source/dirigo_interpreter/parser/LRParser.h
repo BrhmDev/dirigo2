@@ -25,7 +25,7 @@ public:
 
     bool parse(const std::vector<Token> &tokens);
 
-    static AST* createNode(AST* n1, AST* n2, AST* n3, AST* n4); // a maximum of 4 pointers
+    static AST* createNode(VariableType v, AST* n1, AST* n2, AST* n3, AST* n4); // a maximum of 4 pointers
 
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 };

@@ -26,6 +26,18 @@ public:
         ACCEPT,
     };
 
+    class Reduction {
+        size_t toVariable{};
+        size_t size{};
+    public:
+        Reduction();
+
+        Reduction(size_t toVariable, size_t size);
+
+        [[nodiscard]] VariableType getVariable() const;
+        [[nodiscard]] size_t getSize() const;
+    };
+
     class Action {
     private:
         uint32_t value;
@@ -38,12 +50,13 @@ public:
         ActionType actionType;
 
         static Action shift(State state);
-        static Action reduce(Grammar::Production &p);
+        static Action reduce(size_t reductionIdx);
         static Action accept();
 
         [[nodiscard]] bool isNone() const;
         [[nodiscard]] State getShift() const;
-        [[nodiscard]] std::tuple<VariableType, size_t> getReduction() const;
+        [[nodiscard]] Reduction getReduction(const LRTable& table) const;
+        [[nodiscard]] size_t getReductionIdx() const;
     };
 
     struct Entry {
@@ -63,6 +76,7 @@ public:
     };
 
 private:
+    std::vector<Reduction> reductions;
     std::vector<Entry> entries;
 
     void ensureTableSize(State state);
@@ -81,11 +95,13 @@ public:
 
     bool setSymbolTransition(State state, Grammar::Symbol symbol, State newState);
 
-    bool setReduction(State state, Grammar::Terminal terminal, Grammar::Production &p);
+    bool setReductionAction(State state, Grammar::Terminal terminal, size_t reductionIdx);
 
-    bool setReductions(State state, const std::set<Grammar::Terminal> &terminals, Grammar::Production &p);
+    bool setReductionActions(State state, const std::set<Grammar::Terminal> &terminals, size_t reductionIdx);
 
     void setAccept(State state, Grammar::Terminal terminal);
+
+    void setReductions(std::vector<Reduction>& reductions);
 
     static void printTableEntry(const std::string &value);
 

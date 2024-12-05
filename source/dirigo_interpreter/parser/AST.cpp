@@ -5,8 +5,14 @@
 #include "AST.h"
 #include <iostream>
 
-void AST::addChild(AST *child) {
+void ASTNode::addChild(ASTNode *child) {
     children.push_back(child);
 }
 
-void AST::print() const {}
+void ASTNode::print() const {}
+
+ASTNode::ASTNode(Label label) : label(label) {}
+
+bool ASTNode::hasToken() const {
+    return token != nullptr;
+}

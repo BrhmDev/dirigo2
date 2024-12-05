@@ -9,13 +9,27 @@
 #include <utility>
 #include <vector>
 
-class AST{
-    Symbol content;
-    std::vector<AST*> children;
+
+enum class Label {
+    STMT_MULTI,
+    STMT,
+    STMT_DEC,
+    STMT_ASSIGN,
+
+    EXPR,
+    EPXR_ADD,
+};
+
+class ASTNode {
 
 public:
-    explicit AST(Symbol  symbol) : content(std::move(symbol)) {}
-    void addChild(AST* child);
+    Label label;
+    std::vector<ASTNode*> children;
+    Token* token;
+
+    explicit ASTNode(Label label);
+    void addChild(ASTNode* child);
+    [[nodiscard]] bool hasToken() const;
     void print() const;
 };
 

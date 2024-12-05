@@ -36,12 +36,11 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
             stack.push(ParseFrame(action.getShift(), Symbol::token(token)));
             token = tokens[++tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
-            std::tuple<VariableType, size_t> rule = action.getReduction();
-
-            for (int i = 0; i < std::get<1>(rule); ++i){
+            auto reduction = action.getReduction(table);
+            for (int i = 0; i < reduction.getSize(); ++i){
                 stack.pop();
             }
-            VariableType v = std::get<0>(rule);
+            VariableType v = reduction.getVariable();
             stack.push(ParseFrame(table.getGoto(stack.top().state, v), Symbol::variable(v)));
         } else if (action.actionType == LRTable::ActionType::ACCEPT) {
             return true;
@@ -52,7 +51,7 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
     }
 }
 
-AST *LRParser::createNode(VariableType v, AST *n1, AST *n2, AST *n3, AST *n4) {
+ASTNode *LRParser::createNode(ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
 
     return nullptr;
 }

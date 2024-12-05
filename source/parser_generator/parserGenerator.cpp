@@ -114,7 +114,7 @@ int main(int argc, char* argv[]) {
 
     std::stringstream jsonStream;
     std::string outPath = "source/dirigo_interpreter/parser/generatedReduce.cpp";
-    std::vector<std::string> codeOnReduce = {"$$ = create_node(FUNCTION_CALL, $1, $3, NULL, NULL)", "$$ = create_node(FUNCTION_CALL, $1, $2, $3, NULL)"};
+    std::vector<std::string> codeOnReduce = {"$$ = create_node(EPXR_ADD, $1, $3, NULL, NULL)", "$$ = create_node(EPXR_ADD, $1, $2, $3, NULL)"};
     Grammar2JSON::convert(f.getContent(), jsonStream);
 
     generateOnReduce(codeOnReduce, outPath);

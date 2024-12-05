@@ -21,11 +21,10 @@ class LRParser {
     LRTable table;
 
 public:
-    void setTable(const LRTable &table);
 
     bool parse(const std::vector<Token> &tokens);
 
-    static ASTNode* createNode(ASTNode* n1, ASTNode* n2, ASTNode* n3, ASTNode* n4); // a maximum of 4 pointers
+    static ASTNode* createNode(Label label, ASTNode* n1, ASTNode* n2, ASTNode* n3, ASTNode* n4); // a maximum of 4 pointers
 
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 };

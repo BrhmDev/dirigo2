@@ -8,9 +8,7 @@
 #include <fstream>
 #include <filesystem>
 
-void LRParser::setTable(const LRTable &table) {
-    LRParser::table = table;
-}
+extern ParseFrame* OnReduce(int production, const std::vector<ParseFrame*>& frames);
 
 void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;
@@ -51,7 +49,6 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
     }
 }
 
-ASTNode *LRParser::createNode(ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
-
+ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
     return nullptr;
 }

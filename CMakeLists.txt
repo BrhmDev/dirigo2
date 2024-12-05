@@ -44,6 +44,11 @@ add_executable(dirigo
         source/parser_generator/LRTable.cpp
         source/program_utils.h
         source/program_utils.cpp
+        source/dirigo_interpreter/parser/AbstractParseTree.h
+        source/dirigo_interpreter/parser/AbstractParseTree.cpp
+        source/dirigo_interpreter/parser/AST.h
+        source/dirigo_interpreter/parser/AST.cpp
+        source/dirigo_interpreter/parser/Symbol.h
 )
 set_target_properties(dirigo PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dirigo/)
 

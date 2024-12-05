@@ -1,6 +1,6 @@
 #include "Lexer.h"
 #include "../FileReader.h"
-#include "parser/LALRParser.h"
+#include "parser/LRParser.h"
 #include "../program_utils.h"
 
 int main(int argc, char* argv[]) {
@@ -20,7 +20,7 @@ int main(int argc, char* argv[]) {
     Lexer lexer(f.getContent());
     auto tokens = lexer.tokenize();
 
-    LALRParser parser;
+    LRParser parser;
 
     auto tablePath = programDir.append("table.bin");
     parser.loadTableFromFile(tablePath);

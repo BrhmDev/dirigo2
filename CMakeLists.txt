@@ -39,7 +39,7 @@ add_executable(dirigo
         source/dirigo_interpreter/Lexer.cpp
         source/dirigo_interpreter/Token.h
         source/dirigo_interpreter/dirigo.cpp
-        source/dirigo_interpreter/parser/LALRParser.cpp
+        source/dirigo_interpreter/parser/LRParser.cpp
         source/parser_generator/LRTable.h
         source/parser_generator/LRTable.cpp
         source/program_utils.h

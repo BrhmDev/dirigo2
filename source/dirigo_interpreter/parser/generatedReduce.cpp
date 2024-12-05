@@ -1,8 +1,5 @@
-//
-// Created by arnok on 5/12/2024.
-//
 
-#include "LRParser.h" // "include" and "using" statements will be preserved
+#include "LRParser.h" // "includes" and "using" will be preserved
 using PARSER = LRParser;
 using LABEL = VariableType;
 

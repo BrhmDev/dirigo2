@@ -8,11 +8,10 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
     std::vector<std::string> includes;
 
     std::ifstream inFile(outPath);
-    std::ofstream outFile(outPath);
-    if (!inFile || !outFile) {
+    if (!inFile) {
         std::cerr << "Could not find output file to generate OnReduce." << std::endl;
     }
-    // in:
+
     std::string line;
     while (std::getline(inFile, line)) {
         if (line.find("#include") != std::string::npos || line.find("using") != std::string::npos) {
@@ -20,7 +19,11 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
         }
     }
     inFile.close();
-    // out:
+
+    std::ofstream outFile(outPath);
+    if (!outFile) {
+        std::cerr << "Could not find output file to generate OnReduce." << std::endl;
+    }
     outFile << "\n";
     for (const auto &include: includes){
         outFile << include;

@@ -51,3 +51,8 @@ bool LALRParser::parse(const std::vector<Token> &tokens) {
         }
     }
 }
+
+AST *LALRParser::createNode(AST *n1, AST *n2, AST *n3, AST *n4) {
+
+    return nullptr;
+}

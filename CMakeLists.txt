@@ -47,6 +47,7 @@ add_executable(dirigo
         source/dirigo_interpreter/parser/AST.h
         source/dirigo_interpreter/parser/AST.cpp
         source/dirigo_interpreter/parser/Symbol.h
+        source/dirigo_interpreter/parser/generatedReduce.cpp
 )
 set_target_properties(dirigo PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dirigo/)
 

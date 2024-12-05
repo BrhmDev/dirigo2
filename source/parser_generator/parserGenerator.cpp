@@ -4,6 +4,30 @@
 #include "CFG/CFG.h"
 #include "../program_utils.h"
 
+void generateOnReduce(std::vector<std::string>& code, const std::string& outPath){
+    std::vector<std::string> includes;
+
+    std::ifstream inFile(outPath);
+    if (!inFile) {
+        std::cerr << "Could not find output file to generate OnReduce." << std::endl;
+    }
+
+    std::string line;
+    while (std::getline(inFile, line)) {
+        if (line.find("#include")) {
+            includes.push_back(line);
+        }
+    }
+    inFile.close();
+
+    std::ofstream outFile(outPath);
+    if (!outFile) {
+        std::cerr << "Could not find output file to generate OnReduce." << std::endl;
+    }
+
+
+    outFile.close();
+}
 
 void printTable(Grammar::CFG& cfg, LRTable& lrTable) {
     std::vector<std::string> terminalNames = cfg.terminalsValues;
@@ -44,7 +68,12 @@ int main(int argc, char* argv[]) {
     }
 
     std::stringstream jsonStream;
+    std::string outPath = "../dirigo_interpreter/parser/generatedReduce";
+    std::vector<std::string> codeOnReduce;
     Grammar2JSON::convert(f.getContent(), jsonStream);
+
+    generateOnReduce(codeOnReduce, outPath);
+
     Grammar::CFG cfg(jsonStream);
 
     printEnums(cfg.variableNames, cfg.terminalsValues, true);

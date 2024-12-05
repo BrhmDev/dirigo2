@@ -3,7 +3,7 @@
 //
 #include "Grammar2JSON.h"
 
-void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
+void Grammar2JSON::convert(const std::string &content, std::ostream &json_out, std::vector<std::string> &YACC_strings) {
         std::set<Variable> variables;
         std::set<Terminal> terminals;
         std::set<Rule> productions;
@@ -23,15 +23,19 @@ void Grammar2JSON::convert(const std::string &content, std::ostream &json_out) {
 
         while (std::getline(stream, line)) {
             lineNr++;
-            if (line.empty() && production_lineNr == 0 || line.starts_with("#"))
+            if ((line.empty() || line == "\r") && production_lineNr == 0 || line.starts_with("#"))
                 continue;
             if (production_lineNr++ == 0 && line.find("=>") == std::string::npos) {
                 throw std::invalid_argument("Syntax error in grammar on line: " + std::to_string(lineNr) + " Did not find '=>'");
             }
             if (!line.empty()) {
                 production += line;
+                production_lineNr++;
             }
-            if (line.empty() || stream.eof()) {
+            if (line.empty() || stream.eof() || line=="\r") {
+                // For every production HEAD, one yacc string is parsed
+                YACC_strings.push_back(getYACC(production));
+
                 processProduction(production, productions, variables, terminals);
                 production.clear();
                 production_lineNr = 0;
@@ -177,4 +181,17 @@ std::string Grammar2JSON::getStartSymbol(std::string &topline) {
         startsymbol += topline[pos++];
 
     return startsymbol;
+}
+
+std::string Grammar2JSON::getYACC(std::string &production) {
+    if (production.find("$$") == std::string::npos)
+        return "";
+    std::string result;
+    int pos{0};
+    auto current_char = production[pos];
+    while (production[pos] != '$')
+        pos++;
+    while (production[pos] != '}')
+        result += production[pos++];
+    return result;
 }

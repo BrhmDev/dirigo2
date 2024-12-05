@@ -32,9 +32,10 @@ private:
     static void writeTerminals(std::ostream &json_out, std::set<Terminal> &terminals);
     static void writeProductons(std::ostream &json_out, std::set<Rule> &productions);
     static void writeStartSymbol(std::ostream &json_out, std::string &startsymbol);
+    static std::string getYACC(std::string& production);
 
 public:
-    static void convert(const std::string &content, std::ostream &json_out);
+    static void convert(const std::string &content, std::ostream &json_out, std::vector<std::string>& YACC_strings);
 
 };
 #endif //MB_PROJECT_GRAMMAR2JSON_H

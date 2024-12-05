@@ -8,12 +8,6 @@
 #include <fstream>
 #include <filesystem>
 
-ParseTree::ParseTree::~ParseTree() {
-    for (auto child : children){
-        delete child;
-    }
-}
-
 void LALRParser::setTable(const LRTable &table) {
     LALRParser::table = table;
 }
@@ -56,12 +50,4 @@ bool LALRParser::parse(const std::vector<Token> &tokens) {
             return false;
         }
     }
-}
-
-Symbol Symbol::token(const Token &t) {
-    return Symbol(SymbolType::TOKEN, t);
-}
-
-Symbol Symbol::variable(VariableType v) {
-    return Symbol(SymbolType::VARIABLE, v);
 }

@@ -23,8 +23,8 @@ LRTable::Action LRTable::Action::shift(State state) {
     return LRTable::Action(ActionType::SHIFT, state);
 }
 
-LRTable::Action LRTable::Action::reduce(Grammar::Production& p) {
-    return  Action {ActionType::REDUCE, static_cast<int32_t>((p.variable | (p.body.size() << 16)))};
+LRTable::Action LRTable::Action::reduce(size_t reductionIdx) {
+    return  Action {ActionType::REDUCE, static_cast<int32_t>(reductionIdx)};
 }
 
 LRTable::Action LRTable::Action::accept() {
@@ -32,9 +32,14 @@ LRTable::Action LRTable::Action::accept() {
 }
 LRTable::Action::Action(LRTable::ActionType actionType, int32_t value) : value(value), actionType(actionType) {}
 
-std::tuple<VariableType, size_t> LRTable::Action::getReduction() const {
+LRTable::Reduction LRTable::Action::getReduction(const LRTable &table) const {
     assert(actionType == ActionType::REDUCE);
-    return std::tuple(static_cast<VariableType>(value & 0xFFFF), value >> 16);
+    return table.reductions[value];
+}
+
+size_t LRTable::Action::getReductionIdx() const {
+    assert(actionType == ActionType::REDUCE);
+    return value;
 }
 
 LRTable::Action::Action(): actionType(ActionType::NONE), value(0) {}
@@ -89,18 +94,18 @@ bool LRTable::setSymbolTransition(State state, Symbol symbol, State newState) {
     return true;
 }
 
-bool LRTable::setReduction(State state, Terminal terminal, Grammar::Production& p) {
+bool LRTable::setReductionAction(State state, Terminal terminal, size_t reductionIdx) {
     ensureTableSize(state);
     Action& action = entries[state].action(terminal);
     if (!action.isNone()) return false;
-    action = Action::reduce(p);
+    action = Action::reduce(reductionIdx);
     return true;
 }
 
-bool LRTable::setReductions(State state, const std::set<Terminal>& terminals, Grammar::Production& p) {
+bool LRTable::setReductionActions(State state, const std::set<Grammar::Terminal> &terminals, size_t reductionIdx) {
     bool errors = false;
     for (const Terminal &t: terminals) {
-        if (!setReduction(state, t, p)) {
+        if (!setReductionAction(state, t, reductionIdx)) {
             errors = true;
         }
     }
@@ -144,8 +149,8 @@ void LRTable::printTable(std::vector<std::string>& variableNames, std::vector<st
             } else if (action.actionType == ActionType::SHIFT) {
                 toPrint = "s" + std::to_string(action.getShift());
             } else if (action.actionType == ActionType::REDUCE) {
-                auto reduction = action.getReduction();
-                toPrint = "r(" + variableNames[static_cast<unsigned long long int>(std::get<0>(reduction))] + ", " + std::to_string(std::get<1>(reduction)) + ")";
+                auto reduction = action.getReduction(*this);
+                toPrint = "r(" + variableNames[static_cast<unsigned long long int>(reduction.getVariable())] + ", " + std::to_string(reduction.getSize()) + ")";
             }
             printTableEntry(toPrint);
         }
@@ -178,6 +183,10 @@ void LRTable::save(std::ofstream& outputStream) const {
     size_t nrOfEntries = entries.size();
     outputStream.write((char*) &nrOfEntries, sizeof(size_t));
 
+    size_t nrOfReductions = reductions.size();
+    outputStream.write((char*) &nrOfReductions, sizeof(size_t));
+    outputStream.write((char*) reductions.data(), sizeof(Reduction) * reductions.size());
+
     for (auto &entry : entries) {
         outputStream.write((char*) entry.gotos.data(), sizeof(int) * nrOfGotos);
         outputStream.write((char*) entry.actions.data(), sizeof(Action) * nrOfActions);
@@ -192,6 +201,11 @@ LRTable LRTable::load(std::ifstream &inputStream) {
     size_t nrOfEntries;
     inputStream.read((char*) &nrOfEntries, sizeof(size_t));
 
+    size_t nrOfReductions;
+    inputStream.read((char*) &nrOfReductions, sizeof(size_t));
+
+    table.reductions.resize(nrOfReductions);
+    inputStream.read((char*) table.reductions.data(), sizeof(Reduction) * nrOfReductions);
 
     table.entries.resize(nrOfEntries, Entry(table.nrOfGotos, table.nrOfActions)); // data should not have to be initialized but it's not possible to create a vector without initializing the data.
     for (auto &entry : table.entries) {
@@ -201,3 +215,19 @@ LRTable LRTable::load(std::ifstream &inputStream) {
 
     return table;
 }
+
+void LRTable::setReductions(std::vector<Reduction> &reductions) {
+    LRTable::reductions = reductions;
+}
+
+VariableType LRTable::Reduction::getVariable() const {
+    return (VariableType) toVariable;
+}
+
+size_t LRTable::Reduction::getSize() const {
+    return size;
+}
+
+LRTable::Reduction::Reduction() : toVariable(-1), size(-1) {}
+
+LRTable::Reduction::Reduction(size_t toVariable, size_t size) : toVariable(toVariable), size(size) {}

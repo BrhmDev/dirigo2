@@ -12,6 +12,13 @@ LRTable LRTableGenerator::generateTable(CFG& cfg) {
     states = std::vector<LRState>();
     endOfInput = cfg.terminalCount();
 
+    std::vector<LRTable::Reduction> reductions(cfg.productions.size());
+    for (int i = 0; i < cfg.productions.size(); ++i) {
+        auto p = cfg.productions[i];
+        reductions[i] = {p.variable, p.body.size()};
+    }
+    lrTable.setReductions(reductions);
+
     stateCount = 0;
 
     // precomputing steps
@@ -150,7 +157,7 @@ void LRTableGenerator::generateState(int currentState, const LRState& stateID) {
                 return;
             }
             // reduce
-            bool success = lrTable.setReductions(currentState, p.lookAhead, cfgProduction);
+            bool success = lrTable.setReductionActions(currentState, p.lookAhead, p.production);
             if (!success) std::cerr << "Error in state: " + std::to_string(currentState) + ", tried to reduce but action already present." << std::endl;
             continue;
         }

@@ -2,17 +2,17 @@
 // Created by arnok on 19/11/2024.
 //
 
-#include "LALRParser.h"
+#include "LRParser.h"
 #include "stack"
 #include <iostream>
 #include <fstream>
 #include <filesystem>
 
-void LALRParser::setTable(const LRTable &table) {
-    LALRParser::table = table;
+void LRParser::setTable(const LRTable &table) {
+    LRParser::table = table;
 }
 
-void LALRParser::loadTableFromFile(const std::filesystem::path& filePath) {
+void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;
     inputFileStream.open(filePath, std::ios::in|std::ios::binary);
     table = LRTable::load(inputFileStream);
@@ -20,7 +20,7 @@ void LALRParser::loadTableFromFile(const std::filesystem::path& filePath) {
 }
 
 
-bool LALRParser::parse(const std::vector<Token> &tokens) {
+bool LRParser::parse(const std::vector<Token> &tokens) {
     std::stack<ParseFrame> stack;
     stack.push(ParseFrame {0, Symbol {SymbolType::TOKEN, {}}});
     int tokenIndex = 0; // incremented after consuming an input token
@@ -50,4 +50,9 @@ bool LALRParser::parse(const std::vector<Token> &tokens) {
             return false;
         }
     }
+}
+
+AST *LRParser::createNode(AST *n1, AST *n2, AST *n3, AST *n4) {
+
+    return nullptr;
 }

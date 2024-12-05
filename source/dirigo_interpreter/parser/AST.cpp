@@ -5,15 +5,7 @@
 #include "AST.h"
 #include <iostream>
 
-ParseTree *ASTFactory::createLeaf(const Symbol &symbol) {
-    return new AST(symbol);
-}
-
-ParseTree *ASTFactory::createInternal(const Symbol &symbol, const std::vector<ParseTree*> &children) {
-    return nullptr;
-}
-
-void AST::addChild(ParseTree *child) {
+void AST::addChild(AST *child) {
     children.push_back(child);
 }
 

@@ -2,11 +2,11 @@
 // Created by arnok on 19/11/2024.
 //
 
-#ifndef MB_PROJECT_LALRPARSER_H
-#define MB_PROJECT_LALRPARSER_H
+#ifndef MB_PROJECT_LRPARSER_H
+#define MB_PROJECT_LRPARSER_H
 
 #include "../../parser_generator/LRTable.h"
-#include "AbstractParseTree.h"
+#include "AST.h"
 #include <vector>
 #include <filesystem>
 
@@ -14,20 +14,21 @@
 struct ParseFrame {
     State state = -1;
     Symbol symbol;
-    ParseTree* node = nullptr;
+    AST* node = nullptr;
 };
 
-class LALRParser {
+class LRParser {
     LRTable table;
-    ParseTreeFactory* PF;
 
 public:
     void setTable(const LRTable &table);
 
     bool parse(const std::vector<Token> &tokens);
 
+    static AST* createNode(AST* n1, AST* n2, AST* n3, AST* n4); // a maximum of 4 pointers
+
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 };
 
 
-#endif //MB_PROJECT_LALRPARSER_H
+#endif //MB_PROJECT_LRPARSER_H

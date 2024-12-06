@@ -17,7 +17,12 @@ enum class Label {
     STMT_ASSIGN,
 
     EXPR,
-    EPXR_ADD,
+    EXPR_AND,
+    EXPR_OR,
+    EXPR_EQ,
+    EXPR_REL,
+    EXPR_ADD,
+    EXPR_MUL
 };
 
 class ASTNode {

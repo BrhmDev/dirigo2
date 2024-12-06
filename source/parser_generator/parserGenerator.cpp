@@ -39,6 +39,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
         }
         outFile << "\t\tcase " + std::to_string(i) + ":\n";
 
+        outFile << "\t\t\t";
         for (int v = 0; v < ruleCode.size();){
             char symbol = ruleCode[v];
             if (symbol == '$'){
@@ -47,7 +48,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
                 }
                 symbol = ruleCode[v+1];
                 if (symbol == '$'){
-                    outFile << "\t\t\tresultFrame->node";
+                    outFile << "resultFrame->node";
                 } else if (std::isdigit(symbol)){
                     outFile << "frames[" << (symbol - '0' - 1) << "].node";
                 }

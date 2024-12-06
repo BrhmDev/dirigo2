@@ -3,11 +3,6 @@ project(MB_project)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(MB_project main.cpp
-        source/dirigo_interpreter/Lexer.cpp
-        source/dirigo_interpreter/Token.h
-        source/dirigo_interpreter/dirigo.cpp)
-
 add_executable(parserGenerator
         source/parser_generator/parserGenerator.cpp
         source/parser_generator/CFG/CFG.h
@@ -44,9 +39,8 @@ add_executable(dirigo
         source/parser_generator/LRTable.cpp
         source/program_utils.h
         source/program_utils.cpp
-        source/dirigo_interpreter/parser/AST.h
-        source/dirigo_interpreter/parser/AST.cpp
-        source/dirigo_interpreter/parser/Symbol.h
+        source/dirigo_interpreter/AST.h
+        source/dirigo_interpreter/AST.cpp
         source/dirigo_interpreter/parser/generatedReduce.cpp
         source/dirigo_interpreter/Interpreter.cpp
         source/dirigo_interpreter/Interpreter.h

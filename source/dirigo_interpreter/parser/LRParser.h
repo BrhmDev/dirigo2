@@ -6,18 +6,30 @@
 #define MB_PROJECT_LRPARSER_H
 
 #include "../../parser_generator/LRTable.h"
-#include "AST.h"
+#include "../AST.h"
 #include <vector>
 #include <filesystem>
-
-
-struct ParseFrame {
-    State state = -1;
-    Symbol symbol;
-    ASTNode* node = nullptr;
-};
+#include <variant>
 
 class LRParser {
+    enum class SymbolType {
+        TOKEN,
+        VARIABLE,
+    };
+
+    struct Symbol {
+        SymbolType type;
+        std::variant<Token, VariableType> value;
+        static Symbol token(const Token &t) {return Symbol(SymbolType::TOKEN, t);}
+        static Symbol variable(VariableType v) {return Symbol(SymbolType::VARIABLE, v);}
+    };
+
+    struct ParseFrame {
+        State state = -1;
+        Symbol symbol;
+        ASTNode* node = nullptr;
+    };
+
     LRTable table;
     ASTNode* parsedAST = nullptr;
 

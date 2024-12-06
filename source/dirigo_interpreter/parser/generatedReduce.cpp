@@ -1,6 +1,5 @@
 
 #include "LRParser.h" // "includes" and "using" will be preserved
-#include "AST.h"
 using PARSER = LRParser;
 using enum Label;
 

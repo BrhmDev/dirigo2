@@ -6,7 +6,8 @@
 
 #include <stack>
 #include <map>
-#include "parser/AST.h"
+#include <variant>
+#include "AST.h"
 
 class Interpreter {
 

@@ -8,7 +8,7 @@
 #include <fstream>
 #include <filesystem>
 
-extern void OnReduce(size_t production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame);
+extern void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
 
 void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;
@@ -35,9 +35,9 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
             token = tokens[++tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
             auto reduction = action.getReduction(table);
-            std::vector<ParseFrame*> reduced;
+            std::vector<ParseFrame> reduced;
             for (int i = 0; i < reduction.getSize(); ++i){
-                reduced.push_back(&stack.top());
+                reduced.push_back(stack.top());
                 stack.pop();
             }
             VariableType v = reduction.getVariable();

@@ -29,7 +29,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
         outFile << include;
     }
     outFile << "\n";
-    outFile << "void OnReduce(size_t production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame) {\n"
+    outFile << "void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame) {\n"
             << "\tswitch (production) {\n";
 
     for (int i = 0; i < code.size(); ++i) {
@@ -49,7 +49,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
                 if (symbol == '$'){
                     outFile << "\t\t\tresultFrame->node";
                 } else if (std::isdigit(symbol)){
-                    outFile << "frames[" << symbol << "]->node";
+                    outFile << "frames[" << (symbol - '0' - 1) << "].node";
                 }
                 v += 2;
             }else{

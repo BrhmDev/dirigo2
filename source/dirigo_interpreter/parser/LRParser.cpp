@@ -8,8 +8,6 @@
 #include <fstream>
 #include <filesystem>
 
-extern void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
-
 void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;
     inputFileStream.open(filePath, std::ios::in|std::ios::binary);
@@ -74,4 +72,8 @@ ASTNode *LRParser::addNodeToFront(ASTNode *parent, ASTNode *child) {
 ASTNode *LRParser::addNodeToBack(ASTNode *parent, ASTNode *child) {
     parent->children.push_back(child);
     return parent;
+}
+
+void LRParser::saveAST(ASTNode *pNode) {
+    parsedTree = pNode;
 }

@@ -19,9 +19,12 @@ struct ParseFrame {
 
 class LRParser {
     LRTable table;
+    ASTNode* parsedTree;
 
 public:
     bool parse(const std::vector<Token> &tokens);
+
+    void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
 
     static ASTNode* createNode(Label label, ASTNode* n1 = nullptr, ASTNode* n2 = nullptr, ASTNode* n3 = nullptr, ASTNode* n4 = nullptr); // a maximum of 4 pointers
 
@@ -30,6 +33,8 @@ public:
     static ASTNode *addNodeToFront(ASTNode *parent, ASTNode *child);
 
     static ASTNode *addNodeToBack(ASTNode *parent, ASTNode *child);
+
+    void saveAST(ASTNode *pNode);
 };
 
 

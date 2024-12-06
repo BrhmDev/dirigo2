@@ -1,7 +1,10 @@
-start: <multi_stmt>
+start: <program>
+
+#test
+<program> => <multi_stmt> {saveAST($1);}
 
 # STMT
-<STMT> => <function_call> %DELIMITER% {$$ = PARSER::createNode(STMT_FUNCTION_CALL, $1);}
+<STMT> => <function_call> %DELIMITER% {$$ = createNode(STMT_FUNCTION_CALL, $1);}
     | <dec_stmt> {$$ = $1;}
     | <assign_stmt> {$$ = $1;}
     | <IF_STMT> {$$ = $1;}
@@ -9,76 +12,76 @@ start: <multi_stmt>
     | <WHILE_STMT> {$$ = $1;}
     | <function_dec_stmt> {$$ = $1;}
 
-<multi_stmt> => <STMT> {$$ = PARSER::createNode(STMT_MULTI, $1);}
-    | <STMT> <multi_stmt> {$$ = PARSER::addNodeToFront($2, $1);}
+<multi_stmt> => <STMT> {$$ = createNode(STMT_MULTI, $1);}
+    | <STMT> <multi_stmt> {$$ = addNodeToFront($2, $1);}
 
 <STMT_BLOCK> => %LEFT_BRACE% <multi_stmt> %RIGHT_BRACE% {$$ = $2;}
 
 # if statement
-<IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = PARSER::createNode(STMT_IF, $3, $5);}
-            | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK> {$$ = PARSER::createNode(STMT_IF, $3, $5, $7);}
+<IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createNode(STMT_IF, $3, $5);}
+            | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK> {$$ = createNode(STMT_IF, $3, $5, $7);}
 
-<FOR_STMT> => %KEYWORD_FOR% %LEFT_PAREN% %IDENTIFIER% %KEYWORD_IN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = PARSER::createNode(STMT_FOR, $3, $5, $7);}
+<FOR_STMT> => %KEYWORD_FOR% %LEFT_PAREN% %IDENTIFIER% %KEYWORD_IN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createNode(STMT_FOR, $3, $5, $7);}
 
-<WHILE_STMT> => %KEYWORD_WHILE% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = PARSER::createNode(STMT_WHILE, $3, $5);}
+<WHILE_STMT> => %KEYWORD_WHILE% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createNode(STMT_WHILE, $3, $5);}
 
 # expressions
-<EXPR> => <expr_or> {$$ = PARSER::createNode(EXPR, $1);}
+<EXPR> => <expr_or> {$$ = createNode(EXPR, $1);}
 
 <expr_or> => <expr_and> {$$ = $1;}
-    | <expr_or> %OPERATOR_OR% <expr_and> {$$ = PARSER::createNode(EXPR_OR, $1, $3);}
+    | <expr_or> %OPERATOR_OR% <expr_and> {$$ = createNode(EXPR_OR, $1, $3);}
 
 <expr_and> => <expr_eq> {$$ = $1;}
-    | <expr_and> %OPERATOR_AND% <expr_eq> {$$ = PARSER::createNode(EXPR_AND, $1, $3);}
+    | <expr_and> %OPERATOR_AND% <expr_eq> {$$ = createNode(EXPR_AND, $1, $3);}
 
 <expr_eq> => <expr_rel> {$$ = $1;}
-    | <expr_eq> %OPERATOR_EQUALS% <expr_rel> {$$ = PARSER::createNode(EXPR_EQ, $1, $3);}
+    | <expr_eq> %OPERATOR_EQUALS% <expr_rel> {$$ = createNode(EXPR_EQ, $1, $3);}
     | <expr_eq> %OPERATOR_NOT_EQUALS% <expr_rel>
 
 <expr_rel> => <expr_add> {$$ = $1;}
-    | <expr_rel> %OPERATOR_GREATER% <expr_add> {$$ = PARSER::createNode(EXPR_REL, $1, $3);}
+    | <expr_rel> %OPERATOR_GREATER% <expr_add> {$$ = createNode(EXPR_REL, $1, $3);}
     | <expr_rel> %OPERATOR_LESSER% <expr_add>
 
 
 <expr_add> => <expr_mul> {$$ = $1;}
-    | <expr_add> %OPERATOR_PLUS% <expr_mul> {$$ = PARSER::createNode(EXPR_ADD, $1, $3);}
-    | <expr_add> %OPERATOR_MINUS% <expr_mul> {$$ = PARSER::createNode(EXPR_SUB, $1, $3);}
+    | <expr_add> %OPERATOR_PLUS% <expr_mul> {$$ = createNode(EXPR_ADD, $1, $3);}
+    | <expr_add> %OPERATOR_MINUS% <expr_mul> {$$ = createNode(EXPR_SUB, $1, $3);}
 
 <expr_mul> => <factor_prefix> {$$ = $1;}
-    | <expr_mul> %OPERATOR_MULTIPLY% <factor_prefix> {$$ = PARSER::createNode(EXPR_MUL, $1, $3);}
-    | <expr_mul> %OPERATOR_DIVIDE% <factor_prefix> {$$ = PARSER::createNode(EXPR_DIV, $1, $3);}
-    | %STRING% {$$ = PARSER::createNode(STRING, $1);}
+    | <expr_mul> %OPERATOR_MULTIPLY% <factor_prefix> {$$ = createNode(EXPR_MUL, $1, $3);}
+    | <expr_mul> %OPERATOR_DIVIDE% <factor_prefix> {$$ = createNode(EXPR_DIV, $1, $3);}
+    | %STRING% {$$ = createNode(STRING, $1);}
 
 <factor_prefix> => <factor> {$$ = $1;}
-    | %OPERATOR_MINUS% <factor> {$$ = PARSER::createNode(EXPR_NEGATIVE, $1);}
+    | %OPERATOR_MINUS% <factor> {$$ = createNode(EXPR_NEGATIVE, $1);}
     | %OPERATOR_PLUS% <factor> {$$ = $1;}
-    | %OPERATOR_NOT% <factor> {$$ = PARSER::createNode(EXPR_NOT, $1);}
+    | %OPERATOR_NOT% <factor> {$$ = createNode(EXPR_NOT, $1);}
 
-<factor> => %NUMBER% {$$ = PARSER::createNode(NUMBER, $1);}
-    | %IDENTIFIER% {$$ = PARSER::createNode(IDENTIFIER, $1);}
-    | <function_call> {$$ = PARSER::createNode(FUNCTION_CALL, $1);}
-    | %LEFT_PAREN% <EXPR> %RIGHT_PAREN% {$$ = PARSER::createNode(EXPR, $2);}
-    | %KEYWORD_TRUE% {$$ = PARSER::createNode(TRUE, $1);}
-    | %KEYWORD_FALSE% {$$ = PARSER::createNode(FALSE, $1);}
+<factor> => %NUMBER% {$$ = createNode(NUMBER, $1);}
+    | %IDENTIFIER% {$$ = createNode(IDENTIFIER, $1);}
+    | <function_call> {$$ = createNode(FUNCTION_CALL, $1);}
+    | %LEFT_PAREN% <EXPR> %RIGHT_PAREN% {$$ = createNode(EXPR, $2);}
+    | %KEYWORD_TRUE% {$$ = createNode(TRUE, $1);}
+    | %KEYWORD_FALSE% {$$ = createNode(FALSE, $1);}
 
 # function_calls
-<arg_list> => <EXPR> %COMMA% <arg_list> {$$ = PARSER::addNodeToFront($2, $1);}
-    | <EXPR> {$$ = PARSER::createNode(ARG_LIST, $1);}
+<arg_list> => <EXPR> %COMMA% <arg_list> {$$ = addNodeToFront($2, $1);}
+    | <EXPR> {$$ = createNode(ARG_LIST, $1);}
 
-<function_call> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% {$$ = PARSER::createNode(FUNCTION_CALL, $1, $3);}
+<function_call> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% {$$ = createNode(FUNCTION_CALL, $1, $3);}
 
 #function declaration statement
-<function_dec_stmt> => %KEYWORD_FUNCTION% %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% <function_block> {$$ = PARSER::createNode(STMT_FUNCTION_DEC, $2, $4, $6);}
+<function_dec_stmt> => %KEYWORD_FUNCTION% %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% <function_block> {$$ = createNode(STMT_FUNCTION_DEC, $2, $4, $6);}
 
 <function_block> =>
     <STMT_BLOCK> {$$ = $1;}
-    | %LEFT_BRACE% <multi_stmt_nullable> %KEYWORD_RETURN% <EXPR> %DELIMITER% %RIGHT_BRACE% {$$ = PARSER::addNodeToBack($2, PARSER::createNode(STMT_RETURN, $4));}
+    | %LEFT_BRACE% <multi_stmt_nullable> %KEYWORD_RETURN% <EXPR> %DELIMITER% %RIGHT_BRACE% {$$ = addNodeToBack($2, createNode(STMT_RETURN, $4));}
 
 <multi_stmt_nullable> => <multi_stmt> {$$ = $1;}
-    | e {$$ = PARSER::createNode(STMT_MULTI);}
+    | e {$$ = createNode(STMT_MULTI);}
 
 # variable declaration
-<dec_stmt> => %KEYWORD_SET% <assign_stmt> {$$ = PARSER::createNode(STMT_DEC, $2);}
+<dec_stmt> => %KEYWORD_SET% <assign_stmt> {$$ = createNode(STMT_DEC, $2);}
 
 # variable assignment
-<assign_stmt> => %IDENTIFIER% %OPERATOR_EQUAL% <EXPR> %DELIMITER% {$$ = PARSER::createNode(STMT_ASSIGN, $1, $3);}
+<assign_stmt> => %IDENTIFIER% %OPERATOR_EQUAL% <EXPR> %DELIMITER% {$$ = createNode(STMT_ASSIGN, $1, $3);}

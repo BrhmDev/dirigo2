@@ -15,6 +15,9 @@ enum class Label {
     STMT,
     STMT_DEC,
     STMT_ASSIGN,
+    STMT_FUNCTION_DEC,
+
+    FUNCTION_CALL,
 
     EXPR,
     EXPR_AND,
@@ -22,14 +25,20 @@ enum class Label {
     EXPR_EQ,
     EXPR_REL,
     EXPR_ADD,
-    EXPR_MUL
+    EXPR_MUL,
+
+
+    TOKEN,
 };
 
 class ASTNode {
 
 public:
-    std::variant<Label, Token*> content;
+    Label label;
+    Token* token;
     std::vector<ASTNode*> children;
+
+    ASTNode(Label label, const std::vector<ASTNode *> &children);
 
     explicit ASTNode(Label label);
     explicit ASTNode(Token* token);

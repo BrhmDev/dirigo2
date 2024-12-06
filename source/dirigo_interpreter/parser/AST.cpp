@@ -11,10 +11,12 @@ void ASTNode::addChild(ASTNode *child) {
 
 void ASTNode::print() const {}
 
-ASTNode::ASTNode(Label label) : content(label) {}
+ASTNode::ASTNode(Label label) : label(label) {}
 
 bool ASTNode::hasToken() const {
-    return std::holds_alternative<Token*>(content);
+    return token != nullptr;
 }
 
-ASTNode::ASTNode(Token *token) : content(token) {}
+ASTNode::ASTNode(Token *token) : label(Label::TOKEN), token(token) {}
+
+ASTNode::ASTNode(Label label, const std::vector<ASTNode *> &children) : label(label), children(children) {}

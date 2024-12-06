@@ -81,5 +81,9 @@ ASTNode *LRParser::addNodeToBack(ASTNode *parent, ASTNode *child) {
 }
 
 void LRParser::saveAST(ASTNode *pNode) {
-    parsedTree = pNode;
+    parsedAST = pNode;
+}
+
+ASTNode *LRParser::getAST() {
+    return parsedAST;
 }

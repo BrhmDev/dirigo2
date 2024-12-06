@@ -20,8 +20,8 @@ void Interpreter::executeStatement(ASTNode* statement) {
             break;
         case Label::STMT_DEC:
            executeDeclareStatement(statement);
-
-
+        default:
+            throw;
     }
 }
 
@@ -43,5 +43,7 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     switch (expr->label) {
         case Label::EXPR_ADD:
             break;
+        default:
+            throw;
     }
 }

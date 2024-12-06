@@ -2,6 +2,7 @@
 #include "../FileReader.h"
 #include "parser/LRParser.h"
 #include "../program_utils.h"
+#include "Interpreter.h"
 
 int main(int argc, char* argv[]) {
     std::vector<std::string> args = program_utils::getProgramArgs(argc, argv);
@@ -24,6 +25,10 @@ int main(int argc, char* argv[]) {
 
     auto tablePath = programDir.append("table.bin");
     parser.loadTableFromFile(tablePath);
+
     parser.parse(tokens);
+
+    Interpreter interpreter;
+    interpreter.run(parser.getAST());
     return 0;
 }

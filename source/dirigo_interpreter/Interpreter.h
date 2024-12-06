@@ -33,7 +33,6 @@ class Interpreter {
     std::map<std::string, Function> declaredFunctions;
     std::stack<StackFrame> stack;
 
-    bool run(ASTNode* programRoot);
 
     Primitive getExpressionValue(ASTNode *expr);
 
@@ -44,6 +43,9 @@ class Interpreter {
     void executeDeclareStatement(ASTNode *statement);
 
     void executeAssignStatement(ASTNode *statement, bool declare = false);
+
+public:
+    bool run(ASTNode* programRoot);
 };
 
 

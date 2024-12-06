@@ -33,9 +33,9 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
             token = tokens[++tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
             auto reduction = action.getReduction(table);
-            std::vector<ParseFrame> reduced;
+            std::vector<ParseFrame> reduced(reduction.getSize());
             for (int i = 0; i < reduction.getSize(); ++i){
-                reduced.push_back(stack.top());
+                reduced[reduction.getSize() - i - 1] = stack.top();
                 stack.pop();
             }
             VariableType v = reduction.getVariable();
@@ -62,7 +62,7 @@ ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3
 
 ASTNode *LRParser::addNodeToFront(ASTNode *parent, ASTNode *child) {
     parent->children.resize(parent->children.size() + 1);
-    for (size_t i = parent->children.size(); i > 0; --i) {
+    for (size_t i = parent->children.size() - 1; i > 0; --i) {
         parent->children[i] = parent->children[i - 1];
     }
     parent->children[0] = child;

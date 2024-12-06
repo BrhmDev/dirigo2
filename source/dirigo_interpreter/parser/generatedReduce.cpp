@@ -7,10 +7,10 @@ using LABEL = Label;
 void OnReduce(size_t production, const std::vector<ParseFrame*>& frames, ParseFrame* resultFrame) {
 	switch (production) {
 		case 0:
-			resultFrame->node = PARSER::createNode(LABEL::EPXR_ADD, frames[1]->node, frames[3]->node, nullptr, nullptr);
+			resultFrame->node = PARSER::createNode(LABEL::EPXR_ADD, frames[1]->node, frames[3]->node, NULL, NULL);
 			break;
 		case 1:
-			resultFrame->node = PARSER::createNode(LABEL::EPXR_ADD, frames[1]->node, frames[2]->node, frames[3]->node, nullptr);
+			resultFrame->node = PARSER::createNode(LABEL::EPXR_ADD, frames[1]->node, frames[2]->node, frames[3]->node, NULL);
 			break;
 		default:
 			break;

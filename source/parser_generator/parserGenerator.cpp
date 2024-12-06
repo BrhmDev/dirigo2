@@ -34,37 +34,32 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
 
     for (int i = 0; i < code.size(); ++i) {
         std::string ruleCode = code[i];
-        if (ruleCode.empty() || !ruleCode.find("create_node")) {
-            continue; // Error?
+        if (ruleCode.empty()) {
+            continue;
         }
-        size_t label = ruleCode.find('(')+1;
-        outFile << "\t\tcase " + std::to_string(i) + ":\n"
-                << "\t\t\tresultFrame->node = PARSER::createNode(LABEL::"
-                << ruleCode.substr(label, ruleCode.find(',')-label) + ", ";
+        outFile << "\t\tcase " + std::to_string(i) + ":\n";
 
-        size_t pos = 0;
-        size_t loopCount = 0;
-        while ((pos = ruleCode.find('$', pos)) != std::string::npos) {
-            pos++;
-            if (std::isdigit(ruleCode[pos])){
-                outFile << "frames[" + ruleCode.substr(pos, 1) + "]->node";
-                if (loopCount != 3) {
-                    outFile << ", ";
+        for (int v = 0; v < ruleCode.size();){
+            char symbol = ruleCode[v];
+            if (symbol == '$'){
+                if (v+1 >= ruleCode.size()){
+                    break;
                 }
-                loopCount++;
+                symbol = ruleCode[v+1];
+                if (symbol == '$'){
+                    outFile << "\t\t\tresultFrame->node";
+                } else if (std::isdigit(symbol)){
+                    outFile << "frames[" << symbol << "]->node";
+                }
+                v += 2;
+            }else{
+                outFile << symbol;
+                ++v;
             }
         }
-        while (loopCount < 4){
-            outFile << "nullptr";
-            if (loopCount != 3) {
-                outFile << ", ";
-            }
-            loopCount++;
-        }
-        outFile << ");\n";
+        outFile << ";\n";
         outFile << "\t\t\tbreak;\n";
     }
-
     outFile << "\t\tdefault:\n"
             << "\t\t\tbreak;\n"
             << "\t}\n"
@@ -112,10 +107,10 @@ int main(int argc, char* argv[]) {
 
     std::stringstream jsonStream;
     std::string outPath = "source/dirigo_interpreter/parser/generatedReduce.cpp";
-    std::vector<std::string> codeOnReduce = {"$$ = create_node(EPXR_ADD, $1, $3, NULL, NULL)", "$$ = create_node(EPXR_ADD, $1, $2, $3, NULL)"};
-    Grammar2JSON::convert(f.getContent(), jsonStream);
-
+    std::vector<std::string> codeOnReduce = {"$$ = PARSER::createNode(LABEL::EPXR_ADD, $1, $3, NULL, NULL)", "$$ = PARSER::createNode(LABEL::EPXR_ADD, $1, $2, $3, NULL)"};
     generateOnReduce(codeOnReduce, outPath);
+    Grammar2JSON::convert(f.getContent(), jsonStream, codeOnReduce);
+
 
     Grammar::CFG cfg(jsonStream);
 

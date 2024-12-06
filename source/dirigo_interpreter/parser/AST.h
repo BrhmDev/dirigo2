@@ -16,6 +16,12 @@ enum class Label {
     STMT_DEC,
     STMT_ASSIGN,
     STMT_FUNCTION_DEC,
+    STMT_RETURN,
+    STMT_FUNCTION_CALL,
+    STMT_IF,
+    STMT_FOR,
+    STMT_WHILE,
+
 
     FUNCTION_CALL,
 
@@ -25,8 +31,19 @@ enum class Label {
     EXPR_EQ,
     EXPR_REL,
     EXPR_ADD,
+    EXPR_SUB,
     EXPR_MUL,
+    EXPR_DIV,
+    EXPR_NEGATIVE,
+    EXPR_NOT,
 
+    NUMBER,
+    IDENTIFIER,
+    TRUE,
+    FALSE,
+    STRING,
+
+    ARG_LIST,
 
     TOKEN,
 };

@@ -52,7 +52,6 @@ enum class VariableType {
     STMT_BLOCK,
     WHILE_STMT,
     ARG_LIST,
-    ARGUMENT,
     ASSIGN_STMT,
     DEC_STMT,
     EXPR_ADD,
@@ -66,7 +65,6 @@ enum class VariableType {
     FUNCTION_BLOCK,
     FUNCTION_CALL,
     FUNCTION_DEC_STMT,
-    LIST,
     MULTI_STMT,
     MULTI_STMT_NULLABLE,
 };

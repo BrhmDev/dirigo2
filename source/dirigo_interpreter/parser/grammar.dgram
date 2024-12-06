@@ -65,7 +65,7 @@ start: <program>
     | %KEYWORD_FALSE% {$$ = createNode(FALSE, $1);}
 
 # function_calls
-<arg_list> => <EXPR> %COMMA% <arg_list> {$$ = addNodeToFront($2, $1);}
+<arg_list> => <EXPR> %COMMA% <arg_list> {$$ = addNodeToFront($3, $1);}
     | <EXPR> {$$ = createNode(ARG_LIST, $1);}
 
 <function_call> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% {$$ = createNode(FUNCTION_CALL, $1, $3);}

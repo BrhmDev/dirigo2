@@ -41,7 +41,7 @@ void Interpreter::executeDeclareStatement(ASTNode* statement) {
 
 Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     switch (expr->label) {
-        case Label::EPXR_ADD:
+        case Label::EXPR_ADD:
             break;
     }
 }

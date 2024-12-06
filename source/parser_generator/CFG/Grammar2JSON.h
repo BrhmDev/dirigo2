@@ -20,22 +20,24 @@ private:
     using Variable = std::string;
     using Terminal = std::string;
 
-    static void processProduction(std::string &production, std::set<Rule> &productions, std::set<Variable> &variables,
-                                  std::set<Terminal> &terminals);
+    static void processProductionGroup(std::string &production_group, std::vector<Rule> &productions, std::set<Variable> &variables,
+                                       std::set<Terminal> &terminals, std::vector<std::string> &yacc_strings);
+    static Rule processProduction(std::string &production, std::set<Variable> &variables, std::set<Terminal> &terminals);
+
     static Variable processVariable(std::string &production, int pos);
-    static Terminal processTerminal(std::string &production, int pos);
+    static Terminal processTerminal(std::string &production, size_t pos);
     static std::string getStartSymbol(std::string &topline);
 
     static void writeJSON(std::ostream &json_out, std::set<Variable> &variables, std::set<Terminal> &terminals,
-                          std::set<Rule> &productions, std::string &startsymbol);
+                          std::vector<Rule> &productions, std::string &startsymbol);
     static void writeVariables(std::ostream &json_out, std::set<Variable> &variables);
     static void writeTerminals(std::ostream &json_out, std::set<Terminal> &terminals);
-    static void writeProductons(std::ostream &json_out, std::set<Rule> &productions);
+    static void writeProductions(std::ostream &json_out, std::vector<Rule> &productions);
     static void writeStartSymbol(std::ostream &json_out, std::string &startsymbol);
-    static std::string getYACC(std::string& production);
+    static std::string getYACC(const std::string &production);
 
 public:
-    static void convert(const std::string &content, std::ostream &json_out, std::vector<std::string>& YACC_strings);
+    static void convert(const std::string &content, std::ostream &json_out, std::vector<std::string>& yaccStrings);
 
 };
 #endif //MB_PROJECT_GRAMMAR2JSON_H

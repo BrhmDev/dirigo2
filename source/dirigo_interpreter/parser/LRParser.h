@@ -26,6 +26,8 @@ public:
 
     void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
 
+    void OnShift(ASTNode** result, Token &token);
+
     static ASTNode* createNode(Label label, ASTNode* n1 = nullptr, ASTNode* n2 = nullptr, ASTNode* n3 = nullptr, ASTNode* n4 = nullptr); // a maximum of 4 pointers
 
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);

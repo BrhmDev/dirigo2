@@ -29,7 +29,9 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
         action = table.getAction(currentState, token.type);
 
         if (action.actionType == LRTable::ActionType::SHIFT){
-            stack.push(ParseFrame(action.getShift(), Symbol::token(token), new ASTNode(&token)));
+            auto newFrame = ParseFrame(action.getShift(), Symbol::token(token), new ASTNode(&token));
+            OnShift(&newFrame.node, token);
+            stack.push(newFrame);
             token = tokens[++tokenIndex];
         } else if (action.actionType == LRTable::ActionType::REDUCE){
             auto reduction = action.getReduction(table);
@@ -51,12 +53,16 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
     }
 }
 
+void LRParser::OnShift(ASTNode** result, Token& token) {
+    *result = new ASTNode(new Token(token.type, token.value, token.line)); // maybe make lexer return pointers to tokens?
+}
+
 ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
     std::vector<ASTNode*> children;
     if (n1 != nullptr) children.push_back(n1);
-    if (n2 != nullptr) children.push_back(n1);
-    if (n3 != nullptr) children.push_back(n1);
-    if (n4 != nullptr) children.push_back(n1);
+    if (n2 != nullptr) children.push_back(n2);
+    if (n3 != nullptr) children.push_back(n3);
+    if (n4 != nullptr) children.push_back(n4);
     return new ASTNode(label, children);
 }
 

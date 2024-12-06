@@ -73,13 +73,19 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = frames[0].node;
 			break;
 		case 21:
-			resultFrame->node = createNode(EXPR_EQ, frames[0].node, frames[2].node);
+			resultFrame->node = createNode(EXPR_EQUALS, frames[0].node, frames[2].node);
+			break;
+		case 22:
+			resultFrame->node = createNode(EXPR_NOT_EQUALS, frames[0].node, frames[2].node);
 			break;
 		case 23:
 			resultFrame->node = frames[0].node;
 			break;
 		case 24:
-			resultFrame->node = createNode(EXPR_REL, frames[0].node, frames[2].node);
+			resultFrame->node = createNode(EXPR_GREATER, frames[0].node, frames[2].node);
+			break;
+		case 25:
+			resultFrame->node = createNode(EXPR_LESSER, frames[0].node, frames[2].node);
 			break;
 		case 26:
 			resultFrame->node = frames[0].node;

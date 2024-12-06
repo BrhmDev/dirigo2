@@ -35,12 +35,12 @@ start: <program>
     | <expr_and> %OPERATOR_AND% <expr_eq> {$$ = createNode(EXPR_AND, $1, $3);}
 
 <expr_eq> => <expr_rel> {$$ = $1;}
-    | <expr_eq> %OPERATOR_EQUALS% <expr_rel> {$$ = createNode(EXPR_EQ, $1, $3);}
-    | <expr_eq> %OPERATOR_NOT_EQUALS% <expr_rel>
+    | <expr_eq> %OPERATOR_EQUALS% <expr_rel> {$$ = createNode(EXPR_EQUALS, $1, $3);}
+    | <expr_eq> %OPERATOR_NOT_EQUALS% <expr_rel> {$$ = createNode(EXPR_NOT_EQUALS, $1, $3);}
 
 <expr_rel> => <expr_add> {$$ = $1;}
-    | <expr_rel> %OPERATOR_GREATER% <expr_add> {$$ = createNode(EXPR_REL, $1, $3);}
-    | <expr_rel> %OPERATOR_LESSER% <expr_add>
+    | <expr_rel> %OPERATOR_GREATER% <expr_add> {$$ = createNode(EXPR_GREATER, $1, $3);}
+    | <expr_rel> %OPERATOR_LESSER% <expr_add> {$$ = createNode(EXPR_LESSER, $1, $3);}
 
 
 <expr_add> => <expr_mul> {$$ = $1;}

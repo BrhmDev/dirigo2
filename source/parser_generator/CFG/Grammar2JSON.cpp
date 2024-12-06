@@ -208,16 +208,16 @@ std::string Grammar2JSON::getStartSymbol(std::string &topline) {
 
 std::string Grammar2JSON::getYACC(const std::string &production) {
     // Starting at end of a production
-    size_t pos = production.find("$$");
+    size_t pos = production.find('{');
     if (pos == std::string::npos) {
         return "";
     }
+    pos++;
     std::string yacc;
     while (production[pos] != '}') {
         yacc += production[pos++];
     }
     return yacc;
-
 }
 
 

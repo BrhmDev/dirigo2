@@ -57,7 +57,7 @@ void generateOnReduce(std::vector<std::string>& code, const std::string& outPath
                 ++v;
             }
         }
-        outFile << ";\n";
+        outFile << "\n";
         outFile << "\t\t\tbreak;\n";
     }
     outFile << "\t\tdefault:\n"
@@ -107,10 +107,10 @@ int main(int argc, char* argv[]) {
 
     std::stringstream jsonStream;
     std::string outPath = "source/dirigo_interpreter/parser/generatedReduce.cpp";
-    std::vector<std::string> codeOnReduce = {"$$ = PARSER::createNode(LABEL::EPXR_ADD, $1, $3, NULL, NULL)", "$$ = PARSER::createNode(LABEL::EPXR_ADD, $1, $2, $3, NULL)"};
-    generateOnReduce(codeOnReduce, outPath);
+    std::vector<std::string> codeOnReduce;
     Grammar2JSON::convert(f.getContent(), jsonStream, codeOnReduce);
 
+    generateOnReduce(codeOnReduce, outPath);
 
     Grammar::CFG cfg(jsonStream);
 

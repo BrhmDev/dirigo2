@@ -23,9 +23,13 @@ class LRParser {
 public:
     bool parse(const std::vector<Token> &tokens);
 
-    static ASTNode* createNode(Label label, ASTNode* n1, ASTNode* n2, ASTNode* n3, ASTNode* n4); // a maximum of 4 pointers
+    static ASTNode* createNode(Label label, ASTNode* n1 = nullptr, ASTNode* n2 = nullptr, ASTNode* n3 = nullptr, ASTNode* n4 = nullptr); // a maximum of 4 pointers
 
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
+
+    static ASTNode *addNodeToFront(ASTNode *parent, ASTNode *child);
+
+    static ASTNode *addNodeToBack(ASTNode *parent, ASTNode *child);
 };
 
 

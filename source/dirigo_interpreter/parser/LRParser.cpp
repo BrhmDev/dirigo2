@@ -54,5 +54,24 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
 }
 
 ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
-    return nullptr;
+    std::vector<ASTNode*> children;
+    if (n1 != nullptr) children.push_back(n1);
+    if (n2 != nullptr) children.push_back(n1);
+    if (n3 != nullptr) children.push_back(n1);
+    if (n4 != nullptr) children.push_back(n1);
+    return new ASTNode(label, children);
+}
+
+ASTNode *LRParser::addNodeToFront(ASTNode *parent, ASTNode *child) {
+    parent->children.resize(parent->children.size() + 1);
+    for (size_t i = parent->children.size(); i > 0; --i) {
+        parent->children[i] = parent->children[i - 1];
+    }
+    parent->children[0] = child;
+    return parent;
+}
+
+ASTNode *LRParser::addNodeToBack(ASTNode *parent, ASTNode *child) {
+    parent->children.push_back(child);
+    return parent;
 }

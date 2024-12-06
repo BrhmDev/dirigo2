@@ -22,7 +22,9 @@ private:
 
     static void processProductionGroup(std::string &production_group, std::vector<Rule> &productions, std::set<Variable> &variables,
                                        std::set<Terminal> &terminals, std::vector<std::string> &yacc_strings);
-    static Rule processProduction(std::string &production, std::set<Variable> &variables, std::set<Terminal> &terminals);
+    static Grammar2JSON::Rule
+    processProduction(std::string &body_string, std::set<Variable> &variables, std::set<Terminal> &terminals,
+                      Variable &head);
 
     static Variable processVariable(std::string &production, int pos);
     static Terminal processTerminal(std::string &production, size_t pos);
@@ -39,5 +41,6 @@ private:
 public:
     static void convert(const std::string &content, std::ostream &json_out, std::vector<std::string>& yaccStrings);
 
+    static Variable  getHead(std::string &production_group);
 };
 #endif //MB_PROJECT_GRAMMAR2JSON_H

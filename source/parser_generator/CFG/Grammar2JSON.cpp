@@ -42,26 +42,71 @@ void Grammar2JSON::convert(const std::string &content, std::ostream &json_out, s
     writeJSON(json_out, variables, terminals, productions, startsymbol);
 }
 
+
 void Grammar2JSON::processProductionGroup(std::string &production_group, std::vector<Rule> &productions, std::set<Variable> &variables,
                                           std::set<Terminal> &terminals, std::vector<std::string> &yacc_strings) {
-    std::string production;
+    std::string body_string;
     int pos{0};
+    auto head = getHead(production_group);
+    pos += head.size() + 3;
+
 
     while (pos <= production_group.size()) {
-        production += production_group[pos];
+        if (production_group[pos] == '\r') {
+            pos++;
+            continue;
+        }
+        body_string += production_group[pos];
         if (production_group[pos] == '\r') {
             pos++;
             continue;
         }
         if (production_group[pos] == '|' || pos == production_group.size()) {
-            productions.push_back(processProduction(production, variables, terminals));
-            yacc_strings.push_back(getYACC(production));
-            production.clear();
+            auto p = processProduction(body_string, variables, terminals, head);
+            productions.push_back(p);
+            yacc_strings.push_back(getYACC(body_string));
+            body_string.clear();
             pos++;
             continue;
         }
         pos++;
     }
+
+}
+
+
+Grammar2JSON::Rule
+Grammar2JSON::processProduction(std::string &body_string, std::set<Variable> &variables, std::set<Terminal> &terminals,
+                                Variable &head) {
+    Rule rule;
+    ProductionBody body;
+
+    size_t pos = 0;
+
+    variables.emplace(head);
+    rule.first = head;
+    while (pos < body_string.size()) {
+
+        // Begin of <Variable>
+        if (body_string[pos] == '<') {
+            auto variable = processVariable(body_string, pos);
+            body.push_back(variable);
+            variables.emplace(variable);
+            pos += variable.size() + 1;
+            continue;
+        }
+        // Begin of %Terminal%
+        if (body_string[pos] == '%') {
+            auto terminal = processTerminal(body_string, pos);
+            body.push_back(terminal);
+            terminals.emplace(terminal);
+            pos += terminal.size() + 1;
+            continue;
+        }
+        pos++;
+    }
+    rule.second = body;
+    return rule;
 
 }
 
@@ -175,39 +220,11 @@ std::string Grammar2JSON::getYACC(const std::string &production) {
 
 }
 
-Grammar2JSON::Rule Grammar2JSON::processProduction(std::string &production, std::set<Variable>& variables, std::set<Terminal>& terminals) {
-    Rule rule;
-    Variable head;
-    ProductionBody body;
 
-    size_t pos = 0;
-    while (production[pos] != '<')
+Grammar2JSON::Variable Grammar2JSON::getHead(std::string &production_group) {
+    size_t pos{0};
+    while (production_group[pos] != '<')
         pos++;
-    head = processVariable(production, pos);
-    variables.emplace(head);
-    rule.first = head;
-    pos += head.size()+1;
-    while (pos < production.size()) {
-
-        // Begin of <Variable>
-        if (production[pos] == '<') {
-            auto variable = processVariable(production, pos);
-            body.push_back(variable);
-            variables.emplace(variable);
-            pos += variable.size() + 1;
-            continue;
-        }
-        // Begin of %Terminal%
-        if (production[pos] == '%') {
-            auto terminal = processTerminal(production, pos);
-            body.push_back(terminal);
-            terminals.emplace(terminal);
-            pos += terminal.size() + 1;
-            continue;
-        }
-        pos++;
-    }
-    rule.second = body;
-    return rule;
-
+    auto head = processVariable(production_group, pos);
+    return head;
 }

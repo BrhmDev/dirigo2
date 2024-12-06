@@ -13,12 +13,12 @@ class Interpreter {
     enum class PrimitiveType {
         INT,
         STRING,
-        STRING_LIST,
+        LIST,
     };
 
     struct Primitive {
        PrimitiveType type ;
-       std::variant<int, std::string, std::vector<std::string>> value;
+       std::variant<int, std::string, std::vector<PrimitiveType>> value;
     };
 
     struct Function {

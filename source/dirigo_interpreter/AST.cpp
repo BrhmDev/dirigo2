@@ -9,7 +9,17 @@ void ASTNode::addChild(ASTNode *child) {
     children.push_back(child);
 }
 
-void ASTNode::print() const {}
+void ASTNode::print(int depth) const {
+    std::string whiteSpace(depth * 2, ' ');
+    std::cout << whiteSpace << "Label: " << static_cast<int>(label);
+    if (hasToken()) {
+      std::cout << ", Token{ type: " << static_cast<int>(token->type) << ", value: " << token->value << " }";
+    }
+    std::cout << std::endl;
+    for (const auto& child : children) {
+      child->print(depth + 1);
+    }
+}
 
 ASTNode::ASTNode(Label label) : label(label) {}
 

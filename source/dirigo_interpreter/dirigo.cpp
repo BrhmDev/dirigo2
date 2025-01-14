@@ -28,7 +28,8 @@ int main(int argc, char* argv[]) {
 
     parser.parse(tokens);
 
-    Interpreter interpreter;
-    interpreter.run(parser.getAST());
+//    parser.getAST()->print();
+//    Interpreter interpreter;
+//    interpreter.run(parser.getAST());
     return 0;
 }

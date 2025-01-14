@@ -8,8 +8,6 @@
 #ifndef MB_PROJECT_LRTABLE_H
 #define MB_PROJECT_LRTABLE_H
 
-#endif //MB_PROJECT_LRTABLE_H
-
 using State = int32_t;
 
 enum class TokenType;
@@ -110,3 +108,5 @@ public:
     void save(std::ofstream &outputStream) const;
     static LRTable load(std::ifstream& inputStream);
 };
+
+#endif //MB_PROJECT_LRTABLE_H

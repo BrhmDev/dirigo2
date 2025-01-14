@@ -175,8 +175,6 @@ void LRTable::printTableEntry(const std::string& value) {
 }
 
 void LRTable::save(std::ofstream& outputStream) const {
-
-    LRTable lrTable;
     outputStream.write((char*) &nrOfActions, sizeof(nrOfActions));
     outputStream.write((char*) &nrOfGotos, sizeof(nrOfGotos));
 

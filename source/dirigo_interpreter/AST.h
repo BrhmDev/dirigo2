@@ -54,7 +54,7 @@ class ASTNode {
 
 public:
     Label label;
-    Token* token;
+    Token* token = nullptr;
     std::vector<ASTNode*> children;
 
     ASTNode(Label label, const std::vector<ASTNode *> &children);
@@ -63,7 +63,7 @@ public:
     explicit ASTNode(Token* token);
     void addChild(ASTNode* child);
     [[nodiscard]] bool hasToken() const;
-    void print() const;
+    void print(int depth = 0) const;
 };
 
 

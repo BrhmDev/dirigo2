@@ -28,8 +28,12 @@ int main(int argc, char* argv[]) {
 
     parser.parse(tokens);
 
-//    parser.getAST()->print();
-//    Interpreter interpreter;
-//    interpreter.run(parser.getAST());
+    std::cout << "Printing AST:" << std::endl;
+    parser.getAST()->print();
+    std::cout << "===================" << std::endl << std::endl;
+
+    std::cout << "Interpreting..." << std::endl;
+    Interpreter interpreter;
+    interpreter.run(parser.getAST());
     return 0;
 }

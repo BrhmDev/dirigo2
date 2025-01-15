@@ -3,11 +3,11 @@
 #include "Interpreter.h"
 
 bool Interpreter::run(ASTNode *programRoot) {
-    executeMulitStatement(programRoot);
+  executeMultiStatement(programRoot);
     return true;
 }
 
-void Interpreter::executeMulitStatement(ASTNode* multiStatement) {
+void Interpreter::executeMultiStatement(ASTNode* multiStatement) {
     for (auto &statement : multiStatement->children) {
         executeStatement(statement);
     }
@@ -46,4 +46,25 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
         default:
             throw;
     }
+}
+
+int Interpreter::Primitive::asInt() const {
+    if (type != PrimitiveType::INT) {
+            throw std::runtime_error("Type error: Expected INT");
+    }
+    return std::get<int>(value);
+}
+
+const std::string &Interpreter::Primitive::asString() const {
+    if (type != PrimitiveType::STRING) {
+            throw std::runtime_error("Type error: Expected STRING");
+    }
+    return std::get<std::string>(value);
+}
+
+const std::vector<Interpreter::PrimitiveType> &Interpreter::Primitive::asList() const {
+    if (type != PrimitiveType::LIST) {
+            throw std::runtime_error("Type error: Expected LIST");
+    }
+    return std::get<std::vector<PrimitiveType>>(value);
 }

@@ -8,6 +8,7 @@
 #include <map>
 #include <variant>
 #include "AST.h"
+#include "stdexcept"
 
 class Interpreter {
 
@@ -20,6 +21,9 @@ class Interpreter {
     struct Primitive {
        PrimitiveType type ;
        std::variant<int, std::string, std::vector<PrimitiveType>> value;
+       [[nodiscard]] int asInt() const;
+       [[nodiscard]] const std::string& asString() const;
+       [[nodiscard]] const std::vector<PrimitiveType>& asList() const;
     };
 
     struct Function {
@@ -39,7 +43,7 @@ class Interpreter {
 
     void executeStatement(ASTNode *statement);
 
-    void executeMulitStatement(ASTNode *multiStatement);
+    void executeMultiStatement(ASTNode *multiStatement);
 
     void executeDeclareStatement(ASTNode *statement);
 

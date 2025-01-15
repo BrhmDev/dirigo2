@@ -10,6 +10,6 @@ set subNum = 15 - 5;
 set yes = true;
 set no = false;
 
-if (yes && no){
-    set no = false;
+if (yes && yes){
+    set no = true;
 }

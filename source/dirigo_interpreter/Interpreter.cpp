@@ -5,9 +5,18 @@
 bool Interpreter::run(ASTNode *programRoot) {
   stack.emplace();
   executeMultiStatement(programRoot);
+  // temporary:
   for (const auto &item : stack.top().variables){
-    std::cout << item.first << " = " << item.second.asInt() << std::endl;
+    std::cout << item.first << " = ";
+    auto primitive = item.second;
+    if (holds_alternative<bool>(primitive.value)){
+        std::cout << primitive.asBool();
+    }else if (std::holds_alternative<int>(primitive.value)){
+        std::cout << primitive.asInt();
+    }
+    std::cout << std::endl;
   }
+  // ---
   return true;
 }
 
@@ -26,7 +35,8 @@ void Interpreter::executeStatement(ASTNode* statement) {
             executeDeclareStatement(statement);
             break;
         case Label::STMT_IF:
-
+            executeIfStatement(statement);
+            break;
         default:
             throw std::runtime_error("Unsupported statement type");
     }
@@ -46,6 +56,14 @@ void Interpreter::executeDeclareStatement(ASTNode* statement) {
     executeAssignStatement(assignStmt, true);
 }
 
+void Interpreter::executeIfStatement(ASTNode *statement) {
+    ASTNode* expr = statement->children[0];
+    ASTNode* multiStatement = statement->children[1];
+    if (getExpressionValue(expr).asBool()){
+        executeMultiStatement(multiStatement);
+    }
+}
+
 Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     if (expr->children.size() == 1 && expr->children[0]->hasToken()){
         auto token = expr->children[0]->token;
@@ -53,9 +71,9 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
             case TokenType::NUMBER:
                 return Primitive{PrimitiveType::INT, std::stoi(token->value)};
             case TokenType::KEYWORD_TRUE:
-                return Primitive{PrimitiveType::INT, 1};
+                return Primitive{PrimitiveType::BOOL, true};
             case TokenType::KEYWORD_FALSE:
-                return Primitive{PrimitiveType::INT, 0};
+                return Primitive{PrimitiveType::BOOL, false};
             case TokenType::IDENTIFIER: {
                 const auto& vars = stack.top().variables;
                 if (vars.contains(token->value)) {
@@ -74,36 +92,29 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
         operands.push_back(getExpressionValue(child));
     }
 
-    Primitive result;
     switch (expr->label) {
         case Label::EXPR:
-            result = operands[0];
-            break;
+            return operands[0];
+        // arithmetic:
         case Label::EXPR_ADD:
-            result = Primitive{PrimitiveType::INT, operands[0].asInt() + operands[1].asInt()};
-            break;
+            return Primitive{PrimitiveType::INT, operands[0].asInt() + operands[1].asInt()};
         case Label::EXPR_SUB:
-            result = Primitive{PrimitiveType::INT, operands[0].asInt() - operands[1].asInt()};
-            break;
+            return Primitive{PrimitiveType::INT, operands[0].asInt() - operands[1].asInt()};
         case Label::EXPR_MUL:
-            result = Primitive{PrimitiveType::INT, operands[0].asInt() * operands[1].asInt()};
-            break;
+            return Primitive{PrimitiveType::INT, operands[0].asInt() * operands[1].asInt()};
         case Label::EXPR_DIV:
             if (operands[1].asInt() == 0) {
               throw std::runtime_error("Division by zero");
             }
-            result = Primitive{PrimitiveType::INT, operands[0].asInt() / operands[1].asInt()};
-            break;
+            return Primitive{PrimitiveType::INT, operands[0].asInt() / operands[1].asInt()};
+        // logic:
         case Label::EXPR_AND:
-            result = Primitive{PrimitiveType::INT, operands[0].asInt() && operands[1].asInt()};
-            break;
+            return Primitive{PrimitiveType::BOOL, operands[0].asBool() && operands[1].asBool()};
         case Label::EXPR_OR:
-            result = Primitive{PrimitiveType::INT, operands[0].asInt() || operands[1].asInt()};
-            break;
+            return Primitive{PrimitiveType::BOOL, operands[0].asBool() || operands[1].asBool()};
         default:
             throw std::runtime_error("Unsupported expression type");
     }
-    return result;
 }
 
 int Interpreter::Primitive::asInt() const {
@@ -111,6 +122,13 @@ int Interpreter::Primitive::asInt() const {
             throw std::runtime_error("Type error: Expected INT");
     }
     return std::get<int>(value);
+}
+
+bool Interpreter::Primitive::asBool() const {
+    if (type != PrimitiveType::BOOL) {
+            throw std::runtime_error("Type error: Expected BOOL");
+    }
+    return std::get<bool>(value);
 }
 
 const std::string &Interpreter::Primitive::asString() const {

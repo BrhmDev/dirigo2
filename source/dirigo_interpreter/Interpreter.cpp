@@ -37,6 +37,9 @@ void Interpreter::executeStatement(ASTNode* statement) {
         case Label::STMT_IF:
             executeIfStatement(statement);
             break;
+        case Label::STMT_WHILE:
+            executeWhileStatement(statement);
+            break;
         default:
             throw std::runtime_error("Unsupported statement type");
     }
@@ -60,6 +63,14 @@ void Interpreter::executeIfStatement(ASTNode *statement) {
     ASTNode* expr = statement->children[0];
     ASTNode* multiStatement = statement->children[1];
     if (getExpressionValue(expr).asBool()){
+        executeMultiStatement(multiStatement);
+    }
+}
+
+void Interpreter::executeWhileStatement(ASTNode *statement) {
+    ASTNode* expr = statement->children[0];
+    ASTNode* multiStatement = statement->children[1];
+    while (getExpressionValue(expr).asBool()){
         executeMultiStatement(multiStatement);
     }
 }
@@ -93,6 +104,7 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     }
 
     switch (expr->label) {
+        // result of expression:
         case Label::EXPR:
             return operands[0];
         // arithmetic:
@@ -112,6 +124,15 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
             return Primitive{PrimitiveType::BOOL, operands[0].asBool() && operands[1].asBool()};
         case Label::EXPR_OR:
             return Primitive{PrimitiveType::BOOL, operands[0].asBool() || operands[1].asBool()};
+        // comparison:
+        case Label::EXPR_EQUALS:
+            return Primitive{PrimitiveType::BOOL, operands[0].asInt() == operands[1].asInt()};
+        case Label::EXPR_NOT_EQUALS:
+            return Primitive{PrimitiveType::BOOL, operands[0].asInt() != operands[1].asInt()};
+        case Label::EXPR_GREATER:
+            return Primitive{PrimitiveType::BOOL, operands[0].asInt() > operands[1].asInt()};
+        case Label::EXPR_LESSER:
+            return Primitive{PrimitiveType::BOOL, operands[0].asInt() < operands[1].asInt()};
         default:
             throw std::runtime_error("Unsupported expression type");
     }

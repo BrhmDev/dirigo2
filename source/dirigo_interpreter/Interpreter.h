@@ -43,8 +43,6 @@ class Interpreter {
 
     Primitive getExpressionValue(ASTNode *expr);
 
-    Primitive getTokenValue(ASTNode *tokenNode);
-
     void executeStatement(ASTNode *statement);
 
     void executeMultiStatement(ASTNode *multiStatement);
@@ -54,6 +52,8 @@ class Interpreter {
     void executeAssignStatement(ASTNode *statement, bool declare = false);
 
     void executeIfStatement(ASTNode *statement);
+
+    void executeWhileStatement(ASTNode *statement);
 public:
     bool run(ASTNode* programRoot);
 };

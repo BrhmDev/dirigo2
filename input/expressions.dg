@@ -1,15 +1,6 @@
-set x = 0;
-set y = 1;
 
-set addId = x + y;
-set addNum = 10 + 15;
+set i = 0;
 
-set subId = x - y;
-set subNum = 15 - 5;
-
-set yes = true;
-set no = false;
-
-if (yes && yes){
-    set no = true;
+while(i == 1) {
+    i = i + 1;
 }

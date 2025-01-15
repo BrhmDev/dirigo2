@@ -41,6 +41,8 @@ class Interpreter {
 
     Primitive getExpressionValue(ASTNode *expr);
 
+    Primitive getTokenValue(ASTNode *tokenNode);
+
     void executeStatement(ASTNode *statement);
 
     void executeMultiStatement(ASTNode *multiStatement);

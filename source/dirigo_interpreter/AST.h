@@ -11,43 +11,43 @@
 
 
 enum class Label {
-    STMT_MULTI,
-    STMT,
-    STMT_DEC,
-    STMT_ASSIGN,
-    STMT_FUNCTION_DEC,
-    STMT_RETURN,
-    STMT_FUNCTION_CALL,
-    STMT_IF,
-    STMT_FOR,
-    STMT_WHILE,
+    STMT_MULTI, //0
+    STMT, //1
+    STMT_DEC, //2
+    STMT_ASSIGN, //3
+    STMT_FUNCTION_DEC, //4
+    STMT_RETURN, //5
+    STMT_FUNCTION_CALL, //6
+    STMT_IF, //7
+    STMT_FOR, //8
+    STMT_WHILE, //9
 
 
-    FUNCTION_CALL,
+    FUNCTION_CALL, //10
 
-    EXPR,
-    EXPR_AND,
-    EXPR_OR,
-    EXPR_EQUALS,
-    EXPR_NOT_EQUALS,
-    EXPR_GREATER,
-    EXPR_LESSER,
-    EXPR_ADD,
-    EXPR_SUB,
-    EXPR_MUL,
-    EXPR_DIV,
-    EXPR_NEGATIVE,
-    EXPR_NOT,
+    EXPR, //11
+    EXPR_AND, //12
+    EXPR_OR, //13
+    EXPR_EQUALS, //14
+    EXPR_NOT_EQUALS, //15
+    EXPR_GREATER, //16
+    EXPR_LESSER, //17
+    EXPR_ADD, //18
+    EXPR_SUB, //19
+    EXPR_MUL, //20
+    EXPR_DIV, //21
+    EXPR_NEGATIVE, //22
+    EXPR_NOT, //23
 
-    NUMBER,
-    IDENTIFIER,
-    TRUE,
-    FALSE,
-    STRING,
+    NUMBER, //24
+    IDENTIFIER, //25
+    TRUE, //26
+    FALSE, //27
+    STRING, //28
 
-    ARG_LIST,
+    ARG_LIST, //29
 
-    TOKEN,
+    TOKEN, //30
 };
 
 class ASTNode {

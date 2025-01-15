@@ -1,10 +1,14 @@
 
-
+#include <iostream>
 #include "Interpreter.h"
 
 bool Interpreter::run(ASTNode *programRoot) {
+  stack.emplace();
   executeMultiStatement(programRoot);
-    return true;
+  for (const auto &item : stack.top().variables){
+    std::cout << item.first << " = " << item.second.asInt() << std::endl;
+  }
+  return true;
 }
 
 void Interpreter::executeMultiStatement(ASTNode* multiStatement) {
@@ -19,9 +23,12 @@ void Interpreter::executeStatement(ASTNode* statement) {
             executeAssignStatement(statement);
             break;
         case Label::STMT_DEC:
-           executeDeclareStatement(statement);
+            executeDeclareStatement(statement);
+            break;
+        case Label::STMT_IF:
+
         default:
-            throw;
+            throw std::runtime_error("Unsupported statement type");
     }
 }
 
@@ -40,12 +47,63 @@ void Interpreter::executeDeclareStatement(ASTNode* statement) {
 }
 
 Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
+    if (expr->children.size() == 1 && expr->children[0]->hasToken()){
+        auto token = expr->children[0]->token;
+        switch (token->type) {
+            case TokenType::NUMBER:
+                return Primitive{PrimitiveType::INT, std::stoi(token->value)};
+            case TokenType::KEYWORD_TRUE:
+                return Primitive{PrimitiveType::INT, 1};
+            case TokenType::KEYWORD_FALSE:
+                return Primitive{PrimitiveType::INT, 0};
+            case TokenType::IDENTIFIER: {
+                const auto& vars = stack.top().variables;
+                if (vars.contains(token->value)) {
+                  return vars.at(token->value);
+                }
+                throw std::runtime_error("Undefined variable: " + token->value);
+            }
+            default:
+                throw std::runtime_error("Unsupported token type in expression");
+        }
+    }
+
+    auto children = expr->children;
+    std::vector<Primitive> operands;
+    for (const auto &child : children){
+        operands.push_back(getExpressionValue(child));
+    }
+
+    Primitive result;
     switch (expr->label) {
+        case Label::EXPR:
+            result = operands[0];
+            break;
         case Label::EXPR_ADD:
+            result = Primitive{PrimitiveType::INT, operands[0].asInt() + operands[1].asInt()};
+            break;
+        case Label::EXPR_SUB:
+            result = Primitive{PrimitiveType::INT, operands[0].asInt() - operands[1].asInt()};
+            break;
+        case Label::EXPR_MUL:
+            result = Primitive{PrimitiveType::INT, operands[0].asInt() * operands[1].asInt()};
+            break;
+        case Label::EXPR_DIV:
+            if (operands[1].asInt() == 0) {
+              throw std::runtime_error("Division by zero");
+            }
+            result = Primitive{PrimitiveType::INT, operands[0].asInt() / operands[1].asInt()};
+            break;
+        case Label::EXPR_AND:
+            result = Primitive{PrimitiveType::INT, operands[0].asInt() && operands[1].asInt()};
+            break;
+        case Label::EXPR_OR:
+            result = Primitive{PrimitiveType::INT, operands[0].asInt() || operands[1].asInt()};
             break;
         default:
-            throw;
+            throw std::runtime_error("Unsupported expression type");
     }
+    return result;
 }
 
 int Interpreter::Primitive::asInt() const {

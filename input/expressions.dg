@@ -1,2 +1,9 @@
 
-set i = !true;
+func sum(a, b) {
+    return a + b;
+}
+
+set a = 5;
+set b = 10;
+
+set result = sum(a, b);

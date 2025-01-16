@@ -30,8 +30,8 @@ class Interpreter {
     };
 
     struct Function {
-        std::vector<std::string> argIdentifiers;
-        ASTNode* multiStmt;
+       std::vector<std::string> argIdentifiers;
+       ASTNode* multiStmt;
     };
 
     struct StackFrame {
@@ -55,6 +55,8 @@ class Interpreter {
     void executeIfStatement(ASTNode *statement);
 
     void executeWhileStatement(ASTNode *statement);
+
+    void executeFunctionDeclare(ASTNode *statement);
 public:
     bool run(ASTNode* programRoot);
 };

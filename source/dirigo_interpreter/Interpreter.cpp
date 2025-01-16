@@ -13,6 +13,8 @@ bool Interpreter::run(ASTNode *programRoot) {
         std::cout << primitive.asBool();
     }else if (std::holds_alternative<int>(primitive.value)){
         std::cout << primitive.asInt();
+    }else if (std::holds_alternative<std::string>(primitive.value)){
+        std::cout << primitive.asString();
     }
     std::cout << std::endl;
   }
@@ -39,6 +41,9 @@ void Interpreter::executeStatement(ASTNode* statement) {
             break;
         case Label::STMT_WHILE:
             executeWhileStatement(statement);
+            break;
+        case Label::STMT_FUNCTION_DEC:
+            executeFunctionDeclare(statement);
             break;
         default:
             throw std::runtime_error("Unsupported statement type");
@@ -75,6 +80,18 @@ void Interpreter::executeWhileStatement(ASTNode *statement) {
     }
 }
 
+void Interpreter::executeFunctionDeclare(ASTNode *statement) {
+    std::string funcName = statement->children[0]->token->value;
+    ASTNode* argList = statement->children[1];
+    ASTNode* funcBody = statement->children[2];
+
+    std::vector<std::string> argIdentifiers;
+    for (const auto &arg : argList->children){
+        argIdentifiers.push_back(arg->children[0]->children[0]->token->value);
+    }
+    declaredFunctions[funcName] = Function{argIdentifiers, funcBody};
+}
+
 Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     if (expr->children.size() == 1 && expr->children[0]->hasToken()){
         auto token = expr->children[0]->token;
@@ -92,6 +109,8 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
                 }
                 throw std::runtime_error("Undefined variable: " + token->value);
             }
+            case TokenType::STRING:
+                return Primitive{PrimitiveType::STRING, token->value};
             default:
                 throw std::runtime_error("Unsupported token type in expression");
         }
@@ -119,6 +138,8 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
               throw std::runtime_error("Division by zero");
             }
             return Primitive{PrimitiveType::INT, operands[0].asInt() / operands[1].asInt()};
+        case Label::EXPR_NEGATIVE:
+            return Primitive{PrimitiveType::INT, -operands[0].asInt()};
         // logic:
         case Label::EXPR_AND:
             return Primitive{PrimitiveType::BOOL, operands[0].asBool() && operands[1].asBool()};

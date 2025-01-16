@@ -45,6 +45,11 @@ void Interpreter::executeStatement(ASTNode* statement) {
         case Label::STMT_FUNCTION_DEC:
             executeFunctionDeclare(statement);
             break;
+        case Label::STMT_FUNCTION_CALL:
+            executeFunctionCall(statement->children[0]);
+            break;
+        case Label::STMT_RETURN:
+            throw ReturnException(getExpressionValue(statement->children[0]));
         default:
             throw std::runtime_error("Unsupported statement type");
     }
@@ -92,7 +97,34 @@ void Interpreter::executeFunctionDeclare(ASTNode *statement) {
     declaredFunctions[funcName] = Function{argIdentifiers, funcBody};
 }
 
+Interpreter::Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
+    std::string funcName = statement->children[0]->token->value;
+    ASTNode* argList = statement->children[1];
+    if (!declaredFunctions.contains(funcName)){throw std::runtime_error("Undefined function: " + funcName);}
+
+    Function func = declaredFunctions[funcName];
+    StackFrame newFrame = StackFrame{std::map<std::string, Primitive>()};
+    for (int i = 0; i < func.paramIdentifiers.size(); ++i){
+        std::string argIdentifier = argList->children[i]->children[0]->children[0]->token->value; // error occurs if # params != # args
+        Primitive argValue = stack.top().variables[argIdentifier];
+        newFrame.variables[func.paramIdentifiers[i]] = argValue;
+    }
+    stack.push(newFrame);
+    Primitive returnValue;
+    try {
+        executeMultiStatement(func.multiStmt);
+    } catch (ReturnException& e) {
+        returnValue = e.value;
+    }
+    stack.pop();
+    return returnValue;
+}
+
 Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
+    // function:
+    if (expr->label == Label::FUNCTION_CALL) {
+        return executeFunctionCall(expr->children[0]);
+    }
     if (expr->children.size() == 1 && expr->children[0]->hasToken()){
         auto token = expr->children[0]->token;
         switch (token->type) {

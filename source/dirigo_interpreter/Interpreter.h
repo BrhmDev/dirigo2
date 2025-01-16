@@ -6,6 +6,7 @@
 
 #include <stack>
 #include <map>
+#include <utility>
 #include <variant>
 #include "AST.h"
 #include "stdexcept"
@@ -30,7 +31,7 @@ class Interpreter {
     };
 
     struct Function {
-       std::vector<std::string> argIdentifiers;
+       std::vector<std::string> paramIdentifiers;
        ASTNode* multiStmt;
     };
 
@@ -40,6 +41,12 @@ class Interpreter {
 
     std::map<std::string, Function> declaredFunctions;
     std::stack<StackFrame> stack;
+
+    struct ReturnException : public std::exception {
+        Primitive value;
+
+        explicit ReturnException(Primitive returnValue): value(std::move(returnValue)) {}
+    };
 
 
     Primitive getExpressionValue(ASTNode *expr);
@@ -57,6 +64,8 @@ class Interpreter {
     void executeWhileStatement(ASTNode *statement);
 
     void executeFunctionDeclare(ASTNode *statement);
+
+    Primitive executeFunctionCall(ASTNode *statement);
 public:
     bool run(ASTNode* programRoot);
 };

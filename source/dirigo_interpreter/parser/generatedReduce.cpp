@@ -111,13 +111,13 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = frames[0].node;
 			break;
 		case 34:
-			resultFrame->node = createNode(EXPR_NEGATIVE, frames[0].node);
+			resultFrame->node = createNode(EXPR_NEGATIVE, frames[1].node);
 			break;
 		case 35:
-			resultFrame->node = frames[0].node;
+			resultFrame->node = frames[1].node;
 			break;
 		case 36:
-			resultFrame->node = createNode(EXPR_NOT, frames[0].node);
+			resultFrame->node = createNode(EXPR_NOT, frames[1].node);
 			break;
 		case 37:
 			resultFrame->node = createNode(NUMBER, frames[0].node);

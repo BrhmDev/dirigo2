@@ -124,6 +124,8 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
             return Primitive{PrimitiveType::BOOL, operands[0].asBool() && operands[1].asBool()};
         case Label::EXPR_OR:
             return Primitive{PrimitiveType::BOOL, operands[0].asBool() || operands[1].asBool()};
+        case Label::EXPR_NOT:
+            return Primitive{PrimitiveType::BOOL, !operands[0].asBool()};
         // comparison:
         case Label::EXPR_EQUALS:
             return Primitive{PrimitiveType::BOOL, operands[0].asInt() == operands[1].asInt()};
@@ -140,28 +142,28 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
 
 int Interpreter::Primitive::asInt() const {
     if (type != PrimitiveType::INT) {
-            throw std::runtime_error("Type error: Expected INT");
+        throw std::runtime_error("Type error: Expected INT");
     }
     return std::get<int>(value);
 }
 
 bool Interpreter::Primitive::asBool() const {
     if (type != PrimitiveType::BOOL) {
-            throw std::runtime_error("Type error: Expected BOOL");
+        throw std::runtime_error("Type error: Expected BOOL");
     }
     return std::get<bool>(value);
 }
 
 const std::string &Interpreter::Primitive::asString() const {
     if (type != PrimitiveType::STRING) {
-            throw std::runtime_error("Type error: Expected STRING");
+        throw std::runtime_error("Type error: Expected STRING");
     }
     return std::get<std::string>(value);
 }
 
 const std::vector<Interpreter::PrimitiveType> &Interpreter::Primitive::asList() const {
     if (type != PrimitiveType::LIST) {
-            throw std::runtime_error("Type error: Expected LIST");
+        throw std::runtime_error("Type error: Expected LIST");
     }
     return std::get<std::vector<PrimitiveType>>(value);
 }

@@ -53,9 +53,9 @@ start: <program>
     | %STRING% {$$ = createNode(STRING, $1);}
 
 <factor_prefix> => <factor> {$$ = $1;}
-    | %OPERATOR_MINUS% <factor> {$$ = createNode(EXPR_NEGATIVE, $1);}
-    | %OPERATOR_PLUS% <factor> {$$ = $1;}
-    | %OPERATOR_NOT% <factor> {$$ = createNode(EXPR_NOT, $1);}
+    | %OPERATOR_MINUS% <factor> {$$ = createNode(EXPR_NEGATIVE, $2);}
+    | %OPERATOR_PLUS% <factor> {$$ = $2;}
+    | %OPERATOR_NOT% <factor> {$$ = createNode(EXPR_NOT, $2);}
 
 <factor> => %NUMBER% {$$ = createNode(NUMBER, $1);}
     | %IDENTIFIER% {$$ = createNode(IDENTIFIER, $1);}

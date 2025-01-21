@@ -5,6 +5,8 @@
 #include "Lexer.h"
 #include "Token.h"
 
+using namespace TokenMap;
+
 std::vector<Token> Lexer::tokenize() {
         while (pos < input.size()) {
             char currentChar = input[pos];
@@ -111,47 +113,7 @@ bool Lexer::processFixedToken() {
 }
 
 
-Lexer::Lexer(const std::string &sourceCode)
-        : input(sourceCode), pos(0), line(1) {
-
-    keywordMap = {
-            {"if", TokenType::KEYWORD_IF},
-            {"else", TokenType::KEYWORD_ELSE},
-            {"for", TokenType::KEYWORD_FOR},
-            {"while", TokenType::KEYWORD_WHILE},
-            {"set", TokenType::KEYWORD_SET},
-            {"in", TokenType::KEYWORD_IN},
-            {"func", TokenType::KEYWORD_FUNCTION},
-
-            {"true", TokenType::KEYWORD_TRUE},
-            {"false", TokenType::KEYWORD_FALSE},
-            {"return", TokenType::KEYWORD_RETURN},
-    };
-
-    fixedTokenMap = {
-            {"=", TokenType::OPERATOR_EQUAL},
-            {"==", TokenType::OPERATOR_EQUALS},
-            {"!=", TokenType::OPERATOR_NOT_EQUALS},
-            {"!", TokenType::OPERATOR_NOT},
-            {">", TokenType::OPERATOR_GREATER},
-            {"<", TokenType::OPERATOR_LESSER},
-
-            {"&&", TokenType::OPERATOR_AND},
-            {"||", TokenType::OPERATOR_OR},
-
-            {"+", TokenType::OPERATOR_PLUS},
-            {"-", TokenType::OPERATOR_MINUS},
-            {"*", TokenType::OPERATOR_MULTIPLY},
-            {"/", TokenType::OPERATOR_DIVIDE},
-
-            {";", TokenType::DELIMITER},
-            {"(", TokenType::LEFT_PAREN},
-            {")", TokenType::RIGHT_PAREN},
-            {"{", TokenType::LEFT_BRACE},
-            {"}", TokenType::RIGHT_BRACE},
-            {",", TokenType::COMMA},
-    };
-}
+Lexer::Lexer(const std::string &sourceCode) : input(sourceCode), pos(0), line(1) {}
 
 void Lexer::proccesComment() {
     while (pos < input.size() && input[pos] != '\n') {

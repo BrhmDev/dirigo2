@@ -68,13 +68,13 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
             }
             message << "^" << std::endl
                     << "Expected ";
-//            std::vector<Token> expectedTokens;
-//            LRTable::Entry entry = table.getEntries()[currentState];
-//            for (int i = 0; i < table.nrOfActions; ++i){
-//                if (entry.action(i).actionType != LRTable::ActionType::NONE){
-//
-//                }
-//            }
+            std::vector<TokenType> expectedTokenTypes;
+            LRTable::Entry entry = table.getEntries()[currentState];
+            for (int i = 0; i < table.nrOfActions; ++i){
+                if (entry.action(i).actionType != LRTable::ActionType::NONE){
+                    expectedTokenTypes.push_back(static_cast<TokenType>(i));
+                }
+            }
             throw std::runtime_error(message.str());
         }
     }

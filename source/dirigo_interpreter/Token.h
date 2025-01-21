@@ -3,6 +3,7 @@
 //
 
 #include <string>
+#include <map>
 
 #ifndef MB_PROJECT_TOKEN_H
 #define MB_PROJECT_TOKEN_H
@@ -68,6 +69,46 @@ enum class VariableType {
     MULTI_STMT,
     MULTI_STMT_NULLABLE,
 };
+
+namespace TokenMap {
+    static std::map<std::string, TokenType> keywordMap = {
+        {"if", TokenType::KEYWORD_IF},
+        {"else", TokenType::KEYWORD_ELSE},
+        {"for", TokenType::KEYWORD_FOR},
+        {"while", TokenType::KEYWORD_WHILE},
+        {"set", TokenType::KEYWORD_SET},
+        {"in", TokenType::KEYWORD_IN},
+        {"func", TokenType::KEYWORD_FUNCTION},
+
+        {"true", TokenType::KEYWORD_TRUE},
+        {"false", TokenType::KEYWORD_FALSE},
+        {"return", TokenType::KEYWORD_RETURN},
+    };
+
+    static std::map<std::string, TokenType> fixedTokenMap = {
+        {"=", TokenType::OPERATOR_EQUAL},
+        {"==", TokenType::OPERATOR_EQUALS},
+        {"!=", TokenType::OPERATOR_NOT_EQUALS},
+        {"!", TokenType::OPERATOR_NOT},
+        {">", TokenType::OPERATOR_GREATER},
+        {"<", TokenType::OPERATOR_LESSER},
+
+        {"&&", TokenType::OPERATOR_AND},
+        {"||", TokenType::OPERATOR_OR},
+
+        {"+", TokenType::OPERATOR_PLUS},
+        {"-", TokenType::OPERATOR_MINUS},
+        {"*", TokenType::OPERATOR_MULTIPLY},
+        {"/", TokenType::OPERATOR_DIVIDE},
+
+        {";", TokenType::DELIMITER},
+        {"(", TokenType::LEFT_PAREN},
+        {")", TokenType::RIGHT_PAREN},
+        {"{", TokenType::LEFT_BRACE},
+        {"}", TokenType::RIGHT_BRACE},
+        {",", TokenType::COMMA},
+    };
+}
 
 struct Token {
     TokenType type;

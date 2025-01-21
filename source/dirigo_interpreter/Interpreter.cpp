@@ -97,7 +97,7 @@ void Interpreter::executeFunctionDeclare(ASTNode *statement) {
     declaredFunctions[funcName] = Function{argIdentifiers, funcBody};
 }
 
-Interpreter::Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
+Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
     std::string funcName = statement->children[0]->token->value;
     ASTNode* argList = statement->children[1];
     if (!declaredFunctions.contains(funcName)){throw std::runtime_error("Undefined function: " + funcName);}
@@ -120,7 +120,7 @@ Interpreter::Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
     return returnValue;
 }
 
-Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
+Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     // function:
     if (expr->label == Label::FUNCTION_CALL) {
         return executeFunctionCall(expr->children[0]);
@@ -191,32 +191,4 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
         default:
             throw std::runtime_error("Unsupported expression type");
     }
-}
-
-int Interpreter::Primitive::asInt() const {
-    if (type != PrimitiveType::INT) {
-        throw std::runtime_error("Type error: Expected INT");
-    }
-    return std::get<int>(value);
-}
-
-bool Interpreter::Primitive::asBool() const {
-    if (type != PrimitiveType::BOOL) {
-        throw std::runtime_error("Type error: Expected BOOL");
-    }
-    return std::get<bool>(value);
-}
-
-const std::string &Interpreter::Primitive::asString() const {
-    if (type != PrimitiveType::STRING) {
-        throw std::runtime_error("Type error: Expected STRING");
-    }
-    return std::get<std::string>(value);
-}
-
-const std::vector<Interpreter::PrimitiveType> &Interpreter::Primitive::asList() const {
-    if (type != PrimitiveType::LIST) {
-        throw std::runtime_error("Type error: Expected LIST");
-    }
-    return std::get<std::vector<PrimitiveType>>(value);
 }

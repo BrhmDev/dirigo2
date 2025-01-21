@@ -7,13 +7,6 @@ int Primitive::asInt() const {
     return std::get<int>(value);
 }
 
-bool Primitive::asBool() const {
-    if (type != PrimitiveType::BOOL) {
-        throw std::runtime_error("Type error: Expected BOOL");
-    }
-    return std::get<bool>(value);
-}
-
 const std::string &Primitive::asString() const {
     if (type != PrimitiveType::STRING) {
         throw std::runtime_error("Type error: Expected STRING");

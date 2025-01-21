@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 #include "Token.h"
-
+#include "Primitive.h"
 
 enum class Label {
     STMT_MULTI, //0
@@ -21,7 +21,6 @@ enum class Label {
     STMT_IF, //7
     STMT_FOR, //8
     STMT_WHILE, //9
-
 
     FUNCTION_CALL, //10
 
@@ -60,11 +59,12 @@ public:
     ASTNode(Label label, const std::vector<ASTNode *> &children);
 
     explicit ASTNode(Label label);
+
     explicit ASTNode(Token* token);
-    void addChild(ASTNode* child);
+
     [[nodiscard]] bool hasToken() const;
+
     void print(int depth = 0) const;
 };
-
 
 #endif //MB_PROJECT_AST_H

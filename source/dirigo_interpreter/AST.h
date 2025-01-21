@@ -22,6 +22,7 @@ enum class Label {
     STMT_FOR, //8
     STMT_WHILE, //9
 
+
     FUNCTION_CALL, //10
 
     EXPR, //11
@@ -56,169 +57,14 @@ public:
     Token* token = nullptr;
     std::vector<ASTNode*> children;
 
-    virtual ~ASTNode() = default;
+    ASTNode(Label label, const std::vector<ASTNode *> &children);
+
+    explicit ASTNode(Label label);
+    explicit ASTNode(Token* token);
     void addChild(ASTNode* child);
     [[nodiscard]] bool hasToken() const;
     void print(int depth = 0) const;
-
-protected:
-    explicit ASTNode(Label label);
-    ASTNode(Label label, const std::vector<ASTNode *> &children);
 };
 
-class ASTNode_STMT_MULTI final : public ASTNode {
-public:
-    explicit ASTNode_STMT_MULTI(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT final : public ASTNode {
-public:
-    explicit ASTNode_STMT(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_DEC final: public ASTNode {
-public:
-    explicit ASTNode_STMT_DEC(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_ASSIGN final: public ASTNode {
-public:
-    explicit ASTNode_STMT_ASSIGN(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_FUNCTION_DEC final: public ASTNode {
-public:
-    explicit ASTNode_STMT_FUNCTION_DEC(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_RETURN final: public ASTNode {
-public:
-    explicit ASTNode_STMT_RETURN(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_FUNCTION_CALL final: public ASTNode {
-public:
-    explicit ASTNode_STMT_FUNCTION_CALL(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_IF final: public ASTNode {
-public:
-    explicit ASTNode_STMT_IF(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_FOR final: public ASTNode {
-public:
-    explicit ASTNode_STMT_FOR(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STMT_WHILE final: public ASTNode {
-public:
-    explicit ASTNode_STMT_WHILE(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_FUNCTION_CALL final: public ASTNode {
-public:
-    explicit ASTNode_FUNCTION_CALL(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR final: public ASTNode {
-public:
-    explicit ASTNode_EXPR(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_AND final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_AND(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_OR final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_OR(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_EQUALS final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_EQUALS(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_NOT_EQUALS final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_NOT_EQUALS(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_GREATER final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_GREATER(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_LESSER final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_LESSER(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_ADD final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_ADD(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_SUB final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_SUB(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_MUL final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_MUL(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_DIV final: public ASTNode {
-public:
-    explicit  ASTNode_EXPR_DIV(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_NEGATIVE final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_NEGATIVE(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_EXPR_NOT final: public ASTNode {
-public:
-    explicit ASTNode_EXPR_NOT(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_NUMBER final: public ASTNode {
-public:
-    explicit ASTNode_NUMBER(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_IDENTIFIER final: public ASTNode {
-public:
-    explicit ASTNode_IDENTIFIER(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_TRUE final: public ASTNode {
-public:
-    explicit ASTNode_TRUE(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_FALSE final: public ASTNode {
-public:
-    explicit ASTNode_FALSE(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_STRING final: public ASTNode {
-public:
-    explicit ASTNode_STRING(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_ARG_LIST final: public ASTNode {
-public:
-    explicit ASTNode_ARG_LIST(const std::vector<ASTNode*> &children);
-};
-
-class ASTNode_TOKEN final : public ASTNode {
-public:
-    explicit ASTNode_TOKEN(Token* token);
-};
 
 #endif //MB_PROJECT_AST_H

@@ -39,6 +39,7 @@ class LRParser {
 
     static ASTNode* createNode(Label label, ASTNode* n1 = nullptr, ASTNode* n2 = nullptr, ASTNode* n3 = nullptr, ASTNode* n4 = nullptr); // a maximum of 4 pointers
 
+
     static ASTNode *addNodeToFront(ASTNode *parent, ASTNode *child);
 
     static ASTNode *addNodeToBack(ASTNode *parent, ASTNode *child);

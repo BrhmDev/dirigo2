@@ -218,6 +218,8 @@ void LRTable::setReductions(std::vector<Reduction> &reductions) {
     LRTable::reductions = reductions;
 }
 
+const std::vector<LRTable::Entry> &LRTable::getEntries() const { return entries; }
+
 VariableType LRTable::Reduction::getVariable() const {
     return (VariableType) toVariable;
 }

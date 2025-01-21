@@ -38,7 +38,7 @@ std::vector<Token> Lexer::tokenize() {
                 bool found = processFixedToken();
                 if (found) continue;
             }
-            throw std::invalid_argument("Invalid character on line: " + std::to_string(line) + ", cannot procces character: " + currentChar);
+            throw std::invalid_argument("Invalid character at line " + std::to_string(line) + ": " + "cannot process character " + currentChar);
         }
         tokens_.push_back({TokenType::END_OF_INPUT, "", line});
         return tokens_;
@@ -78,7 +78,7 @@ void Lexer::processString() {
     pos++; // Skip the opening quote
     while (input[pos] != '"') {
         if (pos >= input.size() || input[pos] == '\n') {
-            throw std::invalid_argument(std::to_string(line) + ": expected '\"'.");
+            throw std::invalid_argument("Syntax error at line " + std::to_string(line) + ": missing terminating \" character");
         }
         value += input[pos++];
     }
@@ -158,4 +158,3 @@ void Lexer::proccesComment() {
         pos++;
     }
 }
-

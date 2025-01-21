@@ -91,6 +91,8 @@ public:
 
     State getGoto(State state, VariableType variable);
 
+    [[nodiscard]] const std::vector<Entry> &getEntries() const;
+
     bool setSymbolTransition(State state, Grammar::Symbol symbol, State newState);
 
     bool setReductionAction(State state, Grammar::Terminal terminal, size_t reductionIdx);

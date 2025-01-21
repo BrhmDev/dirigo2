@@ -28,12 +28,13 @@ int main(int argc, char* argv[]) {
 
     parser.parse(tokens);
 
+    ASTNode* programRoot = parser.getAST();
     std::cout << "Printing AST:" << std::endl;
-    parser.getAST()->print();
+    programRoot->print();
     std::cout << "===================" << std::endl << std::endl;
 
     std::cout << "Interpreting..." << std::endl;
     Interpreter interpreter;
-    interpreter.run(parser.getAST());
+    interpreter.run(programRoot);
     return 0;
 }

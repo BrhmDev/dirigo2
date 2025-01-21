@@ -47,8 +47,35 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
         } else if (action.actionType == LRTable::ActionType::ACCEPT) {
             return true;
         } else {
-            std::cerr << std::to_string(token.line) + ": " + token.value << std::endl;
-            return false;
+            size_t column = 0;
+            std::string lineNumber = "Syntax error at line " + std::to_string(token.line) + ": ";
+            std::stringstream message;
+            message << std::endl << lineNumber;
+            for (int i = 0; i < tokens.size(); ++i){
+                if (tokens[i].line == token.line){
+                    message << tokens[i].value;
+                    if (i <= tokenIndex){
+                        column += tokens[i].value.size();
+                    }
+                } else if (tokens[i].line > token.line) {break;}
+            }
+            message << std::endl;
+            for (int i = 0; i < lineNumber.size(); ++i){
+                message << " ";
+            }
+            for (int i = 0; i < column-1; ++i){
+                message << "~";
+            }
+            message << "^" << std::endl
+                    << "Expected ";
+//            std::vector<Token> expectedTokens;
+//            LRTable::Entry entry = table.getEntries()[currentState];
+//            for (int i = 0; i < table.nrOfActions; ++i){
+//                if (entry.action(i).actionType != LRTable::ActionType::NONE){
+//
+//                }
+//            }
+            throw std::runtime_error(message.str());
         }
     }
 }

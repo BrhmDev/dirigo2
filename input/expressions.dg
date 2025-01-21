@@ -1,9 +1,12 @@
 
+set t = 0;
+
 func sum(x, y) {
     return x + y;
 }
 
+set v = "a1a";
 set a = 5;
-set b = 10;
+set b = (10 + 10);
 
 sum(a, b);

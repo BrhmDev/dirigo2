@@ -16,6 +16,8 @@ add_executable(parserGenerator
         source/parser_generator/LRTable.cpp
         source/program_utils.h
         source/program_utils.cpp
+        source/parser_generator/ReduceGenerator.h
+        source/parser_generator/ReduceGenerator.cpp
 )
 
 add_executable(dirigo

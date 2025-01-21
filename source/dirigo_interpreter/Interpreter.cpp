@@ -9,9 +9,7 @@ bool Interpreter::run(ASTNode *programRoot) {
   for (const auto &item : stack.top().variables){
     std::cout << item.first << " = ";
     auto primitive = item.second;
-    if (holds_alternative<bool>(primitive.value)){
-        std::cout << primitive.asBool();
-    }else if (std::holds_alternative<int>(primitive.value)){
+    if (std::holds_alternative<int>(primitive.value)){
         std::cout << primitive.asInt();
     }else if (std::holds_alternative<std::string>(primitive.value)){
         std::cout << primitive.asString();
@@ -72,7 +70,7 @@ void Interpreter::executeDeclareStatement(ASTNode* statement) {
 void Interpreter::executeIfStatement(ASTNode *statement) {
     ASTNode* expr = statement->children[0];
     ASTNode* multiStatement = statement->children[1];
-    if (getExpressionValue(expr).asBool()){
+    if (getExpressionValue(expr).asInt()){
         executeMultiStatement(multiStatement);
     }
 }
@@ -80,7 +78,7 @@ void Interpreter::executeIfStatement(ASTNode *statement) {
 void Interpreter::executeWhileStatement(ASTNode *statement) {
     ASTNode* expr = statement->children[0];
     ASTNode* multiStatement = statement->children[1];
-    while (getExpressionValue(expr).asBool()){
+    while (getExpressionValue(expr).asInt()){
         executeMultiStatement(multiStatement);
     }
 }
@@ -97,7 +95,7 @@ void Interpreter::executeFunctionDeclare(ASTNode *statement) {
     declaredFunctions[funcName] = Function{argIdentifiers, funcBody};
 }
 
-Interpreter::Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
+Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
     std::string funcName = statement->children[0]->token->value;
     ASTNode* argList = statement->children[1];
     if (!declaredFunctions.contains(funcName)){throw std::runtime_error("Undefined function: " + funcName);}
@@ -120,7 +118,7 @@ Interpreter::Primitive Interpreter::executeFunctionCall(ASTNode *statement) {
     return returnValue;
 }
 
-Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
+Primitive Interpreter::getExpressionValue(ASTNode* expr) {
     // function:
     if (expr->label == Label::FUNCTION_CALL) {
         return executeFunctionCall(expr->children[0]);
@@ -131,9 +129,9 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
             case TokenType::NUMBER:
                 return Primitive{PrimitiveType::INT, std::stoi(token->value)};
             case TokenType::KEYWORD_TRUE:
-                return Primitive{PrimitiveType::BOOL, true};
+                return Primitive{PrimitiveType::INT, 1};
             case TokenType::KEYWORD_FALSE:
-                return Primitive{PrimitiveType::BOOL, false};
+                return Primitive{PrimitiveType::INT, 0};
             case TokenType::IDENTIFIER: {
                 const auto& vars = stack.top().variables;
                 if (vars.contains(token->value)) {
@@ -174,49 +172,21 @@ Interpreter::Primitive Interpreter::getExpressionValue(ASTNode* expr) {
             return Primitive{PrimitiveType::INT, -operands[0].asInt()};
         // logic:
         case Label::EXPR_AND:
-            return Primitive{PrimitiveType::BOOL, operands[0].asBool() && operands[1].asBool()};
+            return Primitive{PrimitiveType::INT, operands[0].asInt() && operands[1].asInt()};
         case Label::EXPR_OR:
-            return Primitive{PrimitiveType::BOOL, operands[0].asBool() || operands[1].asBool()};
+            return Primitive{PrimitiveType::INT, operands[0].asInt() || operands[1].asInt()};
         case Label::EXPR_NOT:
-            return Primitive{PrimitiveType::BOOL, !operands[0].asBool()};
+            return Primitive{PrimitiveType::INT, !operands[0].asInt()};
         // comparison:
         case Label::EXPR_EQUALS:
-            return Primitive{PrimitiveType::BOOL, operands[0].asInt() == operands[1].asInt()};
+            return Primitive{PrimitiveType::INT, operands[0].asInt() == operands[1].asInt()};
         case Label::EXPR_NOT_EQUALS:
-            return Primitive{PrimitiveType::BOOL, operands[0].asInt() != operands[1].asInt()};
+            return Primitive{PrimitiveType::INT, operands[0].asInt() != operands[1].asInt()};
         case Label::EXPR_GREATER:
-            return Primitive{PrimitiveType::BOOL, operands[0].asInt() > operands[1].asInt()};
+            return Primitive{PrimitiveType::INT, operands[0].asInt() > operands[1].asInt()};
         case Label::EXPR_LESSER:
-            return Primitive{PrimitiveType::BOOL, operands[0].asInt() < operands[1].asInt()};
+            return Primitive{PrimitiveType::INT, operands[0].asInt() < operands[1].asInt()};
         default:
             throw std::runtime_error("Unsupported expression type");
     }
-}
-
-int Interpreter::Primitive::asInt() const {
-    if (type != PrimitiveType::INT) {
-        throw std::runtime_error("Type error: Expected INT");
-    }
-    return std::get<int>(value);
-}
-
-bool Interpreter::Primitive::asBool() const {
-    if (type != PrimitiveType::BOOL) {
-        throw std::runtime_error("Type error: Expected BOOL");
-    }
-    return std::get<bool>(value);
-}
-
-const std::string &Interpreter::Primitive::asString() const {
-    if (type != PrimitiveType::STRING) {
-        throw std::runtime_error("Type error: Expected STRING");
-    }
-    return std::get<std::string>(value);
-}
-
-const std::vector<Interpreter::PrimitiveType> &Interpreter::Primitive::asList() const {
-    if (type != PrimitiveType::LIST) {
-        throw std::runtime_error("Type error: Expected LIST");
-    }
-    return std::get<std::vector<PrimitiveType>>(value);
 }

@@ -7,28 +7,11 @@
 #include <stack>
 #include <map>
 #include <utility>
-#include <variant>
 #include "AST.h"
+#include "Primitive.h"
 #include "stdexcept"
 
 class Interpreter {
-
-    enum class PrimitiveType {
-        INT,
-        BOOL,
-        STRING,
-        LIST,
-    };
-
-    struct Primitive {
-       PrimitiveType type ;
-       std::variant<int, bool, std::string, std::vector<PrimitiveType>> value;
-
-       [[nodiscard]] int asInt() const;
-       [[nodiscard]] bool asBool() const;
-       [[nodiscard]] const std::string& asString() const;
-       [[nodiscard]] const std::vector<PrimitiveType>& asList() const;
-    };
 
     struct Function {
        std::vector<std::string> paramIdentifiers;
@@ -66,6 +49,7 @@ class Interpreter {
     void executeFunctionDeclare(ASTNode *statement);
 
     Primitive executeFunctionCall(ASTNode *statement);
+
 public:
     bool run(ASTNode* programRoot);
 };

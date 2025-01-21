@@ -5,10 +5,6 @@
 #include "AST.h"
 #include <iostream>
 
-void ASTNode::addChild(ASTNode *child) {
-    children.push_back(child);
-}
-
 void ASTNode::print(int depth) const {
     std::string whiteSpace(depth * 2, ' ');
     std::cout << whiteSpace << "Label: " << static_cast<int>(label);

@@ -55,8 +55,14 @@ int main(int argc, char* argv[]) {
     Grammar::CFG cfg(jsonStream);
 
     printEnums(cfg.variableNames, cfg.terminalsValues, true);
+    auto start = std::chrono::high_resolution_clock::now();
     LRTableGenerator tableGenerator;
     LRTable table = tableGenerator.generateTable(cfg);
+    auto stop = std::chrono::high_resolution_clock::now();
+
+    std::cout << std::endl << "Done! generated table in " << std::chrono::duration_cast<std::chrono::milliseconds>(stop - start).count() << "ms." << std::endl
+        << "Table has: " << table.nrOfStates() << " states.";
+
 
     // printTable(cfg, table);
 

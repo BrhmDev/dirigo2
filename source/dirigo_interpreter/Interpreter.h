@@ -14,7 +14,7 @@
 class Interpreter {
     struct Function {
        std::vector<std::string> paramIdentifiers;
-       ASTNode* multiStmt;
+       std::unique_ptr<MultiStatement> multiStmt;
     };
 
     struct StackFrame {
@@ -31,23 +31,21 @@ class Interpreter {
     };
 
 
-    Primitive getExpressionValue(ASTNode *expr);
+    Primitive getExpressionValue(Expression &expr);
 
-    void executeStatement(const Statement &statement);
+    void executeStatement(Statement &statement);
 
     void executeMultiStatement(const MultiStatement &multiStatement);
 
-    void executeDeclareStatement(ASTNode *statement);
-
-    void executeAssignStatement(ASTNode *statement, bool declare = false);
+    void executeAssignStatement(const AssignStatement &statement, bool declare = false);
 
     void executeIfStatement(const IfStatement &statement);
 
-    void executeWhileStatement(ASTNode *statement);
+    void executeWhileStatement(const WhileStatement &statement);
 
-    void executeFunctionDeclare(ASTNode *statement);
+    void executeFunctionDeclare(FunctionDecStatement &statement);
 
-    Primitive executeFunctionCall(ASTNode *statement);
+    Primitive executeFunctionCall(FunctionCall &statement);
 
 public:
     bool run(const std::unique_ptr<MultiStatement> &programRoot);

@@ -18,8 +18,8 @@ start: <program>
 <STMT_BLOCK> => %LEFT_BRACE% <multi_stmt> %RIGHT_BRACE% {$$ = $2;}
 
 # if statement
-<IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createIfStatement(STMT_IF, $3, $5);}
-            | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK> {$$ = createIfStatement(STMT_IF, $3, $5, $7);}
+<IF_STMT> =>  %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createNode(STMT_IF, $3, $5);}
+            | %KEYWORD_IF% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> %KEYWORD_ELSE% <STMT_BLOCK> {$$ = createNode(STMT_IF, $3, $5, $7);}
 
 <FOR_STMT> => %KEYWORD_FOR% %LEFT_PAREN% %IDENTIFIER% %KEYWORD_IN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createNode(STMT_FOR, $3, $5, $7);}
 

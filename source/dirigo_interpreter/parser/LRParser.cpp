@@ -102,10 +102,6 @@ ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3
     return new ASTNode(label, children);
 }
 
-Expression* LRParser::createExpression(Expression::Types type) {
-    return new Expression{};
-}
-
 Statement* LRParser::createIfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody) {
     return new IfStatement{condition, ifBody, elseBody};
 }

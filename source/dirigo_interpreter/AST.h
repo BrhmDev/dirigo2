@@ -104,7 +104,7 @@ public:
         FOR,
         WHILE,
     };
-    Statement();
+    Statement(): ASTNode(Label::STMT) {}
 
     Expression* expression = nullptr;
     MultiStatement* multiStatement = nullptr;
@@ -112,7 +112,7 @@ public:
 
 class IfStatement: public Statement {
 public:
-    IfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody): condition(condition), ifBody(ifBody), elseBody(elseBody) {}
+    IfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody): Statement(), ifBody(ifBody), elseBody(elseBody) {}
 
     Expression* condition;
     MultiStatement* ifBody;

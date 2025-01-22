@@ -63,7 +63,7 @@ start: <program>
 <factor> => %NUMBER% {$$ = createSingleTokenExpression($1);}
     | %IDENTIFIER% {$$ = createSingleTokenExpression($1);}
     | <function_call> {$$ = createFunctionCallExpression($1);}
-    | %LEFT_PAREN% <EXPR> %RIGHT_PAREN% {$$ = $1;}
+    | %LEFT_PAREN% <EXPR> %RIGHT_PAREN% {$$ = $2;}
     | %KEYWORD_TRUE% {$$ = createSingleTokenExpression($1);}
     | %KEYWORD_FALSE% {$$ = createSingleTokenExpression($1);}
 

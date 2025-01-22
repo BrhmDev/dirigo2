@@ -136,7 +136,7 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = createFunctionCallExpression(frames[0].node);
 			break;
 		case 42:
-			resultFrame->node = frames[0].node;
+			resultFrame->node = frames[1].node;
 			break;
 		case 43:
 			resultFrame->node = createSingleTokenExpression(frames[0].node);

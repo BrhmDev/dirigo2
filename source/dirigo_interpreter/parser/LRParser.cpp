@@ -29,7 +29,7 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
         action = table.getAction(currentState, token.type);
 
         if (action.actionType == LRTable::ActionType::SHIFT){
-            auto newFrame = ParseFrame(action.getShift(), Symbol::token(token), new ASTNode(&token));
+            auto newFrame = ParseFrame(action.getShift(), Symbol::token(token));
             OnShift(&newFrame.node, token);
             stack.push(newFrame);
             token = tokens[++tokenIndex];
@@ -89,38 +89,99 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
     }
 }
 
-void LRParser::OnShift(ASTNode** result, Token& token) {
-    *result = new ASTNode(new Token(token.type, token.value, token.line)); // maybe make lexer return pointers to tokens?
+void LRParser::OnShift(void** result, Token& token) {
+    *result = new Token(token.type, token.value, token.line);
 }
 
-ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3, ASTNode *n4) {
+void *LRParser::createNode(Label label, void *n1, void *n2, void *n3, void *n4) {
     std::vector<ASTNode*> children;
-    if (n1 != nullptr) children.push_back(n1);
-    if (n2 != nullptr) children.push_back(n2);
-    if (n3 != nullptr) children.push_back(n3);
-    if (n4 != nullptr) children.push_back(n4);
+    if (n1 != nullptr) children.push_back((ASTNode*) n1);
+    if (n2 != nullptr) children.push_back((ASTNode*) n2);
+    if (n3 != nullptr) children.push_back((ASTNode*) n3);
+    if (n4 != nullptr) children.push_back((ASTNode*) n4);
     return new ASTNode(label, children);
 }
 
-Expression* LRParser::createExpression(Expression::Types type) {
-    return new Expression{};
+BinaryOperatorExpression* LRParser::createBinaryExpression(BinaryOperatorExpression::Operation operation, void* lhsExpression, void* rhsExpression) {
+    return new BinaryOperatorExpression {
+        operation,
+        std::unique_ptr<Expression>((Expression *) lhsExpression),
+        std::unique_ptr<Expression>((Expression *) rhsExpression),
+    };
 }
 
-Statement* LRParser::createIfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody) {
-    return new IfStatement{condition, ifBody, elseBody};
+std::vector<std::unique_ptr<Expression>> * LRParser::createExpressionList(void* expression) {
+    auto list = new std::vector<std::unique_ptr<Expression>>();
+    list->push_back(std::unique_ptr<Expression>((Expression*) expression));
+    return list;
 }
 
-MultiStatement* LRParser::createMultiStatement(Statement* child) {
-    return new MultiStatement({child});
+std::vector<std::unique_ptr<Expression>> * LRParser::addToExpressionList(void* expressionList, void* expression) {
+    auto* list = (std::vector<std::unique_ptr<Expression>>*) expressionList;
+    list->insert(list->begin(), std::unique_ptr<Expression>((Expression*) expression));
+    return list;
 }
 
-ASTNode *LRParser::addNodeToFront(ASTNode *parent, ASTNode *child) {
-    parent->children.resize(parent->children.size() + 1);
-    for (size_t i = parent->children.size() - 1; i > 0; --i) {
-        parent->children[i] = parent->children[i - 1];
+std::vector<std::string> * LRParser::createIdentifierList(void* identifierToken) {
+    auto* identifier = (Token*) identifierToken;
+    auto result = new std::vector<std::string> {identifier->value};
+    delete identifier;
+    return result;
+}
+
+void* LRParser::addToIdentifierList(void* identifierList, void* identifierToken) {
+    auto* list = (std::vector<std::string>*) identifierList;
+    auto* identifier = (Token*) identifierToken;
+    list->insert(list->begin(), identifier->value);
+
+    delete identifier;
+    return list;
+}
+
+MultiStatement* LRParser::createMultiStatement(void* statement) {
+    MultiStatement* multiStmt;
+    multiStmt->statements.emplace_back(std::unique_ptr<Statement>((Statement*) statement));
+    return multiStmt;
+}
+
+MultiStatement* LRParser::addToMultiStatement(void* multiStatement, void* statement) {
+    auto* mulStmt = (MultiStatement*) multiStatement;
+    mulStmt->statements.insert(mulStmt->statements.begin(), std::unique_ptr<Statement>((Statement*) statement));
+    return mulStmt;
+}
+
+IfStatement* LRParser::createIfStatement(void* expression, void* bodyMultiStatement, void* elseMultiStatement) {
+    return new IfStatement {
+        std::unique_ptr<Expression>((Expression*) expression),
+                std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+        std::unique_ptr<MultiStatement>((MultiStatement*) elseMultiStatement),
+    };
+}
+
+ForStatement* LRParser::createForStatement(void* identifierToken, void* expression, void* bodyMultiStatement) {
+    auto forStmt = new ForStatement {
+            ((Token*) identifierToken)->value,
+            std::unique_ptr<Expression>((Expression*) expression),
+            std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+    };
+    delete (Token*) identifierToken;
+    return forStmt;
+}
+
+FunctionExpression* LRParser::createFunctionExpression(void* function) {
+    return new FunctionExpression(std::unique_ptr<Function>((Function *) function));
+}
+
+
+void *LRParser::addNodeToFront(void* parent, void* child) {
+    auto* parentAst = (ASTNode*) parent;
+    auto* childAst = (ASTNode*) child;
+    parentAst->children.resize(parentAst->children.size() + 1);
+    for (size_t i = parentAst->children.size() - 1; i > 0; --i) {
+        parentAst->children[i] = parentAst->children[i - 1];
     }
-    parent->children[0] = child;
-    return parent;
+    parentAst->children[0] = childAst;
+    return parentAst;
 }
 
 ASTNode *LRParser::addNodeToBack(ASTNode *parent, ASTNode *child) {
@@ -128,10 +189,10 @@ ASTNode *LRParser::addNodeToBack(ASTNode *parent, ASTNode *child) {
     return parent;
 }
 
-void LRParser::saveAST(ASTNode *pNode) {
-    parsedAST = pNode;
+void LRParser::saveAST(void *multiStatement) {
+    parsedAST = std::unique_ptr<MultiStatement>((MultiStatement*) multiStatement);
 }
 
-ASTNode *LRParser::getAST() {
-    return parsedAST;
+std::unique_ptr<MultiStatement> LRParser::getAST() {
+    return std::move(parsedAST);
 }

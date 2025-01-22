@@ -28,36 +28,52 @@ class LRParser {
     struct ParseFrame {
         State state = -1;
         Symbol symbol;
-        ASTNode* node = nullptr;
+        void* node = nullptr;
     };
 
     LRTable table;
-    ASTNode* parsedAST = nullptr;
+    std::unique_ptr<MultiStatement> parsedAST = nullptr;
 
     void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
 
-    void OnShift(ASTNode** result, Token &token);
+    void OnShift(void** result, Token &token);
 
-    static ASTNode* createNode(Label label, ASTNode* n1 = nullptr, ASTNode* n2 = nullptr, ASTNode* n3 = nullptr, ASTNode* n4 = nullptr); // a maximum of 4 pointers
+    static void* createNode(Label label,void* n1 = nullptr, void* n2 = nullptr, void* n3 = nullptr, void* n4 = nullptr); // a maximum of 4 pointers
 
-    static Expression* createExpression(Expression::Types type);
-
-    static Statement* createIfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody = nullptr);
-
-    static MultiStatement* createMultiStatement(Statement* child);
-
-    static ASTNode *addNodeToFront(ASTNode *parent, ASTNode *child);
+    static void *addNodeToFront(void *parent, void *child);
 
     static ASTNode *addNodeToBack(ASTNode *parent, ASTNode *child);
 
-    void saveAST(ASTNode *pNode);
+    void saveAST(void * multistatement);
+
+    std::unique_ptr<MultiStatement> getAST();
+
+    static std::vector<std::string> * createIdentifierList(void *identifierToken);
+
+    static void *addToIdentifierList(void *identifierList, void *identifierToken);
+
+    static std::vector<std::unique_ptr<Expression>> * addToExpressionList(void *expressionList, void *expression);
+
+    static std::vector<std::unique_ptr<Expression>> * createExpressionList(void *expression);
+
+    static MultiStatement *addToMultiStatement(void *multiStatement, void *statement);
+
+    static MultiStatement *createMultiStatement(void *statement);
+
+    static IfStatement *createIfStatement(void *expression, void *bodyMultiStatement, void *elseMultiStatement);
+
+    static ForStatement *createForStatement(void *identifierToken, void *expression, void *bodyMultiStatement);
+
+    static FunctionExpression *createFunctionExpression(void *function);
+
+    static BinaryOperatorExpression *
+    createBinaryExpression(BinaryOperatorExpression::Operation operation, void *lhsExpression, void *rhsExpression);
 
 public:
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 
     bool parse(const std::vector<Token> &tokens);
 
-    ASTNode* getAST();
 };
 
 

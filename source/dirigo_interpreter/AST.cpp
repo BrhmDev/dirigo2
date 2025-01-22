@@ -4,6 +4,7 @@
 
 #include "AST.h"
 #include <iostream>
+#include <utility>
 
 void ASTNode::print(int depth) const {
     std::string whiteSpace(depth * 2, ' ');
@@ -26,3 +27,53 @@ bool ASTNode::hasToken() const {
 ASTNode::ASTNode(Token *token) : label(Label::TOKEN), token(token) {}
 
 ASTNode::ASTNode(Label label, const std::vector<ASTNode *> &children) : label(label), children(children) {}
+
+BinaryOperatorExpression::BinaryOperatorExpression(Operation operation, std::unique_ptr<Expression> lhs,
+                                                   std::unique_ptr<Expression> rhs) : Expression(Type::BINARY_OPERATOR), operation(operation), lhs(
+        std::move(lhs)), rhs(std::move(rhs)) {
+}
+
+Expression::Expression(Expression::Type type) : type(type) {}
+
+Statement::Statement(Statement::Type type) : type(type) {}
+
+IfStatement::IfStatement(std::unique_ptr<Expression> condition,
+                         std::unique_ptr<MultiStatement> ifBody, std::unique_ptr<MultiStatement> elseBody)
+        : Statement(Type::IF), condition(std::move(condition)), ifBody(std::move(ifBody)), elseBody(std::move(elseBody)) {}
+
+ForStatement::ForStatement(Identifier identifier,
+                           std::unique_ptr<Expression> inExpression, std::unique_ptr<MultiStatement> body)
+        : Statement(Type::FOR), identifier(std::move(identifier)), inExpression(std::move(inExpression)), body(std::move(body)) {}
+
+WhileStatement::WhileStatement(std::unique_ptr<Expression> &condition,
+                               std::unique_ptr<MultiStatement> body) : Statement(Type::WHILE), condition(std::move(condition)),
+                                                                              body(std::move(body)) {}
+
+AssignStatement::AssignStatement(Identifier  identifier,
+                                 std::unique_ptr<Expression> expression) : Statement(Type::ASSIGN),
+                                                                                  identifier(std::move(identifier)),
+                                                                                  expression(std::move(expression)) {}
+
+DeclareStatement::DeclareStatement(Identifier identifier,
+                                   std::unique_ptr<Expression> expression) : Statement(Type::DEC),
+                                                                                    identifier(std::move(identifier)),
+                                                                                    expression(std::move(expression)) {}
+
+ReturnStatement::ReturnStatement(std::unique_ptr<Expression> expression) : Statement(Type::RETURN),
+                                                                                    expression(std::move(expression)) {}
+
+FunctionDecStatement::FunctionDecStatement(const std::vector<Identifier> &argIdentifiers,
+                                           std::unique_ptr<MultiStatement> body) : Statement(Type::FUNCTION_DEC),
+                                                                                          argIdentifiers(
+                                                                                                  argIdentifiers),
+                                                                                          body(std::move(body)) {}
+
+FunctionCallStatement::FunctionCallStatement(std::unique_ptr<Function> function)
+        : Statement(Type::FUNCTION_CALL), function(std::move(function)) {}
+
+MultiStatement::MultiStatement(std::vector<std::unique_ptr<Statement>> statements) : statements(std::move(statements)) {}
+
+FunctionExpression::FunctionExpression(std::unique_ptr<Function> function) : Expression(Type::FUNCTION),
+                                                                                        function(std::move(function)) {
+
+}

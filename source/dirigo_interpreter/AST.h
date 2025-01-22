@@ -52,7 +52,7 @@ enum class Label {
 class ASTNode {
 
 public:
-    Label label;
+    Label label = Label::STMT;
     Token* token = nullptr;
     std::vector<ASTNode*> children;
 
@@ -65,6 +65,64 @@ public:
     [[nodiscard]] bool hasToken() const;
 
     void print(int depth = 0) const;
+};
+
+class Expression: public ASTNode {
+public:
+    enum class Types {
+        AND,
+        OR,
+        ADD,
+        SUB,
+        MUL,
+        DIV,
+        NEGATIVE,
+        NOT,
+
+        EQUALS,
+        NOT_EQUALS,
+        GREATER,
+        LESSER,
+    };
+
+    Types type;
+    Expression* leftOperand = nullptr;
+    Expression* rightOperand = nullptr;
+};
+
+class MultiStatement;
+
+class Statement: public ASTNode{
+public:
+    enum class Types {
+        DEC,
+        ASSIGN,
+        FUNCTION_DEC,
+        FUNCTION_CALL,
+        RETURN,
+        IF,
+        FOR,
+        WHILE,
+    };
+    Statement();
+
+    Expression* expression = nullptr;
+    MultiStatement* multiStatement = nullptr;
+};
+
+class IfStatement: public Statement {
+public:
+    IfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody): condition(condition), ifBody(ifBody), elseBody(elseBody) {}
+
+    Expression* condition;
+    MultiStatement* ifBody;
+    MultiStatement* elseBody = nullptr;
+};
+
+class MultiStatement: public ASTNode {
+public:
+    explicit MultiStatement(std::vector<Statement*> statements): ASTNode(Label::STMT_MULTI), statements(std::move(statements)) {}
+    std::vector<Statement*> statements;
 };
 
 #endif //MB_PROJECT_AST_H

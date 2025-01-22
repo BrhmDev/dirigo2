@@ -49,6 +49,7 @@ enum class VariableType {
     EXPR,
     FOR_STMT,
     IF_STMT,
+    RETURN_STMT,
     STMT,
     STMT_BLOCK,
     WHILE_STMT,
@@ -63,11 +64,11 @@ enum class VariableType {
     EXPR_REL,
     FACTOR,
     FACTOR_PREFIX,
-    FUNCTION_BLOCK,
     FUNCTION_CALL,
     FUNCTION_DEC_STMT,
+    IDENTIFIER_LIST,
     MULTI_STMT,
-    MULTI_STMT_NULLABLE,
+    PROGRAM,
 };
 
 namespace TokenMap {

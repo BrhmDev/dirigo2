@@ -88,7 +88,7 @@ public:
         ADD,
         SUBTRACT,
         MULTIPLY,
-        DIV,
+        DIVIDE,
         NEGATIVE,
         NOT,
 

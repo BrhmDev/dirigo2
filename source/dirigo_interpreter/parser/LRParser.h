@@ -46,8 +46,6 @@ class LRParser {
 
     void saveAST(void * multistatement);
 
-    std::unique_ptr<MultiStatement> getAST();
-
     static std::vector<std::string> * createIdentifierList(void *identifierToken);
 
     static void *addToIdentifierList(void *identifierList, void *identifierToken);
@@ -64,7 +62,7 @@ class LRParser {
 
     static ForStatement *createForStatement(void *identifierToken, void *expression, void *bodyMultiStatement);
 
-    static FunctionCallExpression *createFunctionExpression(void *function);
+    static FunctionCallExpression *createFunctionCallExpression(void *function);
 
     static BinaryOperatorExpression *
     createBinaryExpression(BinaryOperatorExpression::Operation operation, void *lhsExpression, void *rhsExpression);
@@ -88,6 +86,10 @@ public:
     static FunctionCall *createFunctionCall(void *identifierToken, void *expressionList);
 
     static FunctionCallStatement *createFunctionCallStatement(void *functionCall);
+
+    static SingleTokenExpression *createSingleTokenExpression(void *token);
+
+    std::unique_ptr<MultiStatement> getAST();
 };
 
 

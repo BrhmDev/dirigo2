@@ -110,11 +110,11 @@ BinaryOperatorExpression* LRParser::createBinaryExpression(BinaryOperatorExpress
     };
 }
 
-FunctionCallExpression* LRParser::createFunctionExpression(void* function) {
+FunctionCallExpression* LRParser::createFunctionCallExpression(void* function) {
     return new FunctionCallExpression(std::unique_ptr<FunctionCall>((FunctionCall *) function));
 }
 
-SingleTokenExpression* createSingleTokenExpression(void* token) {
+SingleTokenExpression* LRParser::createSingleTokenExpression(void* token) {
     auto t = (Token*) token;
     SingleTokenExpression::ExpressionToken exprType;
     switch (t->type) {
@@ -170,9 +170,9 @@ void* LRParser::addToIdentifierList(void* identifierList, void* identifierToken)
 }
 
 MultiStatement* LRParser::createMultiStatement(void* statement) {
-    MultiStatement* multiStmt;
-    multiStmt->statements.emplace_back(std::unique_ptr<Statement>((Statement*) statement));
-    return multiStmt;
+    std::vector<std::unique_ptr<Statement>> statements;
+    statements.push_back(std::unique_ptr<Statement>((Statement*) statement));
+    return new MultiStatement(std::move(statements));
 }
 
 MultiStatement* LRParser::addToMultiStatement(void* multiStatement, void* statement) {

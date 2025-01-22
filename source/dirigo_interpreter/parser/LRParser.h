@@ -14,6 +14,10 @@
 #include <variant>
 
 class LRParser {
+public:
+    LRParser(std::string source);
+private:
+
     enum class SymbolType {
         TOKEN,
         VARIABLE,
@@ -71,11 +75,6 @@ class LRParser {
     static BinaryOperatorExpression *
     createBinaryExpression(BinaryOperatorExpression::Operation operation, void *lhsExpression, void *rhsExpression);
 
-public:
-    void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
-
-    bool parse(const std::vector<Token> &tokens);
-
     static WhileStatement *createWhileStatement(void *expression, void *bodyMultiStatement);
 
     static AssignStatement *createAssignStatement(void *identifierToken, void *expression);
@@ -93,7 +92,12 @@ public:
 
     static SingleTokenExpression *createSingleTokenExpression(void *token);
 
+public:
     std::unique_ptr<MultiStatement> getAST();
+
+    void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
+
+    bool parse(const std::vector<Token> &tokens);
 };
 
 

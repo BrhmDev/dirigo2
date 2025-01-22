@@ -40,8 +40,6 @@ class LRParser {
 
     void OnShift(ASTNode** result, Token &token);
 
-    static ASTNode* createNode(Label label, ASTNode* n1 = nullptr, ASTNode* n2 = nullptr, ASTNode* n3 = nullptr, ASTNode* n4 = nullptr); // a maximum of 4 pointers
-
     static Statement* createIfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody = nullptr);
 
     static MultiStatement* createMultiStatement(Statement* child);
@@ -55,6 +53,9 @@ class LRParser {
     void saveAST(ASTNode *pNode);
 
 public:
+    template <typename L, typename... Nodes>
+    ASTNode *createNode(L label, Nodes... children) {return new ASTNode(label, {children...});}
+
     explicit LRParser(std::string source);
 
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);

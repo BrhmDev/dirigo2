@@ -2,9 +2,9 @@
 #include <iostream>
 #include "Interpreter.h"
 
-bool Interpreter::run(std::unique_ptr<MultiStatement> programRoot) {
+bool Interpreter::run(const std::unique_ptr<MultiStatement> &programRoot) {
   stack.emplace();
-  //executeMultiStatement(programRoot);
+  executeMultiStatement(programRoot);
   // temporary:
   for (const auto &item : stack.top().variables){
     std::cout << item.first << " = ";
@@ -20,33 +20,36 @@ bool Interpreter::run(std::unique_ptr<MultiStatement> programRoot) {
   return true;
 }
 
-void Interpreter::executeMultiStatement(ASTNode* multiStatement) {
-    for (auto &statement : multiStatement->children) {
-        executeStatement(statement);
+void Interpreter::executeMultiStatement(const std::unique_ptr<MultiStatement> &multiStatement) {
+    for (auto &statement : multiStatement->statements) {
+        executeStatement(std::move(statement));
     }
 }
 
-void Interpreter::executeStatement(ASTNode* statement) {
-    switch (statement->label) {
-        case Label::STMT_ASSIGN:
+void Interpreter::executeStatement(std::unique_ptr<Statement> statement) {
+    switch (statement->type) {
+        case Statement::Type::ASSIGN:
             executeAssignStatement(statement);
             break;
-        case Label::STMT_DEC:
+        case Statement::Type::DEC:
             executeDeclareStatement(statement);
             break;
-        case Label::STMT_IF:
+        case Statement::Type::IF:
             executeIfStatement(statement);
             break;
-        case Label::STMT_WHILE:
+        case Statement::Type::FOR:
+            // TODO: implement For-loop
+            break;
+        case Statement::Type::WHILE:
             executeWhileStatement(statement);
             break;
-        case Label::STMT_FUNCTION_DEC:
+        case Statement::Type::FUNCTION_DEC:
             executeFunctionDeclare(statement);
             break;
-        case Label::STMT_FUNCTION_CALL:
+        case Statement::Type::FUNCTION_CALL:
             executeFunctionCall(statement->children[0]);
             break;
-        case Label::STMT_RETURN:
+        case Statement::Type::RETURN:
             throw ReturnException(getExpressionValue(statement->children[0]));
         default:
             throw std::runtime_error("Unsupported statement type");

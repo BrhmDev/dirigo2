@@ -12,7 +12,6 @@
 #include "stdexcept"
 
 class Interpreter {
-
     struct Function {
        std::vector<std::string> paramIdentifiers;
        ASTNode* multiStmt;
@@ -34,9 +33,9 @@ class Interpreter {
 
     Primitive getExpressionValue(ASTNode *expr);
 
-    void executeStatement(ASTNode *statement);
+    void executeStatement(std::unique_ptr<Statement> statement);
 
-    void executeMultiStatement(ASTNode *multiStatement);
+    void executeMultiStatement(const std::unique_ptr<MultiStatement> &multiStatement);
 
     void executeDeclareStatement(ASTNode *statement);
 
@@ -51,7 +50,7 @@ class Interpreter {
     Primitive executeFunctionCall(ASTNode *statement);
 
 public:
-    bool run(std::unique_ptr<MultiStatement> programRoot);
+    bool run(const std::unique_ptr<MultiStatement> &programRoot);
 };
 
 

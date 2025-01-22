@@ -2,9 +2,9 @@
 #include <iostream>
 #include "Interpreter.h"
 
-bool Interpreter::run(ASTNode *programRoot) {
+bool Interpreter::run(std::unique_ptr<MultiStatement> programRoot) {
   stack.emplace();
-  executeMultiStatement(programRoot);
+  //executeMultiStatement(programRoot);
   // temporary:
   for (const auto &item : stack.top().variables){
     std::cout << item.first << " = ";

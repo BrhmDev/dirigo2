@@ -51,7 +51,7 @@ class Interpreter {
     Primitive executeFunctionCall(ASTNode *statement);
 
 public:
-    bool run(ASTNode* programRoot);
+    bool run(std::unique_ptr<MultiStatement> programRoot);
 };
 
 

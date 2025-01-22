@@ -28,13 +28,12 @@ int main(int argc, char* argv[]) {
 
     parser.parse(tokens);
 
-    std::unique_ptr<MultiStatement> programRoot = parser.getAST();
-   //  std::cout << "Printing AST:" << std::endl;
-   //  programRoot->print();
-   //  std::cout << "===================" << std::endl << std::endl;
+    // std::cout << "Printing AST:" << std::endl;
+    // programRoot->print();
+    // std::cout << "===================" << std::endl << std::endl;
 
-   //  std::cout << "Interpreting..." << std::endl;
-   //  Interpreter interpreter;
-   //  interpreter.run(programRoot);
+    std::cout << "Interpreting..." << std::endl;
+    Interpreter interpreter;
+    interpreter.run(parser.getAST());
     return 0;
 }

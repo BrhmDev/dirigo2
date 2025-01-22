@@ -7,6 +7,7 @@
 
 #include "../../parser_generator/LRTable.h"
 #include "../AST.h"
+#include "../../FileReader.h"
 #include <utility>
 #include <vector>
 #include <filesystem>
@@ -33,6 +34,7 @@ class LRParser {
 
     LRTable table;
     std::unique_ptr<MultiStatement> parsedAST = nullptr;
+    std::string source;
 
     void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
 
@@ -43,6 +45,8 @@ class LRParser {
     static void *addNodeToFront(void *parent, void *child);
 
     static ASTNode *addNodeToBack(ASTNode *parent, ASTNode *child);
+
+    void throwParserError(const Token& errorToken, State currentState);
 
     void saveAST(void * multistatement);
 

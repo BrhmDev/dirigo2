@@ -86,8 +86,8 @@ public:
         AND,
         OR,
         ADD,
-        SUB,
-        MUL,
+        SUBTRACT,
+        MULTIPLY,
         DIV,
         NEGATIVE,
         NOT,
@@ -104,6 +104,7 @@ public:
 };
 
 class SingleTokenExpression : public Expression {
+public:
     enum class ExpressionToken {
         NUMBER,
         IDENTIFIER,
@@ -111,6 +112,8 @@ class SingleTokenExpression : public Expression {
         FALSE,
         STRING,
     } tokenType;
+    SingleTokenExpression(ExpressionToken tokenType, std::string tokenValue);
+
     std::string tokenValue;
 };
 
@@ -138,16 +141,19 @@ public:
     std::vector<std::unique_ptr<Statement>> statements;
 };
 
-class Function {
+class FunctionCall {
+public:
+    FunctionCall(Identifier identifier, std::vector<std::unique_ptr<Expression>> arguments);
+
+    Identifier identifier;
     std::vector<std::unique_ptr<Expression>> arguments;
-    std::unique_ptr<MultiStatement> body;
 };
 
-class FunctionExpression : public Expression {
+class FunctionCallExpression : public Expression {
 public:
-    explicit FunctionExpression(std::unique_ptr<Function> function);
+    explicit FunctionCallExpression(std::unique_ptr<FunctionCall> function);
 
-    std::unique_ptr<Function> function;
+    std::unique_ptr<FunctionCall> function;
 };
 
 
@@ -172,7 +178,7 @@ public:
 
 class WhileStatement : public Statement {
 public:
-    WhileStatement(std::unique_ptr<Expression> &condition, std::unique_ptr<MultiStatement> body);
+    WhileStatement(std::unique_ptr<Expression> condition, std::unique_ptr<MultiStatement> body);
 
     std::unique_ptr<Expression> condition;
     std::unique_ptr<MultiStatement> body;
@@ -188,10 +194,9 @@ public:
 
 class DeclareStatement : public Statement {
 public:
-    DeclareStatement(Identifier identifier, std::unique_ptr<Expression> expression);
+    explicit DeclareStatement(std::unique_ptr<AssignStatement> assignStatement);
 
-    Identifier identifier;
-    std::unique_ptr<Expression> expression;
+    std::unique_ptr<AssignStatement> assignStatement;
 };
 
 class ReturnStatement : public Statement {
@@ -203,17 +208,18 @@ public:
 
 class FunctionDecStatement : public Statement {
 public:
-    FunctionDecStatement(const std::vector<Identifier> &argIdentifiers, std::unique_ptr<MultiStatement> body);
+    FunctionDecStatement(Identifier identifier, const std::vector<Identifier> &argIdentifiers, std::unique_ptr<MultiStatement> body);
 
+    Identifier identifier;
     std::vector<Identifier> argIdentifiers;
     std::unique_ptr<MultiStatement> body;
 };
 
 class FunctionCallStatement : public Statement {
 public:
-    explicit FunctionCallStatement(std::unique_ptr<Function> function);
+    explicit FunctionCallStatement(std::unique_ptr<FunctionCall> function);
 
-    std::unique_ptr<Function> function;
+    std::unique_ptr<FunctionCall> function;
 };
 
 

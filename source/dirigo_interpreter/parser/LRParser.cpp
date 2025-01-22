@@ -110,6 +110,37 @@ BinaryOperatorExpression* LRParser::createBinaryExpression(BinaryOperatorExpress
     };
 }
 
+FunctionCallExpression* LRParser::createFunctionExpression(void* function) {
+    return new FunctionCallExpression(std::unique_ptr<FunctionCall>((FunctionCall *) function));
+}
+
+SingleTokenExpression* createSingleTokenExpression(void* token) {
+    auto t = (Token*) token;
+    SingleTokenExpression::ExpressionToken exprType;
+    switch (t->type) {
+        case TokenType::NUMBER:
+            exprType = SingleTokenExpression::ExpressionToken::NUMBER;
+            break;
+        case TokenType::IDENTIFIER:
+            exprType = SingleTokenExpression::ExpressionToken::IDENTIFIER;
+            break;
+        case TokenType::KEYWORD_TRUE:
+            exprType = SingleTokenExpression::ExpressionToken::TRUE;
+            break;
+        case TokenType::KEYWORD_FALSE:
+            exprType = SingleTokenExpression::ExpressionToken::FALSE;
+            break;
+        case TokenType::STRING:
+            exprType = SingleTokenExpression::ExpressionToken::STRING;
+            break;
+        default:
+            throw;
+    }
+    auto expr = new SingleTokenExpression(exprType, t->value);
+    delete t;
+    return expr;
+}
+
 std::vector<std::unique_ptr<Expression>> * LRParser::createExpressionList(void* expression) {
     auto list = new std::vector<std::unique_ptr<Expression>>();
     list->push_back(std::unique_ptr<Expression>((Expression*) expression));
@@ -168,8 +199,62 @@ ForStatement* LRParser::createForStatement(void* identifierToken, void* expressi
     return forStmt;
 }
 
-FunctionExpression* LRParser::createFunctionExpression(void* function) {
-    return new FunctionExpression(std::unique_ptr<Function>((Function *) function));
+WhileStatement* LRParser::createWhileStatement(void* expression, void* bodyMultiStatement) {
+    return new WhileStatement {
+            std::unique_ptr<Expression>((Expression*) expression),
+            std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+    };
+}
+
+AssignStatement* LRParser::createAssignStatement(void* identifierToken, void* expression) {
+    auto* identifier = (Token*) identifierToken;
+    auto stmt = new AssignStatement {
+        identifier->value,
+        std::unique_ptr<Expression>((Expression*) expression),
+    };
+    delete identifier;
+    return stmt;
+}
+
+DeclareStatement* LRParser::createDeclareStatement(void* assignStatement) {
+    return new DeclareStatement {
+        std::unique_ptr<AssignStatement>((AssignStatement*) assignStatement),
+    };
+}
+
+ReturnStatement* LRParser::createReturnStatement(void* expression) {
+    return new ReturnStatement(std::unique_ptr<Expression>((Expression*) expression));
+}
+
+FunctionDecStatement* LRParser::createFunctionDecStatement(void* identifierToken, void* identifierList, void* bodyMultiStatement) {
+    auto* identifier = (Token*) identifierToken;
+    auto identifiers = (std::vector<Identifier>*) identifierList;
+    auto stmt = new FunctionDecStatement {
+        identifier->value,
+        *identifiers,
+        std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+    };
+    delete identifier;
+    delete identifiers;
+    return stmt;
+}
+
+FunctionCallStatement* LRParser::createFunctionCallStatement(void* functionCall) {
+    return new FunctionCallStatement {
+        std::unique_ptr<FunctionCall>((FunctionCall*) functionCall),
+    };
+}
+
+FunctionCall* LRParser::createFunctionCall(void* identifierToken, void* expressionList) {
+    auto* identifier = (Token*) identifierToken;
+    auto* list = (std::vector<std::unique_ptr<Expression>>*) expressionList;
+    auto func = new FunctionCall {
+        identifier->value,
+        std::move(*list),
+    };
+    delete identifier;
+    delete list;
+    return func;
 }
 
 

@@ -45,7 +45,7 @@ ForStatement::ForStatement(Identifier identifier,
                            std::unique_ptr<Expression> inExpression, std::unique_ptr<MultiStatement> body)
         : Statement(Type::FOR), identifier(std::move(identifier)), inExpression(std::move(inExpression)), body(std::move(body)) {}
 
-WhileStatement::WhileStatement(std::unique_ptr<Expression> &condition,
+WhileStatement::WhileStatement(std::unique_ptr<Expression> condition,
                                std::unique_ptr<MultiStatement> body) : Statement(Type::WHILE), condition(std::move(condition)),
                                                                               body(std::move(body)) {}
 
@@ -54,26 +54,31 @@ AssignStatement::AssignStatement(Identifier  identifier,
                                                                                   identifier(std::move(identifier)),
                                                                                   expression(std::move(expression)) {}
 
-DeclareStatement::DeclareStatement(Identifier identifier,
-                                   std::unique_ptr<Expression> expression) : Statement(Type::DEC),
-                                                                                    identifier(std::move(identifier)),
-                                                                                    expression(std::move(expression)) {}
+DeclareStatement::DeclareStatement(std::unique_ptr<AssignStatement> assignStatement)
+        : Statement(Type::DEC), assignStatement(std::move(assignStatement)) {}
 
 ReturnStatement::ReturnStatement(std::unique_ptr<Expression> expression) : Statement(Type::RETURN),
                                                                                     expression(std::move(expression)) {}
 
-FunctionDecStatement::FunctionDecStatement(const std::vector<Identifier> &argIdentifiers,
+FunctionDecStatement::FunctionDecStatement(Identifier  identifier, const std::vector<Identifier> &argIdentifiers,
                                            std::unique_ptr<MultiStatement> body) : Statement(Type::FUNCTION_DEC),
-                                                                                          argIdentifiers(
-                                                                                                  argIdentifiers),
-                                                                                          body(std::move(body)) {}
+                                                                                    identifier(std::move(identifier)),
+                                                                                    argIdentifiers(argIdentifiers),
+                                                                                    body(std::move(body)) {}
 
-FunctionCallStatement::FunctionCallStatement(std::unique_ptr<Function> function)
+FunctionCallStatement::FunctionCallStatement(std::unique_ptr<FunctionCall> function)
         : Statement(Type::FUNCTION_CALL), function(std::move(function)) {}
 
 MultiStatement::MultiStatement(std::vector<std::unique_ptr<Statement>> statements) : statements(std::move(statements)) {}
 
-FunctionExpression::FunctionExpression(std::unique_ptr<Function> function) : Expression(Type::FUNCTION),
-                                                                                        function(std::move(function)) {
+FunctionCallExpression::FunctionCallExpression(std::unique_ptr<FunctionCall> function) : Expression(Type::FUNCTION),
+                                                                                         function(std::move(function)) {
 
 }
+
+SingleTokenExpression::SingleTokenExpression(SingleTokenExpression::ExpressionToken tokenType,
+                                             std::string tokenValue) : Expression(Type::SINGLE_TOKEN), tokenType(tokenType),
+                                                                              tokenValue(std::move(tokenValue)) {}
+
+FunctionCall::FunctionCall(Identifier identifier, std::vector<std::unique_ptr<Expression>> arguments)
+        : identifier(std::move(identifier)), arguments(std::move(arguments)) {}

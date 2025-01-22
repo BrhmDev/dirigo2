@@ -102,6 +102,18 @@ ASTNode *LRParser::createNode(Label label, ASTNode *n1, ASTNode *n2, ASTNode *n3
     return new ASTNode(label, children);
 }
 
+Expression* LRParser::createExpression(Expression::Types type) {
+    return new Expression{};
+}
+
+Statement* LRParser::createIfStatement(Expression* condition, MultiStatement* ifBody, MultiStatement* elseBody) {
+    return new IfStatement{condition, ifBody, elseBody};
+}
+
+MultiStatement* LRParser::createMultiStatement(Statement* child) {
+    return new MultiStatement({child});
+}
+
 ASTNode *LRParser::addNodeToFront(ASTNode *parent, ASTNode *child) {
     parent->children.resize(parent->children.size() + 1);
     for (size_t i = parent->children.size() - 1; i > 0; --i) {

@@ -64,7 +64,7 @@ class LRParser {
 
     static ForStatement *createForStatement(void *identifierToken, void *expression, void *bodyMultiStatement);
 
-    static FunctionExpression *createFunctionExpression(void *function);
+    static FunctionCallExpression *createFunctionExpression(void *function);
 
     static BinaryOperatorExpression *
     createBinaryExpression(BinaryOperatorExpression::Operation operation, void *lhsExpression, void *rhsExpression);
@@ -74,6 +74,20 @@ public:
 
     bool parse(const std::vector<Token> &tokens);
 
+    static WhileStatement *createWhileStatement(void *expression, void *bodyMultiStatement);
+
+    static AssignStatement *createAssignStatement(void *identifierToken, void *expression);
+
+    static DeclareStatement *createDeclareStatement(void *assignStatement);
+
+    static ReturnStatement *createReturnStatement(void *expression);
+
+    static FunctionDecStatement *
+    createFunctionDecStatement(void *identifierToken, void *identifierList, void *bodyMultiStatement);
+
+    static FunctionCall *createFunctionCall(void *identifierToken, void *expressionList);
+
+    static FunctionCallStatement *createFunctionCallStatement(void *functionCall);
 };
 
 

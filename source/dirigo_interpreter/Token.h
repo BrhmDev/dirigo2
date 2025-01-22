@@ -114,4 +114,6 @@ struct Token {
     TokenType type;
     std::string value;
     int line; // Optioneel: om te weten op welke regel het token zich bevond
+    size_t startPos;
+    size_t endPos;
 };

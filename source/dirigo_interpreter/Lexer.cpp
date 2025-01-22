@@ -42,7 +42,7 @@ std::vector<Token> Lexer::tokenize() {
             }
             throw std::invalid_argument("Invalid character at line " + std::to_string(line) + ": " + "cannot process character " + currentChar);
         }
-        tokens_.push_back({TokenType::END_OF_INPUT, "", line});
+        tokens_.push_back({TokenType::END_OF_INPUT, "", line, pos, pos});
         return tokens_;
 }
 
@@ -52,31 +52,34 @@ bool Lexer::charEquals(size_t index, char c) {
 
 void Lexer::processNumber() {
     std::string value;
+    size_t startPos = pos;
     if (input[pos] == '-') {
         value += input[pos++];
     }
     while (pos < input.size() && std::isdigit(input[pos])) {
         value += input[pos++];
     }
-    tokens_.emplace_back(TokenType::NUMBER, value, line);
+    tokens_.emplace_back(TokenType::NUMBER, value, line, startPos, pos-1);
 }
 
 void Lexer::processIdentifierOrKeyword() {
     std::string value;
+    size_t startPos = pos;
     while (pos < input.size() && (std::isalnum(input[pos])
     || input[pos] == '_' || input[pos] == '.')) {
         value += input[pos++];
     }
 
     if (keywordMap.contains(value)) {
-        tokens_.emplace_back(keywordMap[value], value, line);
+        tokens_.emplace_back(keywordMap[value], value, line, startPos, pos-1);
     } else {
-        tokens_.emplace_back(TokenType::IDENTIFIER, value, line);
+        tokens_.emplace_back(TokenType::IDENTIFIER, value, line, startPos, pos-1);
     }
 }
 
 void Lexer::processString() {
     std::string value;
+    size_t startPos = pos;
     pos++; // Skip the opening quote
     while (input[pos] != '"') {
         if (pos >= input.size() || input[pos] == '\n') {
@@ -85,11 +88,12 @@ void Lexer::processString() {
         value += input[pos++];
     }
     pos++; // Skip the closing quote
-    tokens_.emplace_back(TokenType::STRING, value, line);
+    tokens_.emplace_back(TokenType::STRING, value, line, startPos, pos-1);
 }
 
 bool Lexer::processFixedToken() {
     std::string value;
+    size_t startPos = pos;
     TokenType type = TokenType::END_OF_INPUT;
     for (const auto &op : fixedTokenMap) {
         bool matched = true;
@@ -107,7 +111,7 @@ bool Lexer::processFixedToken() {
     }
     if (type != TokenType::END_OF_INPUT) {
         pos += value.length();
-        tokens_.emplace_back(type, value, line);
+        tokens_.emplace_back(type, value, line, startPos, pos-1);
     }
     return type != TokenType::END_OF_INPUT;
 }

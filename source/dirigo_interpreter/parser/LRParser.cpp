@@ -7,6 +7,7 @@
 #include <iostream>
 #include <fstream>
 #include <filesystem>
+#include <utility>
 
 void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     std::ifstream inputFileStream;
@@ -47,44 +48,7 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
         } else if (action.actionType == LRTable::ActionType::ACCEPT) {
             return true;
         } else {
-            size_t column = 0;
-            std::string lineNumber = "Syntax error at line " + std::to_string(token.line) + ": ";
-            std::stringstream message;
-            message << std::endl << lineNumber;
-            for (int i = 0; i < tokens.size(); ++i){
-                if (tokens[i].line == token.line){
-                    message << tokens[i].value;
-                    if (i <= tokenIndex){
-                        column += tokens[i].value.size();
-                    }
-                } else if (tokens[i].line > token.line) {break;}
-            }
-            message << std::endl;
-            for (int i = 0; i < lineNumber.size(); ++i){
-                message << " ";
-            }
-            for (int i = 0; i < column-1; ++i){
-                message << "~";
-            }
-            message << "^" << std::endl
-                    << "Expected: ";
-            LRTable::Entry entry = table.getEntries()[currentState];
-            int expectedAmount = 0;
-            for (int i = 0; i < table.nrOfActions; ++i){
-                if (entry.action(i).actionType != LRTable::ActionType::NONE) {
-                    auto expectedTokenType = static_cast<TokenType>(i);
-                    for (const auto &valueToType : TokenMap::fixedTokenMap) {
-                        if (valueToType.second == expectedTokenType) {
-                            if (expectedAmount != 0){
-                              message << ", ";
-                            }
-                            message << "'" << valueToType.first << "'";
-                            ++expectedAmount;
-                        }
-                    }
-                }
-            }
-            throw std::runtime_error(message.str());
+            throwParserError(token, currentState);
         }
     }
 }
@@ -130,4 +94,50 @@ void LRParser::saveAST(ASTNode *pNode) {
 
 ASTNode *LRParser::getAST() {
     return parsedAST;
+}
+LRParser::LRParser(std::string source) : source(std::move(source)) {}
+
+void LRParser::throwParserError(const Token& errorToken, State currentState) {
+    std::stringstream message;
+    std::string messageStart = "Syntax error at line " + std::to_string(errorToken.line) + ": ";
+    message << std::endl << messageStart;
+
+    std::string errorLine;
+    for (int i = 0; i < messageStart.size(); ++i){
+        errorLine.push_back(' ');
+    }
+    size_t pos = 0;
+    size_t line = 1;
+    while (pos < source.size()){
+        if (line == errorToken.line){
+            message << source[pos];
+            if (pos < errorToken.startPos){
+                errorLine.push_back('~');
+            } else if (pos >= errorToken.startPos && pos <= errorToken.endPos){
+                errorLine.push_back('^');
+            }
+        }
+        if (source[pos] == '\n') ++line;
+        if (line > errorToken.line) break;
+        ++pos;
+    }
+    message << errorLine
+            << std::endl << "Expected: ";
+    LRTable::Entry entry = table.getEntries()[currentState];
+    int expectedAmount = 0;
+    for (int i = 0; i < table.nrOfActions; ++i){
+        if (entry.action(i).actionType != LRTable::ActionType::NONE) {
+            auto expectedTokenType = static_cast<TokenType>(i);
+            for (const auto &valueToType : TokenMap::fixedTokenMap) {
+                if (valueToType.second == expectedTokenType) {
+                  if (expectedAmount != 0){
+                    message << ", ";
+                  }
+                  message << "'" << valueToType.first << "'";
+                  ++expectedAmount;
+                }
+            }
+        }
+    }
+    throw std::runtime_error(message.str());
 }

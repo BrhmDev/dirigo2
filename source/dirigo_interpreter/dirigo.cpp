@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
     Lexer lexer(f.getContent());
     auto tokens = lexer.tokenize();
 
-    LRParser parser;
+    LRParser parser(f.getContent());
 
     auto tablePath = programDir.append("table.bin");
     parser.loadTableFromFile(tablePath);

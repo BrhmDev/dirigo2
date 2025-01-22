@@ -13,8 +13,11 @@
 
 class Interpreter {
     struct Function {
-       std::vector<std::string> paramIdentifiers;
-       std::unique_ptr<MultiStatement> multiStmt;
+        explicit Function(const std::vector<std::string> &paramIdentifiers, MultiStatement &multiStatement);
+
+        std::vector<std::string> paramIdentifiers;
+        MultiStatement& multiStatement;
+
     };
 
     struct StackFrame {

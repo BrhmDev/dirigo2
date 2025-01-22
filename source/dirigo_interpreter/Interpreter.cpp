@@ -32,13 +32,13 @@ void Interpreter::executeMultiStatement(const MultiStatement &multiStatement) {
 void Interpreter::executeStatement(Statement &statement) {
     switch (statement.type) {
         case Statement::Type::ASSIGN:
-            executeAssignStatement(*static_cast<AssignStatement*>(&statement));
+            executeAssignStatement(static_cast<AssignStatement&>(statement));
             break;
         case Statement::Type::DEC:
-            executeAssignStatement(*std::move(static_cast<DeclareStatement*>(&statement)->assignStatement), true);
+            executeAssignStatement(*(static_cast<DeclareStatement&>(statement)).assignStatement, true);
             break;
         case Statement::Type::IF:
-            executeIfStatement(*static_cast<IfStatement*>(&statement));
+            executeIfStatement(static_cast<IfStatement&>(statement));
             break;
         case Statement::Type::FOR:
             // TODO: implement For-loop
@@ -69,7 +69,7 @@ void Interpreter::executeAssignStatement(const AssignStatement &statement, const
 void Interpreter::executeIfStatement(const IfStatement &statement) {
     if (getExpressionValue(*statement.condition).asInt()){
         executeMultiStatement(*statement.ifBody);
-    } else {
+    } else if (statement.elseBody != nullptr) {
         executeMultiStatement(*statement.elseBody);
     }
 }
@@ -83,13 +83,12 @@ void Interpreter::executeWhileStatement(const WhileStatement &statement) {
 void Interpreter::executeFunctionDeclare(FunctionDecStatement &statement) {
     const std::string funcName = statement.identifier;
     std::vector<Identifier> argList = statement.argIdentifiers;
-    std::unique_ptr<MultiStatement> funcBody = std::move(statement.body);
 
     std::vector<std::string> argIdentifiers;
-    for (const auto &arg : argList){
+    for (const auto &arg : argList) {
         argIdentifiers.push_back(arg);
     }
-    declaredFunctions[funcName] = Function{argIdentifiers, std::move(funcBody)};
+    declaredFunctions.emplace(funcName, Function { argIdentifiers, *statement.body});
 }
 
 Primitive Interpreter::executeFunctionCall(FunctionCall &statement) {
@@ -100,21 +99,25 @@ Primitive Interpreter::executeFunctionCall(FunctionCall &statement) {
     }
     if (!declaredFunctions.contains(funcName)){throw std::runtime_error("Undefined function: " + funcName);}
 
-    Function* func = &declaredFunctions[funcName];
+    auto it = declaredFunctions.find(funcName);
+    if (it == declaredFunctions.end()) {
+        throw std::runtime_error("Function \"" + funcName + "\" is not defined.");
+    }
+    Function func = it->second;
     StackFrame newFrame = StackFrame{std::map<std::string, Primitive>()};
-    if (func->paramIdentifiers.size() != argList.size()) {
+    if (func.paramIdentifiers.size() != argList.size()) {
         throw std::runtime_error("Function does not have the same number of arguments");
     }
-    for (int i = 0; i < func->paramIdentifiers.size(); ++i) {
+    for (int i = 0; i < func.paramIdentifiers.size(); ++i) {
         Expression arg = argList[i];
         std::string argIdentifier = static_cast<SingleTokenExpression*>(&arg)->tokenValue;
         Primitive argValue = stack.top().variables[argIdentifier];
-        newFrame.variables[func->paramIdentifiers[i]] = argValue;
+        newFrame.variables[func.paramIdentifiers[i]] = argValue;
     }
     stack.push(newFrame);
     Primitive returnValue;
     try {
-        executeMultiStatement(*func->multiStmt);
+        executeMultiStatement(func.multiStatement);
     } catch (ReturnException& e) {
         returnValue = e.value;
     }
@@ -125,11 +128,11 @@ Primitive Interpreter::executeFunctionCall(FunctionCall &statement) {
 Primitive Interpreter::getExpressionValue(Expression &expr) {
     // function:
     if (expr.type == Expression::Type::FUNCTION) {
-        FunctionCallExpression f_c_expr = std::move(*static_cast<FunctionCallExpression*>(&expr));
+        auto& f_c_expr = static_cast<FunctionCallExpression&>(expr);
         return executeFunctionCall(*f_c_expr.function);
     }
     if (expr.type == Expression::Type::SINGLE_TOKEN){
-        SingleTokenExpression s_t_expr = *static_cast<SingleTokenExpression*>(&expr);
+        auto& s_t_expr = static_cast<SingleTokenExpression&>(expr);
         switch (s_t_expr.tokenType) {
             case SingleTokenExpression::ExpressionToken::NUMBER:
                 return Primitive{PrimitiveType::INT, std::stoi(s_t_expr.tokenValue)};
@@ -151,39 +154,42 @@ Primitive Interpreter::getExpressionValue(Expression &expr) {
         }
     }
 
-    BinaryOperatorExpression b_o_expr = std::move(*static_cast<BinaryOperatorExpression*>(&expr));
+    auto& b_o_expr = static_cast<BinaryOperatorExpression&>(expr);
+
+    Primitive lhsValue = b_o_expr.lhs == nullptr ? Primitive() : getExpressionValue(*b_o_expr.lhs);
+    Primitive rhsValue = getExpressionValue(*b_o_expr.rhs);
     switch (b_o_expr.operation) {
         // arithmetic:
         case BinaryOperatorExpression::Operation::ADD:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() + getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue + rhsValue;
         case BinaryOperatorExpression::Operation::SUBTRACT:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() - getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue - rhsValue;
         case BinaryOperatorExpression::Operation::MULTIPLY:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() * getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue * rhsValue;
         case BinaryOperatorExpression::Operation::DIVIDE:
-            if (getExpressionValue(*b_o_expr.rhs).asInt() == 0) {
-              throw std::runtime_error("Division by zero");
-            }
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() / getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue / rhsValue;
         case BinaryOperatorExpression::Operation::NEGATIVE:
-            return Primitive{PrimitiveType::INT, -getExpressionValue(*b_o_expr.rhs).asInt()};
+            return -rhsValue;
         // logic:
         case BinaryOperatorExpression::Operation::AND:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() && getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue && rhsValue;
         case BinaryOperatorExpression::Operation::OR:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() || getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue || rhsValue;
         case BinaryOperatorExpression::Operation::NOT:
-            return Primitive{PrimitiveType::INT, !getExpressionValue(*b_o_expr.rhs).asInt()};
+            return !rhsValue;
         // comparison:
         case BinaryOperatorExpression::Operation::EQUALS:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() == getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue == rhsValue;
         case BinaryOperatorExpression::Operation::NOT_EQUALS:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() != getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue != rhsValue;
         case BinaryOperatorExpression::Operation::GREATER:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() > getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue > rhsValue;
         case BinaryOperatorExpression::Operation::LESSER:
-            return Primitive{PrimitiveType::INT, getExpressionValue(*b_o_expr.lhs).asInt() < getExpressionValue(*b_o_expr.rhs).asInt()};
+            return lhsValue < rhsValue;
         default:
             throw std::runtime_error("Unsupported expression type");
     }
 }
+
+Interpreter::Function::Function(const std::vector<std::string> &paramIdentifiers, MultiStatement &multiStatement)
+        : paramIdentifiers(paramIdentifiers), multiStatement(multiStatement) {}

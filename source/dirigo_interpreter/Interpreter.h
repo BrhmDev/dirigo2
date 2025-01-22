@@ -33,15 +33,15 @@ class Interpreter {
 
     Primitive getExpressionValue(ASTNode *expr);
 
-    void executeStatement(std::unique_ptr<Statement> statement);
+    void executeStatement(const Statement &statement);
 
-    void executeMultiStatement(const std::unique_ptr<MultiStatement> &multiStatement);
+    void executeMultiStatement(const MultiStatement &multiStatement);
 
     void executeDeclareStatement(ASTNode *statement);
 
     void executeAssignStatement(ASTNode *statement, bool declare = false);
 
-    void executeIfStatement(ASTNode *statement);
+    void executeIfStatement(const IfStatement &statement);
 
     void executeWhileStatement(ASTNode *statement);
 

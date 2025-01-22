@@ -4,7 +4,7 @@
 
 bool Interpreter::run(const std::unique_ptr<MultiStatement> &programRoot) {
   stack.emplace();
-  executeMultiStatement(programRoot);
+  executeMultiStatement(*programRoot);
   // temporary:
   for (const auto &item : stack.top().variables){
     std::cout << item.first << " = ";
@@ -20,14 +20,14 @@ bool Interpreter::run(const std::unique_ptr<MultiStatement> &programRoot) {
   return true;
 }
 
-void Interpreter::executeMultiStatement(const std::unique_ptr<MultiStatement> &multiStatement) {
-    for (auto &statement : multiStatement->statements) {
-        executeStatement(std::move(statement));
+void Interpreter::executeMultiStatement(const MultiStatement &multiStatement) {
+    for (auto &statement : multiStatement.statements) {
+        executeStatement(*statement);
     }
 }
 
-void Interpreter::executeStatement(std::unique_ptr<Statement> statement) {
-    switch (statement->type) {
+void Interpreter::executeStatement(const Statement &statement) {
+    switch (statement.type) {
         case Statement::Type::ASSIGN:
             executeAssignStatement(statement);
             break;
@@ -56,7 +56,7 @@ void Interpreter::executeStatement(std::unique_ptr<Statement> statement) {
     }
 }
 
-void Interpreter::executeAssignStatement(ASTNode* statement, bool declare) {
+void Interpreter::executeAssignStatement(AssignStatement* statement, bool declare) {
     Token* identifier = statement->children[0]->token;
     ASTNode* expr = statement->children[1];
     if (!declare && !stack.top().variables.contains(identifier->value)) {
@@ -70,11 +70,11 @@ void Interpreter::executeDeclareStatement(ASTNode* statement) {
     executeAssignStatement(assignStmt, true);
 }
 
-void Interpreter::executeIfStatement(ASTNode *statement) {
-    ASTNode* expr = statement->children[0];
-    ASTNode* multiStatement = statement->children[1];
-    if (getExpressionValue(expr).asInt()){
-        executeMultiStatement(multiStatement);
+void Interpreter::executeIfStatement(const IfStatement &statement) {
+    if (getExpressionValue(*statement.condition).asInt()){
+        executeMultiStatement(*statement.ifBody);
+    } else {
+        executeMultiStatement(*statement.elseBody);
     }
 }
 

@@ -84,6 +84,7 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
 }
 
 std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
+    stack.emplace(stack.top().variables);
     Expression& expression = *statement.inExpression;
     auto iterable = getExpressionValue(expression).value;
     if (std::holds_alternative<int>(iterable)) {
@@ -92,8 +93,7 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::to_string(i))});
             executeMultiStatement(*statement.body);
         }
-        const auto it = stack.top().variables.find(statement.identifier);
-        stack.top().variables.erase(it);
+        stack.pop();
     }
     else if (std::holds_alternative<std::string>(iterable)) {
         executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
@@ -102,8 +102,7 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(c))});
             executeMultiStatement(*statement.body);
         }
-        const auto it = stack.top().variables.find(statement.identifier);
-        stack.top().variables.erase(it);
+        stack.pop();
     }
     else if (std::holds_alternative<std::vector<Primitive>>(iterable)) {
         auto& list = std::get<2>(iterable);

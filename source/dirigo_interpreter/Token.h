@@ -83,6 +83,12 @@ namespace TokenMap {
         {"]", TokenType::RIGHT_BRACKET},
         {",", TokenType::COMMA},
     };
+
+    static std::map<std::string, TokenType> dynamicTokenMap = {
+        {"ID", TokenType::IDENTIFIER},
+        {"NUMBER", TokenType::NUMBER},
+        {"STRING", TokenType::STRING}
+    };
 }
 
 struct Token {

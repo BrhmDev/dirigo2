@@ -259,20 +259,37 @@ void LRParser::throwParserError(const Token& errorToken, const State currentStat
     message << errorLine
             << std::endl << "Expected: ";
     LRTable::Entry entry = table.getEntries()[currentState];
-    int expectedAmount = 0;
+    int expectedReduceAmount = 0; int expectedShiftAmount = 0;
+    std::string expectedShifts;
     for (int i = 0; i < table.nrOfActions; ++i){
-        if (entry.action(i).actionType != LRTable::ActionType::NONE) {
-            const auto expectedTokenType = static_cast<TokenType>(i);
-            for (const auto &[token, type] : TokenMap::fixedTokenMap) {
-                if (type == expectedTokenType) {
-                  if (expectedAmount != 0){
-                    message << ", ";
-                  }
-                  message << "'" << token << "'";
-                  ++expectedAmount;
-                }
+        auto actionType = entry.action(i).actionType;
+        if (actionType == LRTable::ActionType::NONE) continue;
+        const auto expectedTokenType = static_cast<TokenType>(i);
+        std::string foundToken;
+        for (const auto &[token, type] : TokenMap::fixedTokenMap) {
+            if (type == expectedTokenType) foundToken = token;
+        }
+        for (const auto &[token, type] : TokenMap::keywordMap) {
+            if (type == expectedTokenType) foundToken = token;
+        }
+        for (const auto &[token, type] : TokenMap::dynamicTokenMap) {
+            if (type == expectedTokenType) foundToken = token;
+        }
+        if (actionType == LRTable::ActionType::REDUCE) {
+            if (expectedReduceAmount != 0){
+              message << ", ";
             }
+            message << "'" << foundToken << "'";
+            ++expectedReduceAmount;
+        }
+        if (actionType == LRTable::ActionType::SHIFT) {
+            if (expectedShiftAmount != 0){
+              expectedShifts += ", ";
+            }
+            expectedShifts += "'" + foundToken + "'";
+            ++expectedShiftAmount;
         }
     }
+    if (expectedReduceAmount == 0) message << expectedShifts;
     throw std::runtime_error(message.str());
 }

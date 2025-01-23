@@ -1,0 +1,17 @@
+// DIRIGO DEMO: File Operations
+// Aided by ChatGPT4
+
+// Verkrijg een lijst van bestanden in de directory "source"
+set processedDir = dir("input/demo/processed");
+
+// Verwijder alle bestanden uit de "processed" directory
+for (file in processedDir) {
+    remove(file);
+}
+
+print("Bestanden uit 'processed' verwijderd.\n");
+
+// Controleer wat er in "backup" zit
+set backupFiles = dir("input/demo/backup");
+print("Backup bevat de volgende bestanden:", true);
+print(backupFiles, true);

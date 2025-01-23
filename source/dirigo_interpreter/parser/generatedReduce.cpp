@@ -36,153 +36,147 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = frames[0].node;
 			break;
 		case 9:
-			resultFrame->node = frames[0].node;
-			break;
-		case 10:
 			resultFrame->node = createMultiStatement(frames[0].node);
 			break;
-		case 11:
+		case 10:
 			resultFrame->node = addToMultiStatement(frames[1].node, frames[0].node);
 			break;
-		case 12:
+		case 11:
 			resultFrame->node = frames[1].node;
 			break;
-		case 13:
+		case 12:
 			resultFrame->node = createIfStatement(frames[2].node, frames[4].node, nullptr);
 			break;
-		case 14:
+		case 13:
 			resultFrame->node = createIfStatement(frames[2].node, frames[4].node, frames[6].node);
 			break;
-		case 15:
+		case 14:
 			resultFrame->node = createForStatement(frames[2].node, frames[4].node, frames[6].node);
 			break;
-		case 16:
+		case 15:
 			resultFrame->node = createWhileStatement(frames[2].node, frames[4].node);
 			break;
-		case 17:
+		case 16:
 			resultFrame->node = createReturnStatement(frames[1].node);
 			break;
+		case 17:
+			resultFrame->node = frames[0].node;
+			break;
 		case 18:
-			resultFrame->node = createAssignSubscriptStatement(frames[0].node, frames[2].node, frames[5].node);
+			resultFrame->node = frames[0].node;
 			break;
 		case 19:
-			resultFrame->node = frames[0].node;
+			resultFrame->node = createBinaryExpression(Operation::OR, frames[0].node, frames[2].node);
 			break;
 		case 20:
 			resultFrame->node = frames[0].node;
 			break;
 		case 21:
-			resultFrame->node = createBinaryExpression(Operation::OR, frames[0].node, frames[2].node);
+			resultFrame->node = createBinaryExpression(Operation::AND, frames[0].node, frames[2].node);
 			break;
 		case 22:
 			resultFrame->node = frames[0].node;
 			break;
 		case 23:
-			resultFrame->node = createBinaryExpression(Operation::AND, frames[0].node, frames[2].node);
-			break;
-		case 24:
-			resultFrame->node = frames[0].node;
-			break;
-		case 25:
 			resultFrame->node = createBinaryExpression(Operation::EQUALS, frames[0].node, frames[2].node);
 			break;
-		case 26:
+		case 24:
 			resultFrame->node = createBinaryExpression(Operation::NOT_EQUALS, frames[0].node, frames[2].node);
 			break;
-		case 27:
+		case 25:
 			resultFrame->node = frames[0].node;
 			break;
-		case 28:
+		case 26:
 			resultFrame->node = createBinaryExpression(Operation::GREATER, frames[0].node, frames[2].node);
 			break;
-		case 29:
+		case 27:
 			resultFrame->node = createBinaryExpression(Operation::LESSER, frames[0].node, frames[2].node);
 			break;
-		case 30:
+		case 28:
 			resultFrame->node = frames[0].node;
 			break;
-		case 31:
+		case 29:
 			resultFrame->node = createBinaryExpression(Operation::ADD, frames[0].node, frames[2].node);
 			break;
-		case 32:
+		case 30:
 			resultFrame->node = createBinaryExpression(Operation::SUBTRACT, frames[0].node, frames[2].node);
 			break;
-		case 33:
+		case 31:
 			resultFrame->node = frames[0].node;
 			break;
-		case 34:
+		case 32:
 			resultFrame->node = createBinaryExpression(Operation::MULTIPLY, frames[0].node, frames[2].node);
 			break;
-		case 35:
+		case 33:
 			resultFrame->node = createBinaryExpression(Operation::DIVIDE, frames[0].node, frames[2].node);
 			break;
-		case 36:
+		case 34:
 			resultFrame->node = createSingleTokenExpression(frames[0].node);
 			break;
-		case 37:
+		case 35:
 			resultFrame->node = frames[0].node;
 			break;
-		case 38:
+		case 36:
 			resultFrame->node = createBinaryExpression(Operation::NEGATIVE, nullptr, frames[1].node);
 			break;
-		case 39:
+		case 37:
 			resultFrame->node = frames[1].node;
 			break;
-		case 40:
+		case 38:
 			resultFrame->node = createBinaryExpression(Operation::NOT, nullptr, frames[1].node);
 			break;
-		case 41:
+		case 39:
 			resultFrame->node = frames[0].node;
 			break;
-		case 42:
+		case 40:
 			resultFrame->node = createBinaryExpression(Operation::SUBSCRIPT, frames[0].node, frames[2].node);
 			break;
+		case 41:
+			resultFrame->node = createSingleTokenExpression(frames[0].node);
+			break;
+		case 42:
+			resultFrame->node = createSingleTokenExpression(frames[0].node);
+			break;
 		case 43:
-			resultFrame->node = createSingleTokenExpression(frames[0].node);
-			break;
-		case 44:
-			resultFrame->node = createSingleTokenExpression(frames[0].node);
-			break;
-		case 45:
 			resultFrame->node = createFunctionCallExpression(frames[0].node);
 			break;
-		case 46:
+		case 44:
 			resultFrame->node = createListDeclarationExpression(frames[0].node);
 			break;
-		case 47:
+		case 45:
 			resultFrame->node = frames[1].node;
 			break;
+		case 46:
+			resultFrame->node = createSingleTokenExpression(frames[0].node);
+			break;
+		case 47:
+			resultFrame->node = createSingleTokenExpression(frames[0].node);
+			break;
 		case 48:
-			resultFrame->node = createSingleTokenExpression(frames[0].node);
-			break;
-		case 49:
-			resultFrame->node = createSingleTokenExpression(frames[0].node);
-			break;
-		case 50:
 			resultFrame->node = addToExpressionList(frames[2].node, frames[0].node);
 			break;
-		case 51:
+		case 49:
 			resultFrame->node = createExpressionList(frames[0].node);
 			break;
-		case 52:
+		case 50:
 			resultFrame->node = createFunctionCall(frames[0].node, frames[2].node);
 			break;
-		case 53:
+		case 51:
 			resultFrame->node = addToIdentifierList(frames[2].node, frames[0].node);
 			break;
-		case 54:
+		case 52:
 			resultFrame->node = createIdentifierList(frames[0].node);
 			break;
-		case 55:
+		case 53:
 			resultFrame->node = createFunctionDecStatement(frames[1].node, frames[3].node, frames[5].node);
 			break;
-		case 56:
+		case 54:
 			resultFrame->node = createDeclareStatement(frames[1].node);
 			break;
-		case 57:
+		case 55:
 			resultFrame->node = createAssignStatement(frames[0].node, frames[2].node);
 			break;
-		case 58:
+		case 56:
 			resultFrame->node = frames[1].node;
 			break;
 		default:

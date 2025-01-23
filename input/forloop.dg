@@ -4,7 +4,7 @@ for (num in enumerate(0, length(a))) {
 }
 print("\n", true);
 
-for (list in [["a", "b", "c"], [a]]) {
+for (list in [["a", "b", "c"], ["a"]]) {
     for (char in list) {
         print(char, true);
     }

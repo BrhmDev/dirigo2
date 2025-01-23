@@ -54,11 +54,13 @@ class Interpreter {
     class NativeFunctions {
     public:
         enum class FunctionName {
+            COPY,
             DIR,
             ENUMERATE,
             LENGTH,
             MOVE,
             PRINT,
+            REMOVE,
         };
 
         static void print(const Primitive &value, const Primitive& newLine);
@@ -66,6 +68,10 @@ class Interpreter {
         static Primitive dir(const Primitive& value);
 
         static void move(const Primitive& oldAddress, const Primitive& newAddress);
+
+        static void copy(const Primitive& oldAddress, const Primitive& newAddress);
+
+        static void remove(const Primitive& file);
 
         static Primitive enumerate(const Primitive& begin, const Primitive& end);
 
@@ -75,7 +81,9 @@ class Interpreter {
                                                                         {"dir", FunctionName::DIR},
                                                                         {"move", FunctionName::MOVE},
                                                                         {"enumerate", FunctionName::ENUMERATE},
-                                                                        {"length", FunctionName::LENGTH}
+                                                                        {"length", FunctionName::LENGTH},
+                                                                        {"copy", FunctionName::COPY},
+                                                                        {"remove", FunctionName::REMOVE},
         };
     };
 

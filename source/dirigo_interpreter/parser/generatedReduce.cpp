@@ -135,37 +135,43 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = createFunctionCallExpression(frames[0].node);
 			break;
 		case 42:
-			resultFrame->node = frames[1].node;
+			resultFrame->node = createListDeclarationExpression(frames[0].node);
 			break;
 		case 43:
-			resultFrame->node = createSingleTokenExpression(frames[0].node);
+			resultFrame->node = frames[1].node;
 			break;
 		case 44:
 			resultFrame->node = createSingleTokenExpression(frames[0].node);
 			break;
 		case 45:
-			resultFrame->node = addToExpressionList(frames[2].node, frames[0].node);
+			resultFrame->node = createSingleTokenExpression(frames[0].node);
 			break;
 		case 46:
-			resultFrame->node = createExpressionList(frames[0].node);
+			resultFrame->node = addToExpressionList(frames[2].node, frames[0].node);
 			break;
 		case 47:
-			resultFrame->node = createFunctionCall(frames[0].node, frames[2].node);
+			resultFrame->node = createExpressionList(frames[0].node);
 			break;
 		case 48:
-			resultFrame->node = addToIdentifierList(frames[2].node, frames[0].node);
+			resultFrame->node = createFunctionCall(frames[0].node, frames[2].node);
 			break;
 		case 49:
-			resultFrame->node = createIdentifierList(frames[0].node);
+			resultFrame->node = addToIdentifierList(frames[2].node, frames[0].node);
 			break;
 		case 50:
-			resultFrame->node = createFunctionDecStatement(frames[1].node, frames[3].node, frames[5].node);
+			resultFrame->node = createIdentifierList(frames[0].node);
 			break;
 		case 51:
-			resultFrame->node = createDeclareStatement(frames[1].node);
+			resultFrame->node = createFunctionDecStatement(frames[1].node, frames[3].node, frames[5].node);
 			break;
 		case 52:
+			resultFrame->node = createDeclareStatement(frames[1].node);
+			break;
+		case 53:
 			resultFrame->node = createAssignStatement(frames[0].node, frames[2].node);
+			break;
+		case 54:
+			resultFrame->node = frames[1].node;
 			break;
 		default:
 			break;

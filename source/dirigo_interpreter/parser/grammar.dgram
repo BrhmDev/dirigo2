@@ -63,15 +63,16 @@ start: <program>
 <factor> => %NUMBER% {$$ = createSingleTokenExpression($1);}
     | %IDENTIFIER% {$$ = createSingleTokenExpression($1);}
     | <function_call> {$$ = createFunctionCallExpression($1);}
+    | <list_dec> {$$ = createListDeclarationExpression($1);}
     | %LEFT_PAREN% <EXPR> %RIGHT_PAREN% {$$ = $2;}
     | %KEYWORD_TRUE% {$$ = createSingleTokenExpression($1);}
     | %KEYWORD_FALSE% {$$ = createSingleTokenExpression($1);}
 
 # function_calls
-<arg_list> => <EXPR> %COMMA% <arg_list> {$$ = addToExpressionList($3, $1);}
+<expr_list> => <EXPR> %COMMA% <expr_list> {$$ = addToExpressionList($3, $1);}
     | <EXPR> {$$ = createExpressionList($1);}
 
-<function_call> => %IDENTIFIER% %LEFT_PAREN% <arg_list> %RIGHT_PAREN% {$$ = createFunctionCall($1, $3);}
+<function_call> => %IDENTIFIER% %LEFT_PAREN% <expr_list> %RIGHT_PAREN% {$$ = createFunctionCall($1, $3);}
 
 <identifier_list> => %IDENTIFIER% %COMMA% <identifier_list> {$$ = addToIdentifierList($3, $1);}
     | %IDENTIFIER% {$$ = createIdentifierList($1);}
@@ -84,3 +85,6 @@ start: <program>
 
 # variable assignment
 <assign_stmt> => %IDENTIFIER% %OPERATOR_EQUAL% <EXPR> %DELIMITER% {$$ = createAssignStatement($1, $3);}
+
+# lists
+<list_dec> => %LEFT_BRACKET% <expr_list> %RIGHT_BRACKET% {$$ = $2;}

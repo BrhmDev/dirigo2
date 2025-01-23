@@ -51,3 +51,6 @@ ReturnStatement::ReturnStatement(std::unique_ptr<Expression> expression)
 
 WhileStatement::WhileStatement(std::unique_ptr<Expression> condition, std::unique_ptr<MultiStatement> body)
     : Statement(Type::WHILE), condition(std::move(condition)), body(std::move(body)) {}
+
+ListDeclarationExpression::ListDeclarationExpression(std::vector<std::unique_ptr<Expression>> expressions)
+    : Expression(Type::LIST_DECLARATION), expressions(std::move(expressions)) {}

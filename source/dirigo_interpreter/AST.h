@@ -30,6 +30,7 @@ public:
         BINARY_OPERATOR,
         FUNCTION,
         SINGLE_TOKEN,
+        LIST_DECLARATION,
     } type;
 
     explicit Expression(Type type);
@@ -63,6 +64,13 @@ public:
     explicit FunctionCallExpression(std::unique_ptr<FunctionCall> function);
 
     std::unique_ptr<FunctionCall> function;
+};
+
+class ListDeclarationExpression : public Expression {
+public:
+    explicit ListDeclarationExpression(std::vector<std::unique_ptr<Expression>> expressions);
+
+    std::vector<std::unique_ptr<Expression>> expressions;
 };
 
 class SingleTokenExpression final : public Expression {

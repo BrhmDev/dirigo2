@@ -19,6 +19,7 @@ enum class TokenType {
     KEYWORD_TRUE,
     KEYWORD_WHILE,
     LEFT_BRACE,
+    LEFT_BRACKET,
     LEFT_PAREN,
     NUMBER,
     OPERATOR_AND,
@@ -34,36 +35,13 @@ enum class TokenType {
     OPERATOR_OR,
     OPERATOR_PLUS,
     RIGHT_BRACE,
+    RIGHT_BRACKET,
     RIGHT_PAREN,
     STRING,
     END_OF_INPUT,
 };
 
-enum class VariableType {
-    EXPR,
-    FOR_STMT,
-    IF_STMT,
-    RETURN_STMT,
-    STMT,
-    STMT_BLOCK,
-    WHILE_STMT,
-    ARG_LIST,
-    ASSIGN_STMT,
-    DEC_STMT,
-    EXPR_ADD,
-    EXPR_AND,
-    EXPR_EQ,
-    EXPR_MUL,
-    EXPR_OR,
-    EXPR_REL,
-    FACTOR,
-    FACTOR_PREFIX,
-    FUNCTION_CALL,
-    FUNCTION_DEC_STMT,
-    IDENTIFIER_LIST,
-    MULTI_STMT,
-    PROGRAM,
-};
+using VariableType = size_t;
 
 namespace TokenMap {
     static std::map<std::string, TokenType> keywordMap = {

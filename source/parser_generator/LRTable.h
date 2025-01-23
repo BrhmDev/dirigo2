@@ -9,7 +9,7 @@
 using State = int32_t;
 
 enum class TokenType;
-enum class VariableType;
+using VariableType = size_t;
 
 class LRTable {
 public:

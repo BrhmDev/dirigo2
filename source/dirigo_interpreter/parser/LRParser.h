@@ -88,6 +88,8 @@ public:
     void loadTableFromFile(const std::filesystem::__cxx11::path &filePath);
 
     bool parse(const std::vector<Token> &tokens);
+
+    static ListDeclarationExpression *createListDeclarationExpression(void *expressionList);
 };
 
 #endif //MB_PROJECT_LRPARSER_H

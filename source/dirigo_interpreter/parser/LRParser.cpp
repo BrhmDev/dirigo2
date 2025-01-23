@@ -98,7 +98,9 @@ ListDeclarationExpression* LRParser::createListDeclarationExpression(void* expre
 
 std::vector<std::unique_ptr<Expression>> * LRParser::createExpressionList(void* expression) {
     const auto list = new std::vector<std::unique_ptr<Expression>>();
-    list->push_back(std::unique_ptr<Expression>(static_cast<Expression *>(expression)));
+    if (expression != nullptr) {
+        list->push_back(std::unique_ptr<Expression>(static_cast<Expression *>(expression)));
+    }
     return list;
 }
 

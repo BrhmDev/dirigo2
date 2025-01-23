@@ -234,8 +234,7 @@ LRParser::LRParser(std::string source) : source(std::move(source)) {}
 
 void LRParser::throwParserError(const Token& errorToken, const State currentState) const {
     std::stringstream message;
-    const std::string messageStart = "Syntax error at line " + std::to_string(errorToken.line) + ": ";
-    message << std::endl << messageStart;
+    std::string messageStart = "Syntax error at line " + std::to_string(errorToken.line) + ": ";
 
     std::string errorLine;
     for (int i = 0; i < messageStart.size(); ++i){
@@ -243,19 +242,19 @@ void LRParser::throwParserError(const Token& errorToken, const State currentStat
     }
     size_t pos = 0;
     size_t line = 1;
-    while (pos < source.size()){
-        if (line == errorToken.line){
-            message << source[pos];
+    while (pos < source.size() && line <= errorToken.line){
+        if (source[pos] == '\r') ++line;
+        else if (line == errorToken.line && source[pos] != '\n') {
+            messageStart.push_back(source[pos]);
             if (pos < errorToken.startPos){
                 errorLine.push_back('~');
             } else if (pos >= errorToken.startPos && pos <= errorToken.endPos){
                 errorLine.push_back('^');
             }
         }
-        if (source[pos] == '\n') ++line;
-        if (line > errorToken.line) break;
         ++pos;
     }
+    message << std::endl << messageStart << std::endl;
     message << errorLine
             << std::endl << "Expected: ";
     LRTable::Entry entry = table.getEntries()[currentState];

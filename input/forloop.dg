@@ -1,0 +1,12 @@
+for (num in 5) {
+    print("A ");
+}
+
+for (char in "Hey") {
+    print("B ");
+}
+
+set dir = "../";
+for (file in dir) {
+    print("C ");
+}

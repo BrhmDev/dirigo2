@@ -60,7 +60,6 @@ void Interpreter::executeDeclareStatement(const DeclareStatement& statement) {
 
 void Interpreter::executeAssignSubscriptStatement(const AssignSubscriptStatement& statement) {
     std::vector<Primitive>& list = stack.top().getVariableValue(statement.identifier).asList();
-    list.insert(list.begin() + getExpressionValue(*statement.subscript).asInt(), Primitive());
     list[getExpressionValue(*statement.subscript).asInt()] = getExpressionValue(*statement.expression);
 }
 

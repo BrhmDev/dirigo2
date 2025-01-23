@@ -3,16 +3,9 @@
 
 bool Interpreter::run(const std::unique_ptr<MultiStatement>& programRoot) {
     stack.emplace();
-    executeMultiStatement(*programRoot);
-    // temporary:
-    for (const auto&[fst, primitive] : stack.top().variables) {
-        std::cout << fst << " = ";
-        if (std::holds_alternative<int>(primitive.value)) {
-            std::cout << primitive.asInt();
-        } else if (std::holds_alternative<std::string>(primitive.value)) {
-            std::cout << primitive.asString();
-        }
-        std::cout << std::endl;
+    auto optionalReturn = executeMultiStatement(*programRoot);
+    if (optionalReturn.has_value()) {
+        throw std::runtime_error("Return outside of function.");
     }
     stack.pop();
     return true;

@@ -42,7 +42,7 @@ set files = dir("photos");
 print(files, true);
 
 for (file in files) {
-  move(file, "photos2");
+  copy(file, "photos2");
 }
 
 

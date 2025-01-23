@@ -65,6 +65,27 @@ void Interpreter::NativeFunctions::move(const Primitive& oldAddress, const Primi
     rename(oldAddress.asString().c_str(), (newAddress.asString() + "/" + fileName).c_str());
 }
 
+void Interpreter::NativeFunctions::copy(const Primitive& oldAddress, const Primitive& newAddress) {
+    if (oldAddress.type != PrimitiveType::STRING || newAddress.type != PrimitiveType::STRING) {
+        throw std::invalid_argument("Invalid argument type for move().");
+    }
+    if (!std::filesystem::exists(oldAddress.asString())) {
+        throw std::invalid_argument("Location does not exist.");
+    }
+    if (!std::filesystem::exists(newAddress.asString())) {
+        std::filesystem::create_directory(newAddress.asString());
+    }
+    std::string fileName = "";
+    for (int i = oldAddress.asString().size()-1; i >= 0; --i) {
+        if (oldAddress.asString()[i] != '/') {
+            fileName = oldAddress.asString()[i] + fileName;
+        } else {
+            break;
+        }
+    }
+    std::filesystem::copy(oldAddress.asString().c_str(), (newAddress.asString() + "/" + fileName).c_str());
+}
+
 Primitive Interpreter::NativeFunctions::enumerate(const Primitive& begin, const Primitive& end) {
     if (begin.type != PrimitiveType::INT || end.type != PrimitiveType::INT) {
         throw std::invalid_argument("Invalid argument type for enumerate().");

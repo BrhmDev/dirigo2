@@ -7,11 +7,11 @@ if (hello == name) {
 }
 
 if (true) {
-  print(name + " a ");
+  print(name + " a \n");
 }
 
 set hello_dirigo = hello + " " + name;
-print(hello_dirigo);
+print(hello_dirigo, true);
 
 func mod(a, b) {
     return a - b * (a/b);
@@ -36,6 +36,7 @@ while (i < 100) {
     print("|");
     i = i + 1;
 }
+print("\n");
 
 set files = dir("photos");
 
@@ -49,11 +50,10 @@ func doThing(a, b) {
   print(b, true);
 }
 
-set i = 0;
 set testDigit = - -5;
 
 while(i < 5) {
-    print(i, true);
+    print(i);
     i = i + 1;
 }
 

@@ -67,6 +67,6 @@ while (i / 2 < (10 * 10 + 4)) {
     i = 208;
 }
 
-set list = [];
+set list = ["Dirigo"];
 list = listAdd(list, "to the mooon!");
 print(list, true);

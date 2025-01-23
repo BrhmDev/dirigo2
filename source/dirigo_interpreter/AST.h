@@ -51,6 +51,7 @@ public:
         NOT_EQUALS,
         OR,
         SUBTRACT,
+        SUBSCRIPT,
     } operation;
 
     BinaryOperatorExpression(Operation operation, std::unique_ptr<Expression> lhs, std::unique_ptr<Expression> rhs);

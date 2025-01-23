@@ -50,6 +50,8 @@ struct Primitive {
 
     Primitive operator>(const Primitive& rhs) const;
 
+    Primitive operator[](const Primitive& rhs) const;
+
     [[nodiscard]] int asInt() const;
     [[nodiscard]] const std::string& asString() const;
     [[nodiscard]] const std::vector<Primitive>& asList() const;

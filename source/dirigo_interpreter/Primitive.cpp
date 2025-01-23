@@ -91,3 +91,24 @@ Primitive Primitive::operator<(const Primitive &rhs) const {
 Primitive Primitive::operator>(const Primitive &rhs) const {
     return Primitive(this->asInt() > rhs.asInt());
 }
+
+Primitive Primitive::operator[](const Primitive &rhs) const {
+    int idx = rhs.asInt();
+    if (idx < 0) {
+        throw std::runtime_error("");
+    }
+    if (type == PrimitiveType::LIST) {
+        auto list = this->asList();
+        if (idx >= list.size()) {
+            throw std::runtime_error("Index out of bound exception.");
+        }
+        return list[idx];
+    } else if (type == PrimitiveType::STRING) {
+        auto string = this->asString();
+        if (idx >= string.size()) {
+            throw std::runtime_error("Index out of bound exception.");
+        }
+        return Primitive(std::string(1, string[idx]));
+    }
+    throw std::runtime_error("Can only subscript lists or strings.");
+}

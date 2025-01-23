@@ -55,10 +55,13 @@ start: <program>
     | <expr_mul> %OPERATOR_DIVIDE% <factor_prefix> {$$ = createBinaryExpression(Operation::DIVIDE, $1, $3);}
     | %STRING% {$$ = createSingleTokenExpression($1);}
 
-<factor_prefix> => <factor> {$$ = $1;}
-    | %OPERATOR_MINUS% <factor> {$$ = createBinaryExpression(Operation::NEGATIVE, nullptr, $2);}
-    | %OPERATOR_PLUS% <factor> {$$ = $2;}
-    | %OPERATOR_NOT% <factor> {$$ = createBinaryExpression(Operation::NOT, nullptr, $2);}
+<factor_prefix> => <factor_suffix> {$$ = $1;}
+    | %OPERATOR_MINUS% <factor_suffix> {$$ = createBinaryExpression(Operation::NEGATIVE, nullptr, $2);}
+    | %OPERATOR_PLUS% <factor_suffix> {$$ = $2;}
+    | %OPERATOR_NOT% <factor_suffix> {$$ = createBinaryExpression(Operation::NOT, nullptr, $2);}
+
+<factor_suffix> => <factor> {$$ = $1;}
+    | <factor> %LEFT_BRACKET% <EXPR> %RIGHT_BRACKET% {$$ = createBinaryExpression(Operation::SUBSCRIPT, $1, $3);}
 
 <factor> => %NUMBER% {$$ = createSingleTokenExpression($1);}
     | %IDENTIFIER% {$$ = createSingleTokenExpression($1);}

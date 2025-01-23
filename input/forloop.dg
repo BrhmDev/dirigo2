@@ -1,15 +1,15 @@
 for (num in 5) {
-    print("A ");
+    print(num, true);
 }
-print("", true);
+print("\n", true);
 
 for (char in "Hey") {
     print(char, true);
 }
-print("", true);
+print("\n", true);
 
 set dir = "../";
 for (file in dir) {
     print("C ");
 }
-print("", true);
+print("\n", true);

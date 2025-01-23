@@ -51,13 +51,16 @@ class Interpreter {
     public:
         enum class FunctionName {
             PRINT,
+            DIR,
         };
         static constexpr int test = 5;
 
         static void print(const Primitive& value);
 
-        const static inline std::map<std::string, FunctionName> map = {{"print", FunctionName::PRINT}
+        static Primitive dir(const Primitive& value);
 
+        const static inline std::map<std::string, FunctionName> map = {{"print", FunctionName::PRINT},
+                                                                        {"dir", FunctionName::DIR}
         };
     };
 

@@ -19,3 +19,5 @@ if (c < 10) {
 while (c < 50) {
     c = sum(c, b);
 }
+
+print(dir("input"));

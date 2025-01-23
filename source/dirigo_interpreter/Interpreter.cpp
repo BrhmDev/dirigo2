@@ -140,7 +140,12 @@ std::optional<Primitive> Interpreter::executeNativeFunctionCall(const NativeFunc
             ensureArgumentCount(arguments, 1);
             NativeFunctions::print(arguments[0]);
             break;
-        }
+        case NativeFunctions::FunctionName::DIR:
+            ensureArgumentCount(arguments, 1);
+            return NativeFunctions::dir(arguments[0]);
+        default:
+            throw std::invalid_argument("Native function doesn't exist.");
+    }
     return {};
 }
 

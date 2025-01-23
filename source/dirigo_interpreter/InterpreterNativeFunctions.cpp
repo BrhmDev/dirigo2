@@ -1,5 +1,6 @@
 #include "Interpreter.h"
 #include <iostream>
+#include <filesystem>
 
 void Interpreter::NativeFunctions::print(const Primitive& value) {
     switch (value.type) {
@@ -24,4 +25,18 @@ void Interpreter::NativeFunctions::print(const Primitive& value) {
         case PrimitiveType::null:
             break;
     }
+}
+
+Primitive Interpreter::NativeFunctions::dir(const Primitive& value) {
+    if (value.type != PrimitiveType::STRING) {
+        throw std::invalid_argument("Invalid argument type for dir.");
+    }
+    if (!std::filesystem::exists(value.asString())) {
+        throw std::invalid_argument("Directory does not exist.");
+    }
+    std::vector<Primitive> result = {};
+    for (const auto &entry : std::filesystem::directory_iterator(value.asString())) {
+        result.emplace_back(PrimitiveType::STRING, entry.path().string());
+    }
+    return {PrimitiveType::LIST, result};
 }

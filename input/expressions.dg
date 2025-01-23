@@ -12,7 +12,7 @@ set c = sum(a, b);
 if (c < 10) {
     c = 11;
 } else {
-    c = c + 1;
+    c = c + 1;git
 }
 
 while (c < 50) {

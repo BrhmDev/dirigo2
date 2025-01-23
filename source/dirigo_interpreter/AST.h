@@ -95,6 +95,7 @@ public:
     enum class Type {
         ASSIGN,
         DEC,
+        ASSIGN_SUBSCRIPT,
         FOR,
         FUNCTION_CALL,
         FUNCTION_DEC,
@@ -119,6 +120,16 @@ public:
     explicit DeclareStatement(std::unique_ptr<AssignStatement> assignStatement);
 
     std::unique_ptr<AssignStatement> assignStatement;
+};
+
+class AssignSubscriptStatement : public Statement {
+public:
+    AssignSubscriptStatement(Identifier identifier, std::unique_ptr<Expression> subscript,
+                             std::unique_ptr<Expression> expression);
+
+    Identifier identifier;
+    std::unique_ptr<Expression> subscript;
+    std::unique_ptr<Expression> expression;
 };
 
 class ForStatement : public Statement {

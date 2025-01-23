@@ -15,11 +15,11 @@ const std::string &Primitive::asString() const {
     return std::get<std::string>(value);
 }
 
-const std::vector<Primitive> & Primitive::asList() const {
+std::vector<Primitive> & Primitive::asList() const {
     if (type != PrimitiveType::LIST) {
         throw std::runtime_error("Type error: Expected LIST");
     }
-    return std::get<std::vector<Primitive>>(value);
+    return (std::vector<Primitive>&) std::get<std::vector<Primitive>>(value);
 }
 
 Primitive Primitive::operator+(const Primitive &rhs) const {

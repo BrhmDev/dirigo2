@@ -177,6 +177,17 @@ DeclareStatement* LRParser::createDeclareStatement(void* assignStatement) {
     };
 }
 
+AssignSubscriptStatement* LRParser::createAssignSubscriptStatement(void* identifierToken, void* subscriptExpression, void* expression) {
+    const auto* identifier = static_cast<Token *>(identifierToken);
+    const auto stmt = new AssignSubscriptStatement {
+            identifier->value,
+            std::unique_ptr<Expression>(static_cast<Expression *>(subscriptExpression)),
+            std::unique_ptr<Expression>(static_cast<Expression *>(expression)),
+    };
+    delete identifier;
+    return stmt;
+}
+
 ReturnStatement* LRParser::createReturnStatement(void* expression) {
     return new ReturnStatement(std::unique_ptr<Expression>(static_cast<Expression *>(expression)));
 }

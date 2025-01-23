@@ -4,14 +4,16 @@ for (num in enumerate(0, length(a))) {
 }
 print("\n", true);
 
-for (char in "Hey") {
-    print(char, true);
+for (list in [["a", "b", "c"], [a]]) {
+    for (char in list) {
+        print(char, true);
+    }
 }
 print("\n", true);
 
-set d = "input";
+set d = dir("input");
 print(length(d), true);
-for (file in dir(d)) {
+for (file in d) {
     print(file, true);
 }
 print("\n", true);

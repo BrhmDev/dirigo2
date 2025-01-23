@@ -57,15 +57,6 @@ void LRParser::OnShift(void** result, Token& token) {
     *result = new Token(token.type, token.value, token.line);
 }
 
-void *LRParser::createNode(Label label, void *n1, void *n2, void *n3, void *n4) {
-    std::vector<ASTNode*> children;
-    if (n1 != nullptr) children.push_back((ASTNode*) n1);
-    if (n2 != nullptr) children.push_back((ASTNode*) n2);
-    if (n3 != nullptr) children.push_back((ASTNode*) n3);
-    if (n4 != nullptr) children.push_back((ASTNode*) n4);
-    return new ASTNode(label, children);
-}
-
 BinaryOperatorExpression* LRParser::createBinaryExpression(BinaryOperatorExpression::Operation operation, void* lhsExpression, void* rhsExpression) {
     return new BinaryOperatorExpression {
         operation,
@@ -219,23 +210,6 @@ FunctionCall* LRParser::createFunctionCall(void* identifierToken, void* expressi
     delete identifier;
     delete list;
     return func;
-}
-
-
-void *LRParser::addNodeToFront(void* parent, void* child) {
-    auto* parentAst = (ASTNode*) parent;
-    auto* childAst = (ASTNode*) child;
-    parentAst->children.resize(parentAst->children.size() + 1);
-    for (size_t i = parentAst->children.size() - 1; i > 0; --i) {
-        parentAst->children[i] = parentAst->children[i - 1];
-    }
-    parentAst->children[0] = childAst;
-    return parentAst;
-}
-
-ASTNode *LRParser::addNodeToBack(ASTNode *parent, ASTNode *child) {
-    parent->children.push_back(child);
-    return parent;
 }
 
 void LRParser::saveAST(void *multiStatement) {

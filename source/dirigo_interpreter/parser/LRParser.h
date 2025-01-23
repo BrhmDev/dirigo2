@@ -44,12 +44,6 @@ private:
 
     void OnShift(void** result, Token &token);
 
-    static void* createNode(Label label,void* n1 = nullptr, void* n2 = nullptr, void* n3 = nullptr, void* n4 = nullptr); // a maximum of 4 pointers
-
-    static void *addNodeToFront(void *parent, void *child);
-
-    static ASTNode *addNodeToBack(ASTNode *parent, ASTNode *child);
-
     void throwParserError(const Token& errorToken, State currentState);
 
     void saveAST(void * multistatement);

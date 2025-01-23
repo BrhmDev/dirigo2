@@ -1,0 +1,35 @@
+
+func quickSortRec(left, right, list) {
+    if (left + 1 > right) {
+        return list;
+    }
+    set pivot = list[right];
+    set swapIndex = left;
+
+    // partition
+    set i = left;
+    while (i < right + 1) {
+        if (list[i] < pivot + 1) {
+
+            set swap = list[swapIndex];
+            list[swapIndex] = list[i];
+            list[i] = swap;
+
+            swapIndex = swapIndex + 1;
+        }
+        i = i + 1;
+    }
+    list = quickSortRec(left, swapIndex - 2, list);
+    list = quickSortRec(swapIndex, right, list);
+    return list;
+}
+
+func quickSort(list) {
+    return quickSortRec(0, length(list) - 1, list);
+}
+
+
+set list = [3, 1, 4, 5, 8 ,2, 99, 4, -2, 6];
+print(quickSort(list));
+
+

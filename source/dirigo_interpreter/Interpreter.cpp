@@ -92,7 +92,10 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
         }
     }
     else if (std::holds_alternative<std::string>(iterable)) {
-        for (auto& character : std::get<1>(iterable)) {
+        executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
+        for (char character : std::get<1>(iterable)) {
+            char* c = &character;
+            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(c))});
             executeMultiStatement(*statement.body);
         }
     }

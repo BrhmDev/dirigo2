@@ -83,29 +83,6 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
     return {};
 }
 
-std::string Interpreter::listToString(const std::vector<Primitive> &list) {
-    std::string result;
-    bool first = true;
-    if (list.empty()) {
-        return result;
-    }
-    for (const auto & it : list) {
-        if (it.type == PrimitiveType::INT) {
-            result += std::to_string(it.asInt());
-        } else if (it.type == PrimitiveType::STRING) {
-            result += it.asString();
-        } else if (it.type == PrimitiveType::LIST) {
-            result += "[" + listToString(it.asList()) + "]";
-        }
-        if (first) {
-            first = false;
-        } else {
-            result += ", ";
-        }
-    }
-    return result;
-}
-
 std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
     size_t varCount = stack.top().getVariableSize();
     const Primitive list = getExpressionValue(*statement.inExpression);

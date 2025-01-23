@@ -39,9 +39,10 @@ while (i < 100) {
 print("\n");
 
 set files = dir("photos");
+print(files, true);
 
 for (file in files) {
-  move(file, "photos2/hoi.txt");
+  move(file, "photos2");
 }
 
 

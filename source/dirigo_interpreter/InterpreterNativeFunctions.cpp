@@ -75,7 +75,7 @@ void Interpreter::NativeFunctions::copy(const Primitive& oldAddress, const Primi
     if (!std::filesystem::exists(newAddress.asString())) {
         std::filesystem::create_directory(newAddress.asString());
     }
-    std::string fileName = "";
+    std::string fileName;
     for (int i = oldAddress.asString().size()-1; i >= 0; --i) {
         if (oldAddress.asString()[i] != '/') {
             fileName = oldAddress.asString()[i] + fileName;
@@ -115,4 +115,14 @@ Primitive Interpreter::NativeFunctions::length(const Primitive& primitive) {
         return {PrimitiveType::INT, static_cast<int>(primitive.asList().size())};
     }
     throw std::invalid_argument("Invalid argument type for length().");
+}
+
+Primitive Interpreter::NativeFunctions::listAdd(Primitive& list, const Primitive& element) {
+    if (list.type != PrimitiveType::LIST) {
+        throw std::invalid_argument("Invalid argument type for list in listAdd().");
+    }
+    auto result = std::get<std::vector<Primitive>>(list.value);
+    result.push_back(element);
+    list.value = std::move(result);
+    return list;
 }

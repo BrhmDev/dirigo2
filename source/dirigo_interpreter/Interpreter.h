@@ -58,6 +58,7 @@ class Interpreter {
             DIR,
             ENUMERATE,
             LENGTH,
+            LISTADD,
             MOVE,
             PRINT,
             REMOVE,
@@ -77,6 +78,8 @@ class Interpreter {
 
         static Primitive length(const Primitive& primitive);
 
+        static Primitive listAdd(Primitive& list, const Primitive& element);
+
         const static inline std::map<std::string, FunctionName> map = {{"print", FunctionName::PRINT},
                                                                         {"dir", FunctionName::DIR},
                                                                         {"move", FunctionName::MOVE},
@@ -84,6 +87,7 @@ class Interpreter {
                                                                         {"length", FunctionName::LENGTH},
                                                                         {"copy", FunctionName::COPY},
                                                                         {"remove", FunctionName::REMOVE},
+                                                                        {"listAdd", FunctionName::LISTADD}
         };
     };
 

@@ -1,0 +1,11 @@
+// DIRIGO DEMO: copy operation
+// Aided by ChatGPT4
+
+// Verkrijg een lijst van bestanden in de directory "source"
+set sourceFiles = dir("input/demo/sourceFiles");
+
+// Controleer of de directory "backup" bestaat en kopieer alle bestanden ernaartoe
+for (file in sourceFiles) {
+    copy(file, "input/demo/backup");
+}
+print("Bestanden gekopieerd naar 'backup'.\n");

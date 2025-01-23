@@ -1,0 +1,4 @@
+1. Put some files in the 'sourceFiles' dir and empty the 'backup' and 'processed' dir
+2. Run copy.dg
+3. Run move.dg
+4. Run remove.dg

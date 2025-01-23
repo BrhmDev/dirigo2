@@ -14,75 +14,79 @@ const std::string &Primitive::asString() const {
     return std::get<std::string>(value);
 }
 
-const std::vector<PrimitiveType> &Primitive::asList() const {
+const std::vector<Primitive> & Primitive::asList() const {
     if (type != PrimitiveType::LIST) {
         throw std::runtime_error("Type error: Expected LIST");
     }
-    return std::get<std::vector<PrimitiveType>>(value);
+    return std::get<std::vector<Primitive>>(value);
 }
 
 Primitive Primitive::operator+(const Primitive &rhs) const {
     if (type != rhs.type) {
         throw std::runtime_error("Cannot sum incompatible types!");
     }
-    if (type == PrimitiveType::STRING) return this->asString() + rhs.asString();
-    return this->asInt() + rhs.asInt();
+    if (type == PrimitiveType::STRING) return Primitive(this->asString() + rhs.asString());
+    return Primitive(this->asInt() + rhs.asInt());
 }
 
 Primitive::Primitive() : type(PrimitiveType::null) {}
 
 Primitive::Primitive(const std::string &string) : type(PrimitiveType::STRING), value(string) {}
 
-Primitive::Primitive(std::vector<PrimitiveType> list) : type(PrimitiveType::LIST), value(list) {}
+Primitive::Primitive(std::vector<Primitive> list) : type(PrimitiveType::LIST), value(list) {}
 
 Primitive::Primitive(int integer) : type(PrimitiveType::INT), value(integer) {}
 
 Primitive Primitive::operator-(const Primitive &rhs) const {
-    return this->asInt() + rhs.asInt();
+    return Primitive(this->asInt() - rhs.asInt());
 }
 
 Primitive Primitive::operator&&(const Primitive &rhs) const {
-    return this->asInt() && rhs.asInt();
+    return Primitive(this->asInt() && rhs.asInt());
 }
 
 Primitive Primitive::operator||(const Primitive &rhs) const {
-    return this->asInt() || rhs.asInt();
+    return Primitive(this->asInt() || rhs.asInt());
 }
 
 Primitive Primitive::operator*(const Primitive &rhs) const {
-    return this->asInt() * rhs.asInt();
+    return Primitive(this->asInt() * rhs.asInt());
 }
 
 Primitive Primitive::operator/(const Primitive &rhs) const {
     if (rhs.asInt() == 0) {
         throw std::runtime_error("Cannot divide by 0!");
     }
-    return this->asInt() / rhs.asInt();
+    return Primitive(this->asInt() / rhs.asInt());
 }
 
 Primitive Primitive::operator-() const {
-    return -this->asInt();
+    return Primitive(-this->asInt());
 }
 
-Primitive::Primitive(PrimitiveType type, const std::variant<int, std::string, std::vector<PrimitiveType>> &value)
+Primitive::Primitive(PrimitiveType type, const std::variant<int, std::string, std::vector<Primitive>> &value)
         : type(type), value(value) {}
 
 Primitive Primitive::operator!() const {
-    return !this->asInt();
+    return Primitive(!this->asInt());
 }
 
-Primitive Primitive::operator==(const Primitive &rhs) const {
+bool Primitive::operator==(const Primitive &rhs) const {
     return this->type == rhs.type && this->value == rhs.value;
 }
 
+Primitive Primitive::equals(const Primitive &rhs) const {
+    return Primitive(this->type == rhs.type && this->value == rhs.value);
+}
+
 Primitive Primitive::operator!=(const Primitive &rhs) const {
-    return !(*this == rhs);
+    return !(this->equals(rhs));
 }
 
 Primitive Primitive::operator<(const Primitive &rhs) const {
-    return this->asInt() < rhs.asInt();
+    return Primitive(this->asInt() < rhs.asInt());
 }
 
 Primitive Primitive::operator>(const Primitive &rhs) const {
-    return this->asInt() > rhs.asInt();
+    return Primitive(this->asInt() > rhs.asInt());
 }

@@ -22,14 +22,16 @@ bool Interpreter::run(const std::unique_ptr<MultiStatement> &programRoot) {
   return true;
 }
 
-void Interpreter::executeMultiStatement(const MultiStatement &multiStatement) {
+std::optional<Primitive> Interpreter::executeMultiStatement(const MultiStatement &multiStatement) {
     for (auto &statement : multiStatement.statements) {
-        executeStatement(*statement);
+        auto optionalReturn = executeStatement(*statement);
+        if (optionalReturn.has_value()) return optionalReturn;
     }
+    return {};
 }
 
 
-void Interpreter::executeStatement(Statement &statement) {
+std::optional<Primitive> Interpreter::executeStatement(Statement &statement) {
     switch (statement.type) {
         case Statement::Type::ASSIGN:
             executeAssignStatement(static_cast<AssignStatement&>(statement));
@@ -38,25 +40,25 @@ void Interpreter::executeStatement(Statement &statement) {
             executeAssignStatement(*(static_cast<DeclareStatement&>(statement)).assignStatement, true);
             break;
         case Statement::Type::IF:
-            executeIfStatement(static_cast<IfStatement&>(statement));
-            break;
+            return executeIfStatement(static_cast<IfStatement&>(statement));
         case Statement::Type::FOR:
             // TODO: implement For-loop
+            throw;
             break;
         case Statement::Type::WHILE:
-            executeWhileStatement(*static_cast<WhileStatement*>(&statement));
-            break;
+            return executeWhileStatement(*static_cast<WhileStatement*>(&statement));
         case Statement::Type::FUNCTION_DEC:
             executeFunctionDeclare(*static_cast<FunctionDecStatement*>(&statement));
             break;
         case Statement::Type::FUNCTION_CALL:
-            executeFunctionCall(*static_cast<FunctionCallStatement*>(&statement)->function);
+            executeFunctionCall(*static_cast<FunctionCallStatement&>(statement).function);
             break;
         case Statement::Type::RETURN:
-            throw ReturnException(getExpressionValue(*static_cast<ReturnStatement*>(&statement)->expression));
+            return getExpressionValue(*static_cast<ReturnStatement&>(statement).expression);
         default:
             throw std::runtime_error("Unsupported statement type");
     }
+    return {};
 }
 void Interpreter::executeAssignStatement(const AssignStatement &statement, const bool declare) {
     const Identifier identifier = statement.identifier;
@@ -66,17 +68,21 @@ void Interpreter::executeAssignStatement(const AssignStatement &statement, const
     stack.top().variables[identifier] = getExpressionValue(*statement.expression);
 }
 
-void Interpreter::executeIfStatement(const IfStatement &statement) {
+std::optional<Primitive> Interpreter::executeIfStatement(const IfStatement &statement) {
     if (getExpressionValue(*statement.condition).asInt()){
-        executeMultiStatement(*statement.ifBody);
+        auto optionalReturn = executeMultiStatement(*statement.ifBody);
+        if (optionalReturn.has_value()) return optionalReturn;
     } else if (statement.elseBody != nullptr) {
-        executeMultiStatement(*statement.elseBody);
+        auto optionalReturn = executeMultiStatement(*statement.elseBody);
+        if (optionalReturn.has_value()) return optionalReturn;
     }
+    return {};
 }
 
-void Interpreter::executeWhileStatement(const WhileStatement &statement) {
-    while (getExpressionValue(*statement.condition).asInt()){
-        executeMultiStatement(*statement.body);
+std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement &statement) {
+    while (getExpressionValue(*statement.condition).asInt()) {
+        auto optionalReturn = executeMultiStatement(*statement.body);
+        if (optionalReturn.has_value()) return optionalReturn;
     }
 }
 
@@ -91,45 +97,65 @@ void Interpreter::executeFunctionDeclare(FunctionDecStatement &statement) {
     declaredFunctions.emplace(funcName, Function { argIdentifiers, *statement.body});
 }
 
-Primitive Interpreter::executeFunctionCall(FunctionCall &statement) {
+std::optional<Primitive> Interpreter::executeFunctionCall(FunctionCall &statement) {
     std::string funcName = statement.identifier;
-    std::vector<Expression> argList = {};
-    for (const auto & argument : statement.arguments) {
-        argList.push_back(*argument);
-    }
-    if (!declaredFunctions.contains(funcName)){throw std::runtime_error("Undefined function: " + funcName);}
 
+    // check if native
+    auto nativeIt = NativeFunctions::map.find(statement.identifier);
+    if (nativeIt != NativeFunctions::map.end()) {
+        std::vector<Primitive> arguments;
+        arguments.reserve(statement.arguments.size());
+        for (const auto &item: statement.arguments) {
+            arguments.push_back(getExpressionValue(*item));
+        }
+        return executeNativeFunctionCall(nativeIt->second, arguments);
+    }
+
+    // check if declared
     auto it = declaredFunctions.find(funcName);
     if (it == declaredFunctions.end()) {
         throw std::runtime_error("Function \"" + funcName + "\" is not defined.");
     }
+
     Function func = it->second;
     StackFrame newFrame = StackFrame{std::map<std::string, Primitive>()};
-    if (func.paramIdentifiers.size() != argList.size()) {
+    if (func.paramIdentifiers.size() != statement.arguments.size()) {
         throw std::runtime_error("Function does not have the same number of arguments");
     }
     for (int i = 0; i < func.paramIdentifiers.size(); ++i) {
-        Expression arg = argList[i];
-        std::string argIdentifier = static_cast<SingleTokenExpression*>(&arg)->tokenValue;
-        Primitive argValue = stack.top().variables[argIdentifier];
-        newFrame.variables[func.paramIdentifiers[i]] = argValue;
+        newFrame.variables[func.paramIdentifiers[i]] = getExpressionValue(*statement.arguments[i]);
     }
     stack.push(newFrame);
-    Primitive returnValue;
-    try {
-        executeMultiStatement(func.multiStatement);
-    } catch (ReturnException& e) {
-        returnValue = e.value;
-    }
+    auto optionalReturnValue = executeMultiStatement(func.multiStatement);
     stack.pop();
-    return returnValue;
+    return optionalReturnValue;
+}
+
+std::optional<Primitive> Interpreter::executeNativeFunctionCall(NativeFunctions::FunctionName funcName, std::vector<Primitive>& arguments) {
+    switch (funcName) {
+        case NativeFunctions::FunctionName::PRINT:
+            ensureArgumentCount(arguments, 1);
+            NativeFunctions::print(arguments[0]);
+            break;
+    }
+    return {};
+}
+
+void Interpreter::ensureArgumentCount(const std::vector<Primitive>& arguments, int count) {
+    if (arguments.size() != count) {
+        throw std::runtime_error("Function has " + std::to_string(count) + " arguments but " + std::to_string(arguments.size()) + " were given.");
+    }
 }
 
 Primitive Interpreter::getExpressionValue(Expression &expr) {
     // function:
     if (expr.type == Expression::Type::FUNCTION) {
         auto& f_c_expr = static_cast<FunctionCallExpression&>(expr);
-        return executeFunctionCall(*f_c_expr.function);
+        auto optionalReturnValue = executeFunctionCall(*f_c_expr.function);
+        if (!optionalReturnValue.has_value()) {
+            throw std::runtime_error("Function did not return value!");
+        }
+        return optionalReturnValue.value();
     }
     if (expr.type == Expression::Type::SINGLE_TOKEN){
         auto& s_t_expr = static_cast<SingleTokenExpression&>(expr);
@@ -179,7 +205,7 @@ Primitive Interpreter::getExpressionValue(Expression &expr) {
             return !rhsValue;
         // comparison:
         case BinaryOperatorExpression::Operation::EQUALS:
-            return lhsValue == rhsValue;
+            return lhsValue.equals(rhsValue);
         case BinaryOperatorExpression::Operation::NOT_EQUALS:
             return lhsValue != rhsValue;
         case BinaryOperatorExpression::Operation::GREATER:

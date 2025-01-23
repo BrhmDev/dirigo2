@@ -7,6 +7,7 @@
 #include <stack>
 #include <map>
 #include <utility>
+#include <optional>
 #include "AST.h"
 #include "Primitive.h"
 #include "stdexcept"
@@ -36,22 +37,41 @@ class Interpreter {
 
     Primitive getExpressionValue(Expression &expr);
 
-    void executeStatement(Statement &statement);
+    std::optional<Primitive> executeStatement(Statement &statement);
 
-    void executeMultiStatement(const MultiStatement &multiStatement);
+    std::optional<Primitive> executeMultiStatement(const MultiStatement &multiStatement);
 
     void executeAssignStatement(const AssignStatement &statement, bool declare = false);
 
-    void executeIfStatement(const IfStatement &statement);
+    std::optional<Primitive> executeIfStatement(const IfStatement &statement);
 
-    void executeWhileStatement(const WhileStatement &statement);
+    std::optional<Primitive> executeWhileStatement(const WhileStatement &statement);
 
     void executeFunctionDeclare(FunctionDecStatement &statement);
 
-    Primitive executeFunctionCall(FunctionCall &statement);
+    std::optional<Primitive> executeFunctionCall(FunctionCall &statement);
 
+    class NativeFunctions {
+    public:
+        enum class FunctionName {
+            PRINT,
+        };
+        static const int test = 5;
+
+        static void print(const Primitive &value);
+
+        const static inline std::map<std::string, FunctionName> map = {
+                {"print", FunctionName::PRINT}
+
+        };
+    };
 public:
     bool run(const std::unique_ptr<MultiStatement> &programRoot);
+
+    static void ensureArgumentCount(const std::vector<Primitive> &arguments, int count);
+
+    static std::optional<Primitive>
+    executeNativeFunctionCall(NativeFunctions::FunctionName funcName, std::vector<Primitive> &arguments);
 };
 
 

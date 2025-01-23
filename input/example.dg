@@ -7,11 +7,35 @@ if (hello == name) {
 }
 
 if (true) {
-  print(name);
+  print(name + " a ");
 }
 
-set hello_dirigo = hello + dirigo;
+set hello_dirigo = hello + " " + name;
 print(hello_dirigo);
+
+func mod(a, b) {
+    return a - b * (a/b);
+}
+
+// fizzbuzz
+set i = 0;
+while (i < 100) {
+    if (mod(i, 3) == 0 && mod(i, 5) == 0) {
+        print("FizzBuzz"); // print both
+    } else {
+        if (mod(i, 3) == 0) {
+            print("Fizz"); // print fizz
+        } else {
+            if (mod(i, 5) == 0) {
+                print("Buzz"); // print buzz
+            } else {
+                print(i);
+            }
+        }
+    }
+    print("|");
+    i = i + 1;
+}
 
 set files = dir("/photos");
 
@@ -39,21 +63,3 @@ while (i / 2 < (10 * 10 + 4)) {
 }
 
 
-func mod(a, b) {
-    return a - b * (a/b);
-}
-
-// fizzbuzz
-set i = 0;
-while (i < 100) {
-    if (mod(i, 3) == 0 && mod(i, 5) == 0) {
-        print("FizzBuzz"); // print both
-    } else {
-        if (mod(i, 3) == 0) {
-            print("Fizz"); // print fizz
-        }
-        if (mod(i, 5) == 0) {
-            print("Buzz"); // print buzz
-        }
-    }
-}

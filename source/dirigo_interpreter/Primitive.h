@@ -14,16 +14,16 @@ enum class PrimitiveType {
 };
 
 struct Primitive {
-    PrimitiveType type ;
-    std::variant<int, std::string, std::vector<PrimitiveType>> value;
+    Primitive(PrimitiveType type, const std::variant<int, std::string, std::vector<Primitive>> &value);
 
-    Primitive(const std::string& string);
-    Primitive(int integer);
-    Primitive(std::vector<PrimitiveType> list);
+    PrimitiveType type;
+    std::variant<int, std::string, std::vector<Primitive>> value;
+
+    explicit Primitive(const std::string& string);
+    explicit Primitive(int integer);
+    explicit Primitive(std::vector<Primitive> list);
 
     Primitive();
-
-    Primitive(PrimitiveType type, const std::variant<int, std::string, std::vector<PrimitiveType>> &value);
 
     Primitive operator+(const Primitive& rhs) const;
 
@@ -41,7 +41,9 @@ struct Primitive {
 
     Primitive operator!() const;
 
-    Primitive operator==(const Primitive& rhs) const;
+    bool operator==(const Primitive& rhs) const;
+
+    [[nodiscard]] Primitive equals(const Primitive& rhs) const;
 
     Primitive operator!=(const Primitive& rhs) const;
 
@@ -51,7 +53,7 @@ struct Primitive {
 
     [[nodiscard]] int asInt() const;
     [[nodiscard]] const std::string& asString() const;
-    [[nodiscard]] const std::vector<PrimitiveType>& asList() const;
+    [[nodiscard]] const std::vector<Primitive> & asList() const;
 };
 
 #endif //PRIMITIVE_H

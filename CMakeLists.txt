@@ -37,6 +37,7 @@ add_executable(dirigo
         source/dirigo_interpreter/Interpreter.h
         source/dirigo_interpreter/Primitive.cpp
         source/dirigo_interpreter/Primitive.h
+        source/dirigo_interpreter/InterpreterNativeFunctions.cpp
 )
 set_target_properties(dirigo PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dirigo/)
 

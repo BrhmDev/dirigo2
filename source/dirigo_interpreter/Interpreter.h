@@ -23,12 +23,6 @@ class Interpreter {
     std::map<std::string, Function> declaredFunctions;
     std::stack<StackFrame> stack;
 
-    struct ReturnException final: std::exception {
-        Primitive value;
-
-        explicit ReturnException(Primitive returnValue) : value(std::move(returnValue)) {}
-    };
-
     Primitive getExpressionValue(Expression& expr);
 
     std::optional<Primitive> executeStatement(Statement& statement);
@@ -54,9 +48,8 @@ class Interpreter {
             DIR,
             MOVE,
         };
-        static constexpr int test = 5;
 
-        static void print(const Primitive& value, const Primitive& newLine);
+        static void print(const Primitive &value, const Primitive& newLine);
 
         static Primitive dir(const Primitive& value);
 

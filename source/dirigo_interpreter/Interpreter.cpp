@@ -84,7 +84,24 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
 }
 
 std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
-    // TODO: make for-loop
+    Expression& expression = *statement.inExpression;
+    auto iterable = getExpressionValue(expression).value;
+    if (std::holds_alternative<int>(iterable)) {
+        for (int i=0; i<std::get<0>(iterable); i++) {
+            executeMultiStatement(*statement.body);
+        }
+    }
+    else if (std::holds_alternative<std::string>(iterable)) {
+        for (auto& character : std::get<1>(iterable)) {
+            executeMultiStatement(*statement.body);
+        }
+    }
+    else if (std::holds_alternative<std::vector<Primitive>>(iterable)) {
+        auto& list = std::get<2>(iterable);
+        for (auto& item : list) {
+            executeMultiStatement(*statement.body);
+        }
+    }
     return {};
 }
 

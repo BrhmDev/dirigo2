@@ -2,7 +2,7 @@
 #include <iostream>
 #include <filesystem>
 
-void Interpreter::NativeFunctions::print(const Primitive& value) {
+void Interpreter::NativeFunctions::print(const Primitive& value, const Primitive& newLine) {
     switch (value.type) {
         case PrimitiveType::INT:
             std::cout << value.asInt();
@@ -14,7 +14,7 @@ void Interpreter::NativeFunctions::print(const Primitive& value) {
             std::cout << "[";
             auto& list = value.asList();
             for (auto it = list.begin(); it < list.end(); ++it) {
-                print(*it);
+                print(*it, Primitive(PrimitiveType::INT, 0));
                 if (it + 1 != list.end()) {
                     std::cout << ", ";
                 }
@@ -24,6 +24,9 @@ void Interpreter::NativeFunctions::print(const Primitive& value) {
         }
         case PrimitiveType::null:
             break;
+    }
+    if (newLine.asInt()) {
+        std::cout << std::endl;
     }
 }
 

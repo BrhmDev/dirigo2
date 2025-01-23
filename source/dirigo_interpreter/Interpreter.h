@@ -56,7 +56,7 @@ class Interpreter {
         };
         static constexpr int test = 5;
 
-        static void print(const Primitive& value);
+        static void print(const Primitive& value, const Primitive& newLine);
 
         static Primitive dir(const Primitive& value);
 
@@ -74,7 +74,7 @@ public:
     static void ensureArgumentCount(const std::vector<Primitive>& arguments, int count);
 
     static std::optional<Primitive> executeNativeFunctionCall(NativeFunctions::FunctionName funcName,
-                                                              const std::vector<Primitive>& arguments);
+                                                                std::vector<Primitive>& arguments);
 };
 
 #endif // MB_PROJECT_INTERPRETER_H

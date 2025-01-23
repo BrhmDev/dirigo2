@@ -20,5 +20,7 @@ while (c < 50) {
     c = sum(c, b);
 }
 
+print("In input we find: ");
 set d = dir("input");
-print(d);
+set e = true;
+print(d, e);

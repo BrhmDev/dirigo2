@@ -134,11 +134,14 @@ std::optional<Primitive> Interpreter::executeFunctionCall(FunctionCall& statemen
 }
 
 std::optional<Primitive> Interpreter::executeNativeFunctionCall(const NativeFunctions::FunctionName funcName,
-                                                                const std::vector<Primitive>& arguments) {
+                                                                std::vector<Primitive>& arguments) {
     switch (funcName) {
         case NativeFunctions::FunctionName::PRINT:
-            ensureArgumentCount(arguments, 1);
-            NativeFunctions::print(arguments[0]);
+            if (arguments.size() == 1) {
+                arguments.emplace_back(PrimitiveType::INT, 0);
+            }
+            ensureArgumentCount(arguments, 2);
+            NativeFunctions::print(arguments[0], arguments[1]);
             break;
         case NativeFunctions::FunctionName::DIR:
             ensureArgumentCount(arguments, 1);

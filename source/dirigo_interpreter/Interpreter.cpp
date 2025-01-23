@@ -81,28 +81,55 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
     return {};
 }
 
+std::string Interpreter::listToString(const std::vector<Primitive> &list) {
+    std::string result;
+    bool first = true;
+    if (list.empty()) {
+        return result;
+    }
+    for (const auto & it : list) {
+        if (it.type == PrimitiveType::INT) {
+            result += std::to_string(it.asInt());
+        } else if (it.type == PrimitiveType::STRING) {
+            result += it.asString();
+        } else if (it.type == PrimitiveType::LIST) {
+            result += "[" + listToString(it.asList()) + "]";
+        }
+        if (first) {
+            first = false;
+        } else {
+            result += ", ";
+        }
+    }
+    return result;
+}
+
 std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
     stack.emplace(stack.top().variables);
-    Expression& expression = *statement.inExpression;
-    auto iterable = getExpressionValue(expression).value;
+    auto iterable = getExpressionValue(*statement.inExpression).value;
     if (std::holds_alternative<int>(iterable)) {
         executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::NUMBER, "0")}, true);
         for (int i=0; i < std::get<0>(iterable); i++) {
             executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::to_string(i))});
             executeMultiStatement(*statement.body);
         }
-    }
-    else if (std::holds_alternative<std::string>(iterable)) {
+    } else if (std::holds_alternative<std::string>(iterable)) {
         executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
         for (char character : std::get<1>(iterable)) {
-            char* c = &character;
-            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(c))});
+            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(&character))});
             executeMultiStatement(*statement.body);
         }
     }
     else if (std::holds_alternative<std::vector<Primitive>>(iterable)) {
-        auto& list = std::get<2>(iterable);
-        for (Primitive& item : list) {
+        executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
+        for (Primitive& item : std::get<2>(iterable)) {
+            if (item.type == PrimitiveType::INT) {
+                executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::NUMBER, std::to_string(item.asInt()))});
+            } else if (item.type == PrimitiveType::STRING) {
+                executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, item.asString())});
+            } else if (item.type == PrimitiveType::LIST) {
+                executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, listToString(item.asList()))});
+            }
             executeMultiStatement(*statement.body);
         }
     }

@@ -35,6 +35,8 @@ class Interpreter {
 
     std::optional<Primitive> executeWhileStatement(const WhileStatement& statement);
 
+    static std::string listToString(const std::vector<Primitive> &list);
+
     std::optional<Primitive> executeForStatement(const ForStatement& statement);
 
     void executeFunctionDeclare(const FunctionDecStatement& statement);
@@ -44,9 +46,11 @@ class Interpreter {
     class NativeFunctions {
     public:
         enum class FunctionName {
-            PRINT,
             DIR,
+            ENUMERATE,
+            LENGTH,
             MOVE,
+            PRINT,
         };
 
         static void print(const Primitive &value, const Primitive& newLine);
@@ -55,9 +59,15 @@ class Interpreter {
 
         static void move(const Primitive& oldAddress, const Primitive& newAddress);
 
+        static Primitive enumerate(const Primitive& begin, const Primitive& end);
+
+        static Primitive length(const Primitive& primitive);
+
         const static inline std::map<std::string, FunctionName> map = {{"print", FunctionName::PRINT},
                                                                         {"dir", FunctionName::DIR},
-                                                                        {"move", FunctionName::MOVE}
+                                                                        {"move", FunctionName::MOVE},
+                                                                        {"enumerate", FunctionName::ENUMERATE},
+                                                                        {"length", FunctionName::LENGTH}
         };
     };
 

@@ -1,4 +1,5 @@
-for (num in 5) {
+set a = "banaan";
+for (num in enumerate(0, length(a))) {
     print(num, true);
 }
 print("\n", true);
@@ -8,8 +9,9 @@ for (char in "Hey") {
 }
 print("\n", true);
 
-set dir = "input";
-for (file in dir) {
-    print("C ");
+set d = "input";
+print(length(d), true);
+for (file in dir(d)) {
+    print(file, true);
 }
 print("\n", true);

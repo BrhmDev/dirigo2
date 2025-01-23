@@ -80,6 +80,11 @@ void Lexer::processString() {
         if (pos >= input.size() || input[pos] == '\n') {
             throw std::invalid_argument("Syntax error at line " + std::to_string(line) + ": missing terminating \" character");
         }
+        if (input[pos] == '\\' && input[pos+1] == 'n'){
+            value += '\n';
+            pos += 2;
+            continue;
+        }
         value += input[pos++];
     }
     pos++; // Skip the closing quote

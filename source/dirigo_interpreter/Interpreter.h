@@ -35,8 +35,6 @@ class Interpreter {
 
     std::optional<Primitive> executeWhileStatement(const WhileStatement& statement);
 
-    static std::string listToString(const std::vector<Primitive> &list);
-
     std::optional<Primitive> executeForStatement(const ForStatement& statement);
 
     void executeFunctionDeclare(const FunctionDecStatement& statement);

@@ -81,29 +81,6 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
     return {};
 }
 
-std::string Interpreter::listToString(const std::vector<Primitive> &list) {
-    std::string result;
-    bool first = true;
-    if (list.empty()) {
-        return result;
-    }
-    for (const auto & it : list) {
-        if (it.type == PrimitiveType::INT) {
-            result += std::to_string(it.asInt());
-        } else if (it.type == PrimitiveType::STRING) {
-            result += it.asString();
-        } else if (it.type == PrimitiveType::LIST) {
-            result += "[" + listToString(it.asList()) + "]";
-        }
-        if (first) {
-            first = false;
-        } else {
-            result += ", ";
-        }
-    }
-    return result;
-}
-
 std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
     stack.emplace(stack.top().variables);
     const Primitive list = getExpressionValue(*statement.inExpression);
@@ -115,14 +92,8 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             } else if (item.type == PrimitiveType::STRING) {
                 executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, item.asString())});
             } else if (item.type == PrimitiveType::LIST) {
-                executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, listToString(item.asList()))});
+                executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<ListDeclarationExpression>(std::vector<std::unique_ptr<Expression>>{})});
             }
-            executeMultiStatement(*statement.body);
-        }
-    } else if (list.type == PrimitiveType::STRING) {
-        executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
-        for (const char &character : list.asString()) {
-            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(&character))});
             executeMultiStatement(*statement.body);
         }
     } else {

@@ -4,8 +4,10 @@ for (num in enumerate(0, length(a))) {
 }
 print("\n", true);
 
-for (char in "Hey") {
-    print(char, true);
+for (list in [["a", "b", "c"], [a]]) {
+    for (char in list) {
+        print(char, true);
+    }
 }
 print("\n", true);
 

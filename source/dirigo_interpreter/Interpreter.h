@@ -94,6 +94,8 @@ public:
     void executeDeclareStatement(const DeclareStatement &statement);
 
     void executeAssignStatement(const AssignStatement &statement);
+
+    void executeAssignSubscriptStatement(const AssignSubscriptStatement &statement);
 };
 
 #endif // MB_PROJECT_INTERPRETER_H

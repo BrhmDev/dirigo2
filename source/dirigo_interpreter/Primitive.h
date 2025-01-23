@@ -54,7 +54,7 @@ struct Primitive {
 
     [[nodiscard]] int asInt() const;
     [[nodiscard]] const std::string& asString() const;
-    [[nodiscard]] const std::vector<Primitive>& asList() const;
+    [[nodiscard]] std::vector<Primitive>& asList() const;
 };
 
 #endif // PRIMITIVE_H

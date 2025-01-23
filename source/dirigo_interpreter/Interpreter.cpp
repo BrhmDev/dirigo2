@@ -33,17 +33,18 @@ std::optional<Primitive> Interpreter::executeStatement(Statement& statement) {
         case Statement::Type::FOR:
             return executeForStatement(static_cast<ForStatement&>(statement));
         case Statement::Type::WHILE:
-            return executeWhileStatement(*static_cast<WhileStatement*>(&statement));
+            return executeWhileStatement(static_cast<WhileStatement&>(statement));
         case Statement::Type::FUNCTION_DEC:
-            executeFunctionDeclare(*static_cast<FunctionDecStatement*>(&statement));
+            executeFunctionDeclare(static_cast<FunctionDecStatement&>(statement));
             break;
         case Statement::Type::FUNCTION_CALL:
             executeFunctionCall(*static_cast<FunctionCallStatement&>(statement).function);
             break;
         case Statement::Type::RETURN:
             return getExpressionValue(*static_cast<ReturnStatement&>(statement).expression);
-        default:
-            throw std::runtime_error("Unsupported statement type");
+        case Statement::Type::ASSIGN_SUBSCRIPT:
+            executeAssignSubscriptStatement(static_cast<AssignSubscriptStatement&>(statement));
+            break;
     }
     return {};
 }
@@ -55,6 +56,12 @@ void Interpreter::executeAssignStatement(const AssignStatement& statement) {
 void Interpreter::executeDeclareStatement(const DeclareStatement& statement) {
     auto& assignStatement = *statement.assignStatement;
     stack.top().declareVariable(assignStatement.identifier, getExpressionValue(*assignStatement.expression));
+}
+
+void Interpreter::executeAssignSubscriptStatement(const AssignSubscriptStatement& statement) {
+    std::vector<Primitive>& list = stack.top().getVariableValue(statement.identifier).asList();
+    list.insert(list.begin() + getExpressionValue(*statement.subscript).asInt(), Primitive());
+    list[getExpressionValue(*statement.subscript).asInt()] = getExpressionValue(*statement.expression);
 }
 
 std::optional<Primitive> Interpreter::executeIfStatement(const IfStatement& statement) {

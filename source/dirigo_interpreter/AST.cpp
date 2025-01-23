@@ -54,3 +54,13 @@ WhileStatement::WhileStatement(std::unique_ptr<Expression> condition, std::uniqu
 
 ListDeclarationExpression::ListDeclarationExpression(std::vector<std::unique_ptr<Expression>> expressions)
     : Expression(Type::LIST_DECLARATION), expressions(std::move(expressions)) {}
+
+AssignSubscriptStatement::AssignSubscriptStatement(Identifier identifier,
+                                                   std::unique_ptr<Expression> subscript,
+                                                   std::unique_ptr<Expression> expression) : Statement(Type::ASSIGN_SUBSCRIPT),
+                                                                                                    identifier(std::move(
+                                                                                                            identifier)),
+                                                                                                    subscript(
+                                                                                                            std::move(subscript)),
+                                                                                                    expression(
+                                                                                                            std::move(expression)) {}

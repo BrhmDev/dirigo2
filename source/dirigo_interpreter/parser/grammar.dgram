@@ -12,6 +12,7 @@ start: <program>
     | <WHILE_STMT> {$$ = $1;}
     | <function_dec_stmt> {$$ = $1;}
     | <RETURN_STMT> {$$ = $1;}
+    | <ASSIGN_SUBSCRIPT_STMT> {$$ = $1;}
 
 <multi_stmt> => <STMT> {$$ = createMultiStatement($1);}
     | <STMT> <multi_stmt> {$$ = addToMultiStatement($2, $1);}
@@ -27,6 +28,8 @@ start: <program>
 <WHILE_STMT> => %KEYWORD_WHILE% %LEFT_PAREN% <EXPR> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createWhileStatement($3, $5);}
 
 <RETURN_STMT> => %KEYWORD_RETURN% <EXPR> %DELIMITER% {$$ = createReturnStatement($2);}
+
+<ASSIGN_SUBSCRIPT_STMT> => %IDENTIFIER% %LEFT_BRACKET% <EXPR> %RIGHT_BRACKET% %OPERATOR_EQUAL% <EXPR> %DELIMITER% {$$ = createAssignSubscriptStatement($1, $3, $6);}
 
 # expressions
 <EXPR> => <expr_or> {$$ = $1;}

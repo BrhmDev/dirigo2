@@ -90,6 +90,8 @@ public:
     bool parse(const std::vector<Token> &tokens);
 
     static ListDeclarationExpression *createListDeclarationExpression(void *expressionList);
+
+    static AssignSubscriptStatement *createAssignSubscriptStatement(void *identifierToken, void *subscriptExpression, void *expression);
 };
 
 #endif //MB_PROJECT_LRPARSER_H

@@ -1,6 +1,4 @@
 #include "Lexer.h"
-
-#include <utility>
 #include "Token.h"
 
 using namespace TokenMap;

@@ -106,23 +106,10 @@ std::string Interpreter::listToString(const std::vector<Primitive> &list) {
 
 std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
     stack.emplace(stack.top().variables);
-    auto iterable = getExpressionValue(*statement.inExpression).value;
-    if (std::holds_alternative<int>(iterable)) {
-        executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::NUMBER, "0")}, true);
-        for (int i=0; i < std::get<0>(iterable); i++) {
-            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::to_string(i))});
-            executeMultiStatement(*statement.body);
-        }
-    } else if (std::holds_alternative<std::string>(iterable)) {
+    const Primitive list = getExpressionValue(*statement.inExpression);
+    if (list.type == PrimitiveType::LIST) {
         executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
-        for (char character : std::get<1>(iterable)) {
-            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(&character))});
-            executeMultiStatement(*statement.body);
-        }
-    }
-    else if (std::holds_alternative<std::vector<Primitive>>(iterable)) {
-        executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
-        for (Primitive& item : std::get<2>(iterable)) {
+        for (const Primitive &item : list.asList()) {
             if (item.type == PrimitiveType::INT) {
                 executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::NUMBER, std::to_string(item.asInt()))});
             } else if (item.type == PrimitiveType::STRING) {
@@ -132,6 +119,14 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             }
             executeMultiStatement(*statement.body);
         }
+    } else if (list.type == PrimitiveType::STRING) {
+        executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
+        for (const char &character : list.asString()) {
+            executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(&character))});
+            executeMultiStatement(*statement.body);
+        }
+    } else {
+        throw std::runtime_error("For statement must loop a list or string");
     }
     stack.pop();
     return {};

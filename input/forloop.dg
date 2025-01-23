@@ -10,6 +10,7 @@ for (char in "Hey") {
 print("\n", true);
 
 set d = "input";
+print(length(d), true);
 for (file in dir(d)) {
     print(file, true);
 }

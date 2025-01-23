@@ -1,7 +1,7 @@
-#include <iostream>
 #include "Interpreter.h"
+#include <iostream>
 
-void Interpreter::NativeFunctions::print(const Primitive &value) {
+void Interpreter::NativeFunctions::print(const Primitive& value) {
     switch (value.type) {
         case PrimitiveType::INT:
             std::cout << value.asInt();
@@ -12,9 +12,9 @@ void Interpreter::NativeFunctions::print(const Primitive &value) {
         case PrimitiveType::LIST: {
             std::cout << "[";
             auto& list = value.asList();
-            for (auto it = list.begin(); it < list.end(); it++) {
+            for (auto it = list.begin(); it < list.end(); ++it) {
                 print(*it);
-                if ((it + 1) != list.end()) {
+                if (it + 1 != list.end()) {
                     std::cout << ", ";
                 }
             }

@@ -1,20 +1,19 @@
 #ifndef PRIMITIVE_H
 #define PRIMITIVE_H
 
-#include <stdexcept>
 #include <string>
 #include <variant>
 #include <vector>
 
 enum class PrimitiveType {
     INT,
-    STRING,
     LIST,
+    STRING,
     null,
 };
 
 struct Primitive {
-    Primitive(PrimitiveType type, const std::variant<int, std::string, std::vector<Primitive>> &value);
+    Primitive(PrimitiveType type, const std::variant<int, std::string, std::vector<Primitive>>& value);
 
     PrimitiveType type;
     std::variant<int, std::string, std::vector<Primitive>> value;
@@ -53,7 +52,7 @@ struct Primitive {
 
     [[nodiscard]] int asInt() const;
     [[nodiscard]] const std::string& asString() const;
-    [[nodiscard]] const std::vector<Primitive> & asList() const;
+    [[nodiscard]] const std::vector<Primitive>& asList() const;
 };
 
-#endif //PRIMITIVE_H
+#endif // PRIMITIVE_H

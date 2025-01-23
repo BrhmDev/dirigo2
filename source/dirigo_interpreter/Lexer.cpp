@@ -1,15 +1,13 @@
-//
-// Created by joachimverleysen on 11/8/24.
-//
-
 #include "Lexer.h"
+
+#include <utility>
 #include "Token.h"
 
 using namespace TokenMap;
 
 std::vector<Token> Lexer::tokenize() {
         while (pos < input.size()) {
-            char currentChar = input[pos];
+            const char currentChar = input[pos];
 
             if (std::isspace(currentChar)) {
                 // Skip whitespaces
@@ -37,8 +35,7 @@ std::vector<Token> Lexer::tokenize() {
             }
             {
                 // Process remaining fixed tokens
-                bool found = processFixedToken();
-                if (found) continue;
+                if (processFixedToken()) continue;
             }
             throw std::invalid_argument("Invalid character at line " + std::to_string(line) + ": " + "cannot process character " + currentChar);
         }
@@ -46,7 +43,7 @@ std::vector<Token> Lexer::tokenize() {
         return tokens_;
 }
 
-bool Lexer::charEquals(size_t index, char c) {
+bool Lexer::charEquals(const size_t index, char c) const {
     return index < input.size() && input[index] == c;
 }
 
@@ -94,7 +91,7 @@ void Lexer::processString() {
 bool Lexer::processFixedToken() {
     std::string value;
     size_t startPos = pos;
-    TokenType type = TokenType::END_OF_INPUT;
+    auto type = TokenType::END_OF_INPUT;
     for (const auto &op : fixedTokenMap) {
         bool matched = true;
         if (op.first.length() <= value.length()) continue;
@@ -117,7 +114,7 @@ bool Lexer::processFixedToken() {
 }
 
 
-Lexer::Lexer(const std::string &sourceCode) : input(sourceCode), pos(0), line(1) {}
+Lexer::Lexer(std::string sourceCode) : input(std::move(sourceCode)), pos(0), line(1) {}
 
 void Lexer::proccesComment() {
     while (pos < input.size() && input[pos] != '\n') {

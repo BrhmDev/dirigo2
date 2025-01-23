@@ -1,18 +1,13 @@
-//
-// Created by goeie on 11/18/2024.
-//
+#ifndef MB_PROJECT_TOKEN_H
+#define MB_PROJECT_TOKEN_H
 
 #include <string>
 #include <map>
 
-#ifndef MB_PROJECT_TOKEN_H
-#define MB_PROJECT_TOKEN_H
-
-#endif //MB_PROJECT_TOKEN_H
-
 enum class TokenType {
     COMMA,
     DELIMITER,
+    END_OF_INPUT,
     IDENTIFIER,
     KEYWORD_ELSE,
     KEYWORD_FALSE,
@@ -42,20 +37,13 @@ enum class TokenType {
     RIGHT_BRACE,
     RIGHT_PAREN,
     STRING,
-    END_OF_INPUT,
 };
 
 enum class VariableType {
-    EXPR,
-    FOR_STMT,
-    IF_STMT,
-    RETURN_STMT,
-    STMT,
-    STMT_BLOCK,
-    WHILE_STMT,
     ARG_LIST,
     ASSIGN_STMT,
     DEC_STMT,
+    EXPR,
     EXPR_ADD,
     EXPR_AND,
     EXPR_EQ,
@@ -64,11 +52,17 @@ enum class VariableType {
     EXPR_REL,
     FACTOR,
     FACTOR_PREFIX,
+    FOR_STMT,
     FUNCTION_CALL,
     FUNCTION_DEC_STMT,
     IDENTIFIER_LIST,
+    IF_STMT,
     MULTI_STMT,
     PROGRAM,
+    RETURN_STMT,
+    STMT,
+    STMT_BLOCK,
+    WHILE_STMT,
 };
 
 namespace TokenMap {
@@ -118,3 +112,5 @@ struct Token {
     size_t startPos;
     size_t endPos;
 };
+
+#endif //MB_PROJECT_TOKEN_H

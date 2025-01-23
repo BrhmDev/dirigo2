@@ -1,8 +1,8 @@
-#include "Lexer.h"
 #include "../FileReader.h"
-#include "parser/LRParser.h"
 #include "../program_utils.h"
 #include "Interpreter.h"
+#include "Lexer.h"
+#include "parser/LRParser.h"
 
 int main(int argc, char* argv[]) {
     std::vector<std::string> args = program_utils::getProgramArgs(argc, argv);
@@ -27,10 +27,6 @@ int main(int argc, char* argv[]) {
     parser.loadTableFromFile(tablePath);
 
     parser.parse(tokens);
-
-    // std::cout << "Printing AST:" << std::endl;
-    // programRoot->print();
-    // std::cout << "===================" << std::endl << std::endl;
 
     std::cout << "Interpreting..." << std::endl;
     Interpreter interpreter;

@@ -1,4 +1,5 @@
 #include "Primitive.h"
+#include <stdexcept>
 
 int Primitive::asInt() const {
     if (type != PrimitiveType::INT) {

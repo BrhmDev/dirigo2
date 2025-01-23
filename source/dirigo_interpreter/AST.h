@@ -1,88 +1,12 @@
-//
-// Created by arnok on 5/12/2024.
-//
-
 #ifndef MB_PROJECT_AST_H
 #define MB_PROJECT_AST_H
 
-#include <utility>
-#include <vector>
 #include <memory>
-#include "Token.h"
-#include "Primitive.h"
+#include <vector>
 
+class Expression;
+class Statement;
 using Identifier = std::string;
-class Expression {
-public:
-    enum class Type {
-        BINARY_OPERATOR,
-        SINGLE_TOKEN,
-        FUNCTION
-    } type;
-
-    explicit Expression(Type type);
-};
-
-class BinaryOperatorExpression : public Expression {
-public:
-    enum class Operation {
-        AND,
-        OR,
-        ADD,
-        SUBTRACT,
-        MULTIPLY,
-        DIVIDE,
-        NEGATIVE,
-        NOT,
-
-        EQUALS,
-        NOT_EQUALS,
-        GREATER,
-        LESSER,
-    } operation;
-    BinaryOperatorExpression(Operation type, std::unique_ptr<Expression> lhs, std::unique_ptr<Expression> rhs);
-
-    std::unique_ptr<Expression> lhs;
-    std::unique_ptr<Expression> rhs;
-};
-
-class SingleTokenExpression : public Expression {
-public:
-    enum class ExpressionToken {
-        NUMBER,
-        IDENTIFIER,
-        TRUE,
-        FALSE,
-        STRING,
-    } tokenType;
-    SingleTokenExpression(ExpressionToken tokenType, std::string tokenValue);
-
-    std::string tokenValue;
-};
-
-
-class Statement {
-public:
-    enum class Type {
-        DEC,
-        ASSIGN,
-        FUNCTION_DEC,
-        FUNCTION_CALL,
-        RETURN,
-        IF,
-        FOR,
-        WHILE,
-    } type;
-
-    explicit Statement(Type type);
-};
-
-class MultiStatement {
-public:
-    explicit MultiStatement(std::vector<std::unique_ptr<Statement>> statements);
-
-    std::vector<std::unique_ptr<Statement>> statements;
-};
 
 class FunctionCall {
 public:
@@ -92,39 +16,85 @@ public:
     std::vector<std::unique_ptr<Expression>> arguments;
 };
 
-class FunctionCallExpression : public Expression {
+class MultiStatement {
+public:
+    explicit MultiStatement(std::vector<std::unique_ptr<Statement>> statements);
+
+    std::vector<std::unique_ptr<Statement>> statements;
+};
+
+// Expressions
+class Expression {
+public:
+    enum class Type {
+        BINARY_OPERATOR,
+        FUNCTION,
+        SINGLE_TOKEN,
+    } type;
+
+    explicit Expression(Type type);
+};
+
+class BinaryOperatorExpression final : public Expression {
+public:
+    enum class Operation {
+        ADD,
+        AND,
+        DIVIDE,
+        EQUALS,
+        GREATER,
+        LESSER,
+        MULTIPLY,
+        NEGATIVE,
+        NOT,
+        NOT_EQUALS,
+        OR,
+        SUBTRACT,
+    } operation;
+
+    BinaryOperatorExpression(Operation operation, std::unique_ptr<Expression> lhs, std::unique_ptr<Expression> rhs);
+
+    std::unique_ptr<Expression> lhs;
+    std::unique_ptr<Expression> rhs;
+};
+
+class FunctionCallExpression final : public Expression {
 public:
     explicit FunctionCallExpression(std::unique_ptr<FunctionCall> function);
 
     std::unique_ptr<FunctionCall> function;
 };
 
-
-class IfStatement: public Statement {
+class SingleTokenExpression final : public Expression {
 public:
-    IfStatement(std::unique_ptr<Expression> condition, std::unique_ptr<MultiStatement> ifBody,
-                std::unique_ptr<MultiStatement> elseBody);
+    enum class ExpressionToken {
+        FALSE,
+        IDENTIFIER,
+        NUMBER,
+        STRING,
+        TRUE,
+    } tokenType;
 
-    std::unique_ptr<Expression> condition;
-    std::unique_ptr<MultiStatement> ifBody;
-    std::unique_ptr<MultiStatement> elseBody = nullptr;
+    SingleTokenExpression(ExpressionToken tokenType, std::string tokenValue);
+
+    std::string tokenValue;
 };
 
-class ForStatement : public Statement {
+// Statements
+class Statement {
 public:
-    ForStatement(Identifier identifier, std::unique_ptr<Expression> inExpression, std::unique_ptr<MultiStatement> body);
+    enum class Type {
+        ASSIGN,
+        DEC,
+        FOR,
+        FUNCTION_CALL,
+        FUNCTION_DEC,
+        IF,
+        RETURN,
+        WHILE,
+    } type;
 
-    Identifier identifier;
-    std::unique_ptr<Expression> inExpression;
-    std::unique_ptr<MultiStatement> body;
-};
-
-class WhileStatement : public Statement {
-public:
-    WhileStatement(std::unique_ptr<Expression> condition, std::unique_ptr<MultiStatement> body);
-
-    std::unique_ptr<Expression> condition;
-    std::unique_ptr<MultiStatement> body;
+    explicit Statement(Type type);
 };
 
 class AssignStatement : public Statement {
@@ -142,19 +112,12 @@ public:
     std::unique_ptr<AssignStatement> assignStatement;
 };
 
-class ReturnStatement : public Statement {
+class ForStatement : public Statement {
 public:
-    explicit ReturnStatement(std::unique_ptr<Expression> expression);
-
-    std::unique_ptr<Expression> expression;
-};
-
-class FunctionDecStatement : public Statement {
-public:
-    FunctionDecStatement(Identifier identifier, const std::vector<Identifier> &argIdentifiers, std::unique_ptr<MultiStatement> body);
+    ForStatement(Identifier identifier, std::unique_ptr<Expression> inExpression, std::unique_ptr<MultiStatement> body);
 
     Identifier identifier;
-    std::vector<Identifier> argIdentifiers;
+    std::unique_ptr<Expression> inExpression;
     std::unique_ptr<MultiStatement> body;
 };
 
@@ -165,5 +128,39 @@ public:
     std::unique_ptr<FunctionCall> function;
 };
 
+class FunctionDecStatement : public Statement {
+public:
+    FunctionDecStatement(Identifier identifier, const std::vector<Identifier>& argIdentifiers,
+                         std::unique_ptr<MultiStatement> body);
 
-#endif //MB_PROJECT_AST_H
+    Identifier identifier;
+    std::vector<Identifier> argIdentifiers;
+    std::unique_ptr<MultiStatement> body;
+};
+
+class IfStatement : public Statement {
+public:
+    IfStatement(std::unique_ptr<Expression> condition, std::unique_ptr<MultiStatement> ifBody,
+                std::unique_ptr<MultiStatement> elseBody);
+
+    std::unique_ptr<Expression> condition;
+    std::unique_ptr<MultiStatement> ifBody;
+    std::unique_ptr<MultiStatement> elseBody = nullptr;
+};
+
+class ReturnStatement : public Statement {
+public:
+    explicit ReturnStatement(std::unique_ptr<Expression> expression);
+
+    std::unique_ptr<Expression> expression;
+};
+
+class WhileStatement : public Statement {
+public:
+    WhileStatement(std::unique_ptr<Expression> condition, std::unique_ptr<MultiStatement> body);
+
+    std::unique_ptr<Expression> condition;
+    std::unique_ptr<MultiStatement> body;
+};
+
+#endif // MB_PROJECT_AST_H

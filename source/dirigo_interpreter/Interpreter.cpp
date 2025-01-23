@@ -37,8 +37,7 @@ std::optional<Primitive> Interpreter::executeStatement(Statement& statement) {
         case Statement::Type::IF:
             return executeIfStatement(static_cast<IfStatement&>(statement));
         case Statement::Type::FOR:
-            // TODO: implement For-loop
-            throw;
+            return executeForStatement(static_cast<ForStatement&>(statement));
         case Statement::Type::WHILE:
             return executeWhileStatement(*static_cast<WhileStatement*>(&statement));
         case Statement::Type::FUNCTION_DEC:
@@ -81,6 +80,11 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
         if (optionalReturn.has_value())
             return optionalReturn;
     }
+    return {};
+}
+
+std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& statement) {
+    // TODO: make for-loop
     return {};
 }
 

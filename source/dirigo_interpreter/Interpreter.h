@@ -41,6 +41,8 @@ class Interpreter {
 
     std::optional<Primitive> executeWhileStatement(const WhileStatement& statement);
 
+    std::optional<Primitive> executeForStatement(const ForStatement& statement);
+
     void executeFunctionDeclare(const FunctionDecStatement& statement);
 
     std::optional<Primitive> executeFunctionCall(FunctionCall& statement);

@@ -12,6 +12,7 @@
 #include <vector>
 #include <filesystem>
 #include <variant>
+#include "../Token.h"
 
 class LRParser {
 public:

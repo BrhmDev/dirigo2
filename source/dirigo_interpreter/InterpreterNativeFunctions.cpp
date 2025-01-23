@@ -40,3 +40,13 @@ Primitive Interpreter::NativeFunctions::dir(const Primitive& value) {
     }
     return {PrimitiveType::LIST, result};
 }
+
+void Interpreter::NativeFunctions::move(const Primitive& oldAddress, const Primitive& newAddress) {
+    if (!std::filesystem::exists(oldAddress.asString())) {
+        throw std::invalid_argument("Location does not exist.");
+    }
+    if (!std::filesystem::exists(newAddress.asString())) {
+        throw std::invalid_argument("Destination does not exist.");
+    }
+    rename(oldAddress.asString().c_str(), (newAddress.asString()+"/"+oldAddress.asString()).c_str());
+}

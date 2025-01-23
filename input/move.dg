@@ -1,1 +1,1 @@
-move("file", "dir")
+move("inputfile.txt", "input");

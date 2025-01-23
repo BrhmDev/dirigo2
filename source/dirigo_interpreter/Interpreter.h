@@ -17,7 +17,19 @@ class Interpreter {
     };
 
     struct StackFrame {
-        std::map<std::string, Primitive> variables;
+    private:
+        std::map<Identifier, Primitive> variables;
+        std::vector<Identifier> varIdentifiersInOrder;
+
+    public:
+        void push(const Identifier& identifier, const Primitive& primitive);
+        Primitive& getVariableValue(const Identifier& identifier);
+
+        void declareVariable(const Identifier &identifier, const Primitive &primitive);
+
+        [[nodiscard]] size_t getVariableSize() const;
+
+        void pop(size_t amount = 1);
     };
 
     std::map<std::string, Function> declaredFunctions;
@@ -28,8 +40,6 @@ class Interpreter {
     std::optional<Primitive> executeStatement(Statement& statement);
 
     std::optional<Primitive> executeMultiStatement(const MultiStatement& multiStatement);
-
-    void executeAssignStatement(const AssignStatement& statement, bool declare = false);
 
     std::optional<Primitive> executeIfStatement(const IfStatement& statement);
 
@@ -82,6 +92,10 @@ public:
     Primitive getSingleTokenExpressionValue(SingleTokenExpression &expr);
 
     Primitive getBinaryOperatorExpressionValue(BinaryOperatorExpression &expr);
+
+    void executeDeclareStatement(const DeclareStatement &statement);
+
+    void executeAssignStatement(const AssignStatement &statement);
 };
 
 #endif // MB_PROJECT_INTERPRETER_H

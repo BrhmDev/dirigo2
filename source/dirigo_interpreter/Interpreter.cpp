@@ -299,8 +299,8 @@ size_t Interpreter::StackFrame::getVariableSize() const {
 
 void Interpreter::StackFrame::pop(size_t amount) {
     for (int i = 0; i < amount; ++i) {
-        size_t idx = varIdentifiersInOrder.size() - i;
-        variables.erase(varIdentifiersInOrder[i]);
+        size_t idx = varIdentifiersInOrder.size() - i - 1;
+        variables.erase(varIdentifiersInOrder[idx]);
     }
     varIdentifiersInOrder.resize(varIdentifiersInOrder.size() - amount);
 }

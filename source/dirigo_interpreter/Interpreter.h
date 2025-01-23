@@ -68,6 +68,10 @@ public:
 
     static std::optional<Primitive> executeNativeFunctionCall(NativeFunctions::FunctionName funcName,
                                                                 std::vector<Primitive>& arguments);
+
+    Primitive getSingleTokenExpressionValue(SingleTokenExpression &expr);
+
+    Primitive getBinaryOperatorExpressionValue(BinaryOperatorExpression &expr);
 };
 
 #endif // MB_PROJECT_INTERPRETER_H

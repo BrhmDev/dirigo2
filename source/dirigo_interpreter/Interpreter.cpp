@@ -187,42 +187,57 @@ void Interpreter::ensureArgumentCount(const std::vector<Primitive>& arguments, i
 
 Primitive Interpreter::getExpressionValue(Expression& expr) {
     // function:
-    if (expr.type == Expression::Type::FUNCTION) {
-        const auto& f_c_expr = static_cast<FunctionCallExpression&>(expr);
-        auto optionalReturnValue = executeFunctionCall(*f_c_expr.function);
-        if (!optionalReturnValue.has_value()) {
-            throw std::runtime_error("Function did not return value!");
-        }
-        return optionalReturnValue.value();
-    }
-    if (expr.type == Expression::Type::SINGLE_TOKEN) {
-        auto& s_t_expr = static_cast<SingleTokenExpression&>(expr);
-        switch (s_t_expr.tokenType) {
-            case SingleTokenExpression::ExpressionToken::NUMBER:
-                return Primitive{PrimitiveType::INT, std::stoi(s_t_expr.tokenValue)};
-            case SingleTokenExpression::ExpressionToken::TRUE:
-                return Primitive{PrimitiveType::INT, 1};
-            case SingleTokenExpression::ExpressionToken::FALSE:
-                return Primitive{PrimitiveType::INT, 0};
-            case SingleTokenExpression::ExpressionToken::IDENTIFIER: {
-                const auto& vars = stack.top().variables;
-                if (vars.contains(s_t_expr.tokenValue)) {
-                    return vars.at(s_t_expr.tokenValue);
-                }
-                throw std::runtime_error("Undefined variable: " + s_t_expr.tokenValue);
+    switch (expr.type) {
+        case Expression::Type::FUNCTION: {
+            const auto& f_c_expr = static_cast<FunctionCallExpression&>(expr);
+            auto optionalReturnValue = executeFunctionCall(*f_c_expr.function);
+            if (!optionalReturnValue.has_value()) {
+                throw std::runtime_error("Function did not return value!");
             }
-            case SingleTokenExpression::ExpressionToken::STRING:
-                return Primitive{PrimitiveType::STRING, s_t_expr.tokenValue};
-            default:
-                throw std::runtime_error("Unsupported token type in expression");
+            return optionalReturnValue.value();
         }
+        case Expression::Type::SINGLE_TOKEN:
+            return getSingleTokenExpressionValue(static_cast<SingleTokenExpression&>(expr));
+        case Expression::Type::LIST_DECLARATION: {
+            const auto& ld_expr = static_cast<ListDeclarationExpression&>(expr);
+            std::vector<Primitive> result;
+            result.reserve(ld_expr.expressions.size());
+            for (const auto& ex : ld_expr.expressions) {
+                result.push_back(getExpressionValue(*ex));
+            }
+            return Primitive(result);
+        }
+        case Expression::Type::BINARY_OPERATOR:
+            return getBinaryOperatorExpressionValue(static_cast<BinaryOperatorExpression&>(expr));
     }
+}
 
-    const auto& b_o_expr = static_cast<BinaryOperatorExpression&>(expr);
+Primitive Interpreter::getSingleTokenExpressionValue(SingleTokenExpression& expr) {
+    switch (expr.tokenType) {
+        case SingleTokenExpression::ExpressionToken::NUMBER:
+            return Primitive{PrimitiveType::INT, std::stoi(expr.tokenValue)};
+        case SingleTokenExpression::ExpressionToken::TRUE:
+            return Primitive{PrimitiveType::INT, 1};
+        case SingleTokenExpression::ExpressionToken::FALSE:
+            return Primitive{PrimitiveType::INT, 0};
+        case SingleTokenExpression::ExpressionToken::IDENTIFIER: {
+            const auto& vars = stack.top().variables;
+            if (vars.contains(expr.tokenValue)) {
+                return vars.at(expr.tokenValue);
+            }
+            throw std::runtime_error("Undefined variable: " + expr.tokenValue);
+        }
+        case SingleTokenExpression::ExpressionToken::STRING:
+            return Primitive{PrimitiveType::STRING, expr.tokenValue};
+        default:
+            throw std::runtime_error("Unsupported token type in expression");
+    }
+}
 
-    const Primitive lhsValue = b_o_expr.lhs == nullptr ? Primitive() : getExpressionValue(*b_o_expr.lhs);
-    const Primitive rhsValue = getExpressionValue(*b_o_expr.rhs);
-    switch (b_o_expr.operation) {
+Primitive Interpreter::getBinaryOperatorExpressionValue(BinaryOperatorExpression& expr) {
+    const Primitive lhsValue = expr.lhs == nullptr ? Primitive() : getExpressionValue(*expr.lhs);
+    const Primitive rhsValue = getExpressionValue(*expr.rhs);
+    switch (expr.operation) {
         // arithmetic:
         case BinaryOperatorExpression::Operation::ADD:
             return lhsValue + rhsValue;
@@ -234,14 +249,14 @@ Primitive Interpreter::getExpressionValue(Expression& expr) {
             return lhsValue / rhsValue;
         case BinaryOperatorExpression::Operation::NEGATIVE:
             return -rhsValue;
-        // logic:
+            // logic:
         case BinaryOperatorExpression::Operation::AND:
             return lhsValue && rhsValue;
         case BinaryOperatorExpression::Operation::OR:
             return lhsValue || rhsValue;
         case BinaryOperatorExpression::Operation::NOT:
             return !rhsValue;
-        // comparison:
+            // comparison:
         case BinaryOperatorExpression::Operation::EQUALS:
             return lhsValue.equals(rhsValue);
         case BinaryOperatorExpression::Operation::NOT_EQUALS:
@@ -250,6 +265,8 @@ Primitive Interpreter::getExpressionValue(Expression& expr) {
             return lhsValue > rhsValue;
         case BinaryOperatorExpression::Operation::LESSER:
             return lhsValue < rhsValue;
+        case BinaryOperatorExpression::Operation::SUBSCRIPT:
+            return lhsValue[rhsValue];
         default:
             throw std::runtime_error("Unsupported expression type");
     }

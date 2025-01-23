@@ -8,8 +8,8 @@ for (char in "Hey") {
 }
 print("\n", true);
 
-set dir = "input";
-for (file in dir) {
-    print("C ");
+set d = "input";
+for (file in dir(d)) {
+    print(file, true);
 }
 print("\n", true);

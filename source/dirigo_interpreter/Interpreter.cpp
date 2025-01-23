@@ -14,6 +14,7 @@ bool Interpreter::run(const std::unique_ptr<MultiStatement>& programRoot) {
         }
         std::cout << std::endl;
     }
+    stack.pop();
     return true;
 }
 
@@ -62,6 +63,7 @@ void Interpreter::executeAssignStatement(const AssignStatement& statement, const
 }
 
 std::optional<Primitive> Interpreter::executeIfStatement(const IfStatement& statement) {
+    stack.emplace(stack.top().variables);
     if (getExpressionValue(*statement.condition).asInt()) {
         auto optionalReturn = executeMultiStatement(*statement.ifBody);
         if (optionalReturn.has_value())
@@ -71,15 +73,18 @@ std::optional<Primitive> Interpreter::executeIfStatement(const IfStatement& stat
         if (optionalReturn.has_value())
             return optionalReturn;
     }
+    stack.pop();
     return {};
 }
 
 std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement& statement) {
+    stack.emplace(stack.top().variables);
     while (getExpressionValue(*statement.condition).asInt()) {
         auto optionalReturn = executeMultiStatement(*statement.body);
         if (optionalReturn.has_value())
             return optionalReturn;
     }
+    stack.pop();
     return {};
 }
 
@@ -93,7 +98,6 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::to_string(i))});
             executeMultiStatement(*statement.body);
         }
-        stack.pop();
     }
     else if (std::holds_alternative<std::string>(iterable)) {
         executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, "")}, true);
@@ -102,7 +106,6 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             executeAssignStatement(AssignStatement{statement.identifier, std::make_unique<SingleTokenExpression>(SingleTokenExpression::ExpressionToken::STRING, std::string(c))});
             executeMultiStatement(*statement.body);
         }
-        stack.pop();
     }
     else if (std::holds_alternative<std::vector<Primitive>>(iterable)) {
         auto& list = std::get<2>(iterable);
@@ -110,6 +113,7 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
             executeMultiStatement(*statement.body);
         }
     }
+    stack.pop();
     return {};
 }
 

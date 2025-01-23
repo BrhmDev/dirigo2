@@ -18,31 +18,56 @@ int main(int argc, char* argv[]) {
         std::cerr << "Cannot read file.";
         return 1;
     }
-    std::vector<Token> tokens;
+
+    Lexer lexer;
+
+    LRParser parser(f.getContent());
+    parser.loadTableFromFile(programDir/"table.bin");
+
+    std::unique_ptr<MultiStatement> completeProgram;
+
+    // load standard library
     try {
-        Lexer lexer(f.getContent());
-        tokens = lexer.tokenize();
+        FileReader stdFile((programDir/"standard_library.dg").string());
+        if (stdFile.readFile()) {
+            parser.parse(lexer.tokenize(stdFile.getContent()));
+            completeProgram = parser.getAST();
+        } else {
+            std::cerr << "Cannot load standard library, standard library disabled.";
+        }
+    } catch (std::exception& e) {
+        std::cerr << "Exception importing standard library, standard library disabled." << std::endl;
+    }
+
+    std::vector<Token> porgramTokens;
+    try {
+        porgramTokens = lexer.tokenize(f.getContent());
     } catch (std::exception& e) {
         std::cerr << "Dirigo lexer exception: " << std::endl << e.what();
         return 0;
     }
 
-    LRParser parser(f.getContent());
-
-    auto tablePath = programDir.append("table.bin");
-    parser.loadTableFromFile(tablePath);
-
     try {
-        parser.parse(tokens);
+        parser.parse(porgramTokens);
     } catch (std::exception& e) {
         std::cerr << "Dirigo parsing exception: " << std::endl << e.what();
         return 0;
     }
 
-    Interpreter interpreter;
+    auto program = parser.getAST(); // program without standard library
+    if (completeProgram == nullptr) {
+        // run without std
+        completeProgram = std::move(program);
+    } else {
+        completeProgram->statements.reserve(completeProgram->statements.size() + program->statements.size());
+        for (auto &st : program->statements) {
+            completeProgram->statements.push_back(std::move(st));
+        }
+    }
 
+    Interpreter interpreter;
     try {
-        interpreter.run(parser.getAST());
+        interpreter.run(completeProgram);
         std::cout << std::endl << "Program finished.";
     } catch (std::exception& e) {
         std::cerr << std::endl << "Runtime exception : " << std::endl << e.what();

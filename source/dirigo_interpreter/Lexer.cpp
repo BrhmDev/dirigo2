@@ -3,7 +3,12 @@
 
 using namespace TokenMap;
 
-std::vector<Token> Lexer::tokenize() {
+std::vector<Token> Lexer::tokenize(const std::string& content) {
+        this->input = content;
+        pos = 0;
+        line = 1;
+        tokens_ = {};
+
         while (pos < input.size()) {
             const char currentChar = input[pos];
 
@@ -117,7 +122,7 @@ bool Lexer::processFixedToken() {
 }
 
 
-Lexer::Lexer(std::string sourceCode) : input(std::move(sourceCode)), pos(0), line(1) {}
+Lexer::Lexer() : pos(-1), line(-1) {}
 
 void Lexer::proccesComment() {
     while (pos < input.size() && input[pos] != '\n') {

@@ -46,3 +46,5 @@ add_custom_target(update_dirigo_table
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         DEPENDS parserGenerator
 )
+
+configure_file(source/dirigo_interpreter/standard_library/standard_library.dg ./dirigo COPYONLY) # Copy library.dg file to executable directory

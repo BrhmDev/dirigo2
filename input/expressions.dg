@@ -25,3 +25,6 @@ set e = true;
 print(d, e);
 
 set t = "\nNew\nLine\n";
+
+set result = (true || false) && !(true && false);
+print(result);

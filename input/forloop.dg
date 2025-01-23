@@ -1,4 +1,5 @@
-for (num in enumerate(0, 5)) {
+set a = "banaan";
+for (num in enumerate(0, length(a))) {
     print(num, true);
 }
 print("\n", true);

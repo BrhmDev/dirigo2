@@ -64,3 +64,13 @@ Primitive Interpreter::NativeFunctions::enumerate(const Primitive& begin, const 
     }
     return {PrimitiveType::LIST, result};
 }
+
+Primitive Interpreter::NativeFunctions::length(const Primitive& primitive) {
+    if (primitive.type == PrimitiveType::STRING) {
+        return {PrimitiveType::INT, static_cast<int>(primitive.asString().size())};
+    }
+    if (primitive.type == PrimitiveType::LIST) {
+        return {PrimitiveType::INT, static_cast<int>(primitive.asList().size())};
+    }
+    throw std::invalid_argument("Invalid argument type for length().");
+}

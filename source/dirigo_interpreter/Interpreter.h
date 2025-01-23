@@ -48,6 +48,7 @@ class Interpreter {
         enum class FunctionName {
             DIR,
             ENUMERATE,
+            LENGTH,
             MOVE,
             PRINT,
         };
@@ -60,10 +61,13 @@ class Interpreter {
 
         static Primitive enumerate(const Primitive& begin, const Primitive& end);
 
+        static Primitive length(const Primitive& primitive);
+
         const static inline std::map<std::string, FunctionName> map = {{"print", FunctionName::PRINT},
                                                                         {"dir", FunctionName::DIR},
                                                                         {"move", FunctionName::MOVE},
-                                                                        {"enumerate", FunctionName::ENUMERATE}
+                                                                        {"enumerate", FunctionName::ENUMERATE},
+                                                                        {"length", FunctionName::LENGTH}
         };
     };
 

@@ -45,7 +45,7 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = frames[1].node;
 			break;
 		case 12:
-			resultFrame->node = createIfStatement(frames[2].node, frames[4].node, NULL);
+			resultFrame->node = createIfStatement(frames[2].node, frames[4].node, nullptr);
 			break;
 		case 13:
 			resultFrame->node = createIfStatement(frames[2].node, frames[4].node, frames[6].node);
@@ -117,13 +117,13 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = frames[0].node;
 			break;
 		case 36:
-			resultFrame->node = createBinaryExpression(Operation::NEGATIVE, NULL, frames[1].node);
+			resultFrame->node = createBinaryExpression(Operation::NEGATIVE, nullptr, frames[1].node);
 			break;
 		case 37:
 			resultFrame->node = frames[1].node;
 			break;
 		case 38:
-			resultFrame->node = createBinaryExpression(Operation::NOT, NULL, frames[1].node);
+			resultFrame->node = createBinaryExpression(Operation::NOT, nullptr, frames[1].node);
 			break;
 		case 39:
 			resultFrame->node = createSingleTokenExpression(frames[0].node);

@@ -20,4 +20,5 @@ while (c < 50) {
     c = sum(c, b);
 }
 
-print(dir("input"));
+set d = dir("input");
+print(d);

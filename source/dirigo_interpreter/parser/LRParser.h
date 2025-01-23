@@ -1,14 +1,9 @@
-//
-// Created by arnok on 19/11/2024.
-//
-
 #ifndef MB_PROJECT_LRPARSER_H
 #define MB_PROJECT_LRPARSER_H
 
 #include "../../parser_generator/LRTable.h"
 #include "../AST.h"
 #include "../../FileReader.h"
-#include <utility>
 #include <vector>
 #include <filesystem>
 #include <variant>
@@ -16,7 +11,7 @@
 
 class LRParser {
 public:
-    LRParser(std::string source);
+    explicit LRParser(std::string source);
 private:
 
     enum class SymbolType {
@@ -43,11 +38,11 @@ private:
 
     void OnReduce(size_t production, const std::vector<ParseFrame>& frames, ParseFrame* resultFrame);
 
-    void OnShift(void** result, Token &token);
+    static void OnShift(void** result, const Token &token);
 
-    void throwParserError(const Token& errorToken, State currentState);
+    void throwParserError(const Token& errorToken, State currentState) const;
 
-    void saveAST(void * multistatement);
+    void saveAST(void* multistatement);
 
     static std::vector<std::string> * createIdentifierList(void *identifierToken);
 
@@ -94,6 +89,5 @@ public:
 
     bool parse(const std::vector<Token> &tokens);
 };
-
 
 #endif //MB_PROJECT_LRPARSER_H

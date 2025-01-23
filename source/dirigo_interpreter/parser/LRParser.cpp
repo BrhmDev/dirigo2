@@ -1,7 +1,3 @@
-//
-// Created by arnok on 19/11/2024.
-//
-
 #include "LRParser.h"
 #include "stack"
 #include <iostream>
@@ -15,7 +11,6 @@ void LRParser::loadTableFromFile(const std::filesystem::path& filePath) {
     table = LRTable::load(inputFileStream);
     inputFileStream.close();
 }
-
 
 bool LRParser::parse(const std::vector<Token> &tokens) {
     std::stack<ParseFrame> stack;
@@ -53,24 +48,24 @@ bool LRParser::parse(const std::vector<Token> &tokens) {
     }
 }
 
-void LRParser::OnShift(void** result, Token& token) {
+void LRParser::OnShift(void** result, const Token& token) {
     *result = new Token(token.type, token.value, token.line);
 }
 
-BinaryOperatorExpression* LRParser::createBinaryExpression(BinaryOperatorExpression::Operation operation, void* lhsExpression, void* rhsExpression) {
+BinaryOperatorExpression* LRParser::createBinaryExpression(const BinaryOperatorExpression::Operation operation, void* lhsExpression, void* rhsExpression) {
     return new BinaryOperatorExpression {
         operation,
-        std::unique_ptr<Expression>((Expression *) lhsExpression),
-        std::unique_ptr<Expression>((Expression *) rhsExpression),
+        std::unique_ptr<Expression>(static_cast<Expression *>(lhsExpression)),
+        std::unique_ptr<Expression>(static_cast<Expression *>(rhsExpression)),
     };
 }
 
 FunctionCallExpression* LRParser::createFunctionCallExpression(void* function) {
-    return new FunctionCallExpression(std::unique_ptr<FunctionCall>((FunctionCall *) function));
+    return new FunctionCallExpression(std::unique_ptr<FunctionCall>(static_cast<FunctionCall *>(function)));
 }
 
 SingleTokenExpression* LRParser::createSingleTokenExpression(void* token) {
-    auto t = (Token*) token;
+    const auto t = static_cast<Token *>(token);
     SingleTokenExpression::ExpressionToken exprType;
     switch (t->type) {
         case TokenType::NUMBER:
@@ -91,33 +86,33 @@ SingleTokenExpression* LRParser::createSingleTokenExpression(void* token) {
         default:
             throw;
     }
-    auto expr = new SingleTokenExpression(exprType, t->value);
+    const auto expr = new SingleTokenExpression(exprType, t->value);
     delete t;
     return expr;
 }
 
 std::vector<std::unique_ptr<Expression>> * LRParser::createExpressionList(void* expression) {
-    auto list = new std::vector<std::unique_ptr<Expression>>();
-    list->push_back(std::unique_ptr<Expression>((Expression*) expression));
+    const auto list = new std::vector<std::unique_ptr<Expression>>();
+    list->push_back(std::unique_ptr<Expression>(static_cast<Expression *>(expression)));
     return list;
 }
 
 std::vector<std::unique_ptr<Expression>> * LRParser::addToExpressionList(void* expressionList, void* expression) {
-    auto* list = (std::vector<std::unique_ptr<Expression>>*) expressionList;
-    list->insert(list->begin(), std::unique_ptr<Expression>((Expression*) expression));
+    auto* list = static_cast<std::vector<std::unique_ptr<Expression> > *>(expressionList);
+    list->insert(list->begin(), std::unique_ptr<Expression>(static_cast<Expression *>(expression)));
     return list;
 }
 
 std::vector<std::string> * LRParser::createIdentifierList(void* identifierToken) {
-    auto* identifier = (Token*) identifierToken;
-    auto result = new std::vector<std::string> {identifier->value};
+    const auto* identifier = static_cast<Token *>(identifierToken);
+    const auto result = new std::vector {identifier->value};
     delete identifier;
     return result;
 }
 
 void* LRParser::addToIdentifierList(void* identifierList, void* identifierToken) {
-    auto* list = (std::vector<std::string>*) identifierList;
-    auto* identifier = (Token*) identifierToken;
+    auto* list = static_cast<std::vector<std::string> *>(identifierList);
+    const auto* identifier = static_cast<Token *>(identifierToken);
     list->insert(list->begin(), identifier->value);
 
     delete identifier;
@@ -126,46 +121,46 @@ void* LRParser::addToIdentifierList(void* identifierList, void* identifierToken)
 
 MultiStatement* LRParser::createMultiStatement(void* statement) {
     std::vector<std::unique_ptr<Statement>> statements;
-    statements.push_back(std::unique_ptr<Statement>((Statement*) statement));
+    statements.push_back(std::unique_ptr<Statement>(static_cast<Statement *>(statement)));
     return new MultiStatement(std::move(statements));
 }
 
 MultiStatement* LRParser::addToMultiStatement(void* multiStatement, void* statement) {
-    auto* mulStmt = (MultiStatement*) multiStatement;
-    mulStmt->statements.insert(mulStmt->statements.begin(), std::unique_ptr<Statement>((Statement*) statement));
+    auto* mulStmt = static_cast<MultiStatement *>(multiStatement);
+    mulStmt->statements.insert(mulStmt->statements.begin(), std::unique_ptr<Statement>(static_cast<Statement *>(statement)));
     return mulStmt;
 }
 
 IfStatement* LRParser::createIfStatement(void* expression, void* bodyMultiStatement, void* elseMultiStatement) {
     return new IfStatement {
-        std::unique_ptr<Expression>((Expression*) expression),
-                std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
-        std::unique_ptr<MultiStatement>((MultiStatement*) elseMultiStatement),
+        std::unique_ptr<Expression>(static_cast<Expression *>(expression)),
+                std::unique_ptr<MultiStatement>(static_cast<MultiStatement *>(bodyMultiStatement)),
+        std::unique_ptr<MultiStatement>(static_cast<MultiStatement *>(elseMultiStatement)),
     };
 }
 
 ForStatement* LRParser::createForStatement(void* identifierToken, void* expression, void* bodyMultiStatement) {
-    auto forStmt = new ForStatement {
-            ((Token*) identifierToken)->value,
-            std::unique_ptr<Expression>((Expression*) expression),
-            std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+    const auto forStmt = new ForStatement {
+            static_cast<Token *>(identifierToken)->value,
+            std::unique_ptr<Expression>(static_cast<Expression *>(expression)),
+            std::unique_ptr<MultiStatement>(static_cast<MultiStatement *>(bodyMultiStatement)),
     };
-    delete (Token*) identifierToken;
+    delete static_cast<Token *>(identifierToken);
     return forStmt;
 }
 
 WhileStatement* LRParser::createWhileStatement(void* expression, void* bodyMultiStatement) {
     return new WhileStatement {
-            std::unique_ptr<Expression>((Expression*) expression),
-            std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+            std::unique_ptr<Expression>(static_cast<Expression *>(expression)),
+            std::unique_ptr<MultiStatement>(static_cast<MultiStatement *>(bodyMultiStatement)),
     };
 }
 
 AssignStatement* LRParser::createAssignStatement(void* identifierToken, void* expression) {
-    auto* identifier = (Token*) identifierToken;
-    auto stmt = new AssignStatement {
+    const auto* identifier = static_cast<Token *>(identifierToken);
+    const auto stmt = new AssignStatement {
         identifier->value,
-        std::unique_ptr<Expression>((Expression*) expression),
+        std::unique_ptr<Expression>(static_cast<Expression *>(expression)),
     };
     delete identifier;
     return stmt;
@@ -173,21 +168,21 @@ AssignStatement* LRParser::createAssignStatement(void* identifierToken, void* ex
 
 DeclareStatement* LRParser::createDeclareStatement(void* assignStatement) {
     return new DeclareStatement {
-        std::unique_ptr<AssignStatement>((AssignStatement*) assignStatement),
+        std::unique_ptr<AssignStatement>(static_cast<AssignStatement *>(assignStatement)),
     };
 }
 
 ReturnStatement* LRParser::createReturnStatement(void* expression) {
-    return new ReturnStatement(std::unique_ptr<Expression>((Expression*) expression));
+    return new ReturnStatement(std::unique_ptr<Expression>(static_cast<Expression *>(expression)));
 }
 
 FunctionDecStatement* LRParser::createFunctionDecStatement(void* identifierToken, void* identifierList, void* bodyMultiStatement) {
-    auto* identifier = (Token*) identifierToken;
-    auto identifiers = (std::vector<Identifier>*) identifierList;
-    auto stmt = new FunctionDecStatement {
+    const auto* identifier = static_cast<Token *>(identifierToken);
+    const auto identifiers = static_cast<std::vector<Identifier> *>(identifierList);
+    const auto stmt = new FunctionDecStatement {
         identifier->value,
         *identifiers,
-        std::unique_ptr<MultiStatement>((MultiStatement*) bodyMultiStatement),
+        std::unique_ptr<MultiStatement>(static_cast<MultiStatement *>(bodyMultiStatement)),
     };
     delete identifier;
     delete identifiers;
@@ -196,14 +191,14 @@ FunctionDecStatement* LRParser::createFunctionDecStatement(void* identifierToken
 
 FunctionCallStatement* LRParser::createFunctionCallStatement(void* functionCall) {
     return new FunctionCallStatement {
-        std::unique_ptr<FunctionCall>((FunctionCall*) functionCall),
+        std::unique_ptr<FunctionCall>(static_cast<FunctionCall *>(functionCall)),
     };
 }
 
 FunctionCall* LRParser::createFunctionCall(void* identifierToken, void* expressionList) {
-    auto* identifier = (Token*) identifierToken;
-    auto* list = (std::vector<std::unique_ptr<Expression>>*) expressionList;
-    auto func = new FunctionCall {
+    const auto* identifier = static_cast<Token *>(identifierToken);
+    auto* list = static_cast<std::vector<std::unique_ptr<Expression> > *>(expressionList);
+    const auto func = new FunctionCall {
         identifier->value,
         std::move(*list),
     };
@@ -212,8 +207,8 @@ FunctionCall* LRParser::createFunctionCall(void* identifierToken, void* expressi
     return func;
 }
 
-void LRParser::saveAST(void *multiStatement) {
-    parsedAST = std::unique_ptr<MultiStatement>((MultiStatement*) multiStatement);
+void LRParser::saveAST(void *multistatement) {
+    parsedAST = std::unique_ptr<MultiStatement>(static_cast<MultiStatement *>(multistatement));
 }
 
 std::unique_ptr<MultiStatement> LRParser::getAST() {
@@ -221,9 +216,9 @@ std::unique_ptr<MultiStatement> LRParser::getAST() {
 }
 LRParser::LRParser(std::string source) : source(std::move(source)) {}
 
-void LRParser::throwParserError(const Token& errorToken, State currentState) {
+void LRParser::throwParserError(const Token& errorToken, const State currentState) const {
     std::stringstream message;
-    std::string messageStart = "Syntax error at line " + std::to_string(errorToken.line) + ": ";
+    const std::string messageStart = "Syntax error at line " + std::to_string(errorToken.line) + ": ";
     message << std::endl << messageStart;
 
     std::string errorLine;
@@ -251,13 +246,13 @@ void LRParser::throwParserError(const Token& errorToken, State currentState) {
     int expectedAmount = 0;
     for (int i = 0; i < table.nrOfActions; ++i){
         if (entry.action(i).actionType != LRTable::ActionType::NONE) {
-            auto expectedTokenType = static_cast<TokenType>(i);
-            for (const auto &valueToType : TokenMap::fixedTokenMap) {
-                if (valueToType.second == expectedTokenType) {
+            const auto expectedTokenType = static_cast<TokenType>(i);
+            for (const auto &[token, type] : TokenMap::fixedTokenMap) {
+                if (type == expectedTokenType) {
                   if (expectedAmount != 0){
                     message << ", ";
                   }
-                  message << "'" << valueToType.first << "'";
+                  message << "'" << token << "'";
                   ++expectedAmount;
                 }
             }

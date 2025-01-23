@@ -37,7 +37,7 @@ std::optional<Primitive> Interpreter::executeStatement(Statement &statement) {
             executeAssignStatement(static_cast<AssignStatement&>(statement));
             break;
         case Statement::Type::DEC:
-            executeAssignStatement(*(static_cast<DeclareStatement&>(statement)).assignStatement, true);
+            executeAssignStatement(*static_cast<DeclareStatement&>(statement).assignStatement, true);
             break;
         case Statement::Type::IF:
             return executeIfStatement(static_cast<IfStatement&>(statement));
@@ -84,6 +84,7 @@ std::optional<Primitive> Interpreter::executeWhileStatement(const WhileStatement
         auto optionalReturn = executeMultiStatement(*statement.body);
         if (optionalReturn.has_value()) return optionalReturn;
     }
+    return {};
 }
 
 void Interpreter::executeFunctionDeclare(FunctionDecStatement &statement) {

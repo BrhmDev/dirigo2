@@ -45,6 +45,10 @@ for (file in files) {
   copy(file, "photos2");
 }
 
+for (file in dir("photos")){
+    remove(file);
+}
+
 
 func doThing(a, b) {
   print(a);

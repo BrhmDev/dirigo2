@@ -86,6 +86,16 @@ void Interpreter::NativeFunctions::copy(const Primitive& oldAddress, const Primi
     std::filesystem::copy(oldAddress.asString().c_str(), (newAddress.asString() + "/" + fileName).c_str());
 }
 
+void Interpreter::NativeFunctions::remove(const Primitive& file) {
+    if (file.type != PrimitiveType::STRING) {
+        throw std::invalid_argument("Invalid argument type for remove().");
+    }
+    if (!std::filesystem::exists(file.asString())) {
+        throw std::invalid_argument("Location does not exist.");
+    }
+    std::filesystem::remove_all(file.asString());
+}
+
 Primitive Interpreter::NativeFunctions::enumerate(const Primitive& begin, const Primitive& end) {
     if (begin.type != PrimitiveType::INT || end.type != PrimitiveType::INT) {
         throw std::invalid_argument("Invalid argument type for enumerate().");

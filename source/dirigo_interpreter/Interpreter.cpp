@@ -176,6 +176,10 @@ std::optional<Primitive> Interpreter::executeNativeFunctionCall(const NativeFunc
             ensureArgumentCount(arguments, 2);
             NativeFunctions::copy(arguments[0], arguments[1]);
             break;
+        case NativeFunctions::FunctionName::REMOVE:
+            ensureArgumentCount(arguments, 1);
+            NativeFunctions::remove(arguments[0]);
+            break;
         default:
             throw std::invalid_argument("Native function doesn't exist.");
     }

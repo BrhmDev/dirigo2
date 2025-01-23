@@ -50,7 +50,7 @@ private:
 
     static std::vector<std::unique_ptr<Expression>> * addToExpressionList(void *expressionList, void *expression);
 
-    static std::vector<std::unique_ptr<Expression>> * createExpressionList(void *expression);
+    static std::vector<std::unique_ptr<Expression>> * createExpressionList(void *expression = nullptr);
 
     static MultiStatement *addToMultiStatement(void *multiStatement, void *statement);
 

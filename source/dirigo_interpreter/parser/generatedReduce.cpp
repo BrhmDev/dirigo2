@@ -183,6 +183,12 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = createAssignStatement(frames[0].node, frames[2].node);
 			break;
 		case 58:
+			resultFrame->node = frames[0].node;
+			break;
+		case 59:
+			resultFrame->node = createExpressionList();
+			break;
+		case 60:
 			resultFrame->node = frames[1].node;
 			break;
 		default:

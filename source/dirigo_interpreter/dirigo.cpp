@@ -18,18 +18,35 @@ int main(int argc, char* argv[]) {
         std::cerr << "Cannot read file.";
         return 1;
     }
-    Lexer lexer(f.getContent());
-    auto tokens = lexer.tokenize();
+    std::vector<Token> tokens;
+    try {
+        Lexer lexer(f.getContent());
+        tokens = lexer.tokenize();
+    } catch (std::exception& e) {
+        std::cerr << "Dirigo lexer exception: " << std::endl << e.what();
+        return 0;
+    }
 
     LRParser parser(f.getContent());
 
     auto tablePath = programDir.append("table.bin");
     parser.loadTableFromFile(tablePath);
 
-    parser.parse(tokens);
+    try {
+        parser.parse(tokens);
+    } catch (std::exception& e) {
+        std::cerr << "Dirigo parsing exception: " << std::endl << e.what();
+        return 0;
+    }
 
-    std::cout << "Interpreting..." << std::endl;
     Interpreter interpreter;
-    interpreter.run(parser.getAST());
+
+    try {
+        interpreter.run(parser.getAST());
+        std::cout << std::endl << "Program finished.";
+    } catch (std::exception& e) {
+        std::cerr << std::endl << "Runtime exception : " << std::endl << e.what();
+        return 0;
+    }
     return 0;
 }

@@ -243,7 +243,8 @@ void LRParser::throwParserError(const Token& errorToken, const State currentStat
     size_t pos = 0;
     size_t line = 1;
     while (pos < source.size() && line <= errorToken.line){
-        if (source[pos] == '\r') ++line;
+        if (source[pos] == '\n') ++line;
+        else if (source[pos] == '\r') {}
         else if (line == errorToken.line && source[pos] != '\n') {
             messageStart.push_back(source[pos]);
             if (pos < errorToken.startPos){

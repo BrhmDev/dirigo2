@@ -45,9 +45,22 @@ Primitive Interpreter::NativeFunctions::dir(const Primitive& value) {
 }
 
 void Interpreter::NativeFunctions::move(const Primitive& oldAddress, const Primitive& newAddress) {
+    if (oldAddress.type != PrimitiveType::STRING || newAddress.type != PrimitiveType::STRING) {
+        throw std::invalid_argument("Invalid argument type for move().");
+    }
     if (!std::filesystem::exists(oldAddress.asString())) {
         throw std::invalid_argument("Location does not exist.");
     }
-    std::cout << newAddress.asString() << std::endl;
     rename(oldAddress.asString().c_str(), newAddress.asString().c_str());
+}
+
+Primitive Interpreter::NativeFunctions::enumerate(const Primitive& begin, const Primitive& end) {
+    if (begin.type != PrimitiveType::INT || end.type != PrimitiveType::INT) {
+        throw std::invalid_argument("Invalid argument type for enumerate().");
+    }
+    std::vector<Primitive> result = {};
+    for (int i = begin.asInt(); i < end.asInt(); i++) {
+        result.emplace_back(PrimitiveType::INT, i);
+    }
+    return {PrimitiveType::LIST, result};
 }

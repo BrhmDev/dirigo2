@@ -46,9 +46,10 @@ class Interpreter {
     class NativeFunctions {
     public:
         enum class FunctionName {
-            PRINT,
             DIR,
+            ENUMERATE,
             MOVE,
+            PRINT,
         };
 
         static void print(const Primitive &value, const Primitive& newLine);
@@ -57,9 +58,12 @@ class Interpreter {
 
         static void move(const Primitive& oldAddress, const Primitive& newAddress);
 
+        static Primitive enumerate(const Primitive& begin, const Primitive& end);
+
         const static inline std::map<std::string, FunctionName> map = {{"print", FunctionName::PRINT},
                                                                         {"dir", FunctionName::DIR},
-                                                                        {"move", FunctionName::MOVE}
+                                                                        {"move", FunctionName::MOVE},
+                                                                        {"enumerate", FunctionName::ENUMERATE}
         };
     };
 

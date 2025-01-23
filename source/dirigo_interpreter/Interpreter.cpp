@@ -199,6 +199,9 @@ std::optional<Primitive> Interpreter::executeNativeFunctionCall(const NativeFunc
             ensureArgumentCount(arguments, 2);
             NativeFunctions::move(arguments[0], arguments[1]);
             break;
+        case NativeFunctions::FunctionName::ENUMERATE:
+            ensureArgumentCount(arguments, 2);
+            return NativeFunctions::enumerate(arguments[0], arguments[1]);
         default:
             throw std::invalid_argument("Native function doesn't exist.");
     }

@@ -1,4 +1,4 @@
-for (num in 5) {
+for (num in enumerate(0, 5)) {
     print(num, true);
 }
 print("\n", true);

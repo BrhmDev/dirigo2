@@ -1,7 +1,6 @@
 #ifndef MB_CFG_H
 #define MB_CFG_H
 
-
 #include <string>
 #include <set>
 #include <map>
@@ -83,6 +82,5 @@ namespace Grammar {
 
     };
 }
-
 
 #endif //MB_CFG_H

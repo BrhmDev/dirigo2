@@ -1,7 +1,5 @@
-
 #ifndef MB_PROJECT_LRTABLEGENERATOR_H
 #define MB_PROJECT_LRTABLEGENERATOR_H
-
 
 #include <vector>
 #include "CFG/CFG.h"

@@ -1,12 +1,10 @@
-
+#ifndef MB_PROJECT_LRTABLE_H
+#define MB_PROJECT_LRTABLE_H
 
 #include <cstdint>
 #include <vector>
 #include <set>
 #include "CFG/CFG.h"
-
-#ifndef MB_PROJECT_LRTABLE_H
-#define MB_PROJECT_LRTABLE_H
 
 using State = int32_t;
 

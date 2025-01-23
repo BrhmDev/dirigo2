@@ -1,10 +1,5 @@
-//
-// Created by joachimverleysen on 11/8/24.
-//
-
 #ifndef MB_PROJECT_FILEREADER_H
 #define MB_PROJECT_FILEREADER_H
-
 
 #include <iostream>
 #include <fstream>
@@ -40,6 +35,5 @@ public:
     }
 
 };
-
 
 #endif //MB_PROJECT_FILEREADER_H

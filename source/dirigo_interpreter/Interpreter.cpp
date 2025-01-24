@@ -112,13 +112,17 @@ std::optional<Primitive> Interpreter::executeForStatement(const ForStatement& st
 
 void Interpreter::executeFunctionDeclare(const FunctionDecStatement& statement) {
     const std::string funcName = statement.identifier;
+    auto it = declaredFunctions.find(funcName);
+    if (it != declaredFunctions.end()) {
+        throw std::runtime_error("Function \"" + funcName + "\" is already declared.");
+    }
     std::vector<Identifier> argList = statement.argIdentifiers;
 
     std::vector<std::string> argIdentifiers;
     for (const auto& arg : argList) {
         argIdentifiers.push_back(arg);
     }
-    declaredFunctions.emplace(funcName, Function{argIdentifiers, *statement.body});
+    declaredFunctions.emplace_hint(it, funcName, Function{argIdentifiers, *statement.body});
 }
 
 std::optional<Primitive> Interpreter::executeFunctionCall(FunctionCall& statement) {

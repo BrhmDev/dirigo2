@@ -1,4 +1,5 @@
 #include "Interpreter.h"
+#include "../FileReader.h"
 #include <iostream>
 #include <filesystem>
 
@@ -14,7 +15,7 @@ void Interpreter::NativeFunctions::print(const Primitive& value, const Primitive
             std::cout << "[";
             auto& list = value.asList();
             for (auto it = list.begin(); it < list.end(); ++it) {
-                print(*it, Primitive(PrimitiveType::INT, 0));
+                print(*it, Primitive(false));
                 if (it + 1 != list.end()) {
                     std::cout << ", ";
                 }
@@ -41,7 +42,7 @@ Primitive Interpreter::NativeFunctions::dir(const Primitive& value) {
     for (const auto &entry : std::filesystem::directory_iterator(value.asString())) {
         result.emplace_back(PrimitiveType::STRING, entry.path().string());
     }
-    return {PrimitiveType::LIST, result};
+    return Primitive {result};
 }
 
 void Interpreter::NativeFunctions::move(const Primitive& oldAddress, const Primitive& newAddress) {
@@ -109,10 +110,10 @@ Primitive Interpreter::NativeFunctions::enumerate(const Primitive& begin, const 
 
 Primitive Interpreter::NativeFunctions::length(const Primitive& primitive) {
     if (primitive.type == PrimitiveType::STRING) {
-        return {PrimitiveType::INT, static_cast<int>(primitive.asString().size())};
+        return Primitive {static_cast<int>(primitive.asString().size())};
     }
     if (primitive.type == PrimitiveType::LIST) {
-        return {PrimitiveType::INT, static_cast<int>(primitive.asList().size())};
+        return Primitive {static_cast<int>(primitive.asList().size())};
     }
     throw std::invalid_argument("Invalid argument type for length().");
 }
@@ -125,4 +126,21 @@ Primitive Interpreter::NativeFunctions::listAdd(Primitive& list, const Primitive
     result.push_back(element);
     list.value = std::move(result);
     return list;
+}
+
+Primitive Interpreter::NativeFunctions::readFile(Primitive& file) {
+    FileReader f(file.asString());
+    if (!f.readFile()) {
+        throw std::runtime_error("File with name: " + file.asString() + ", could not be read in readFile().");
+    }
+    return Primitive(f.getContent());
+}
+
+Primitive Interpreter::NativeFunctions::stringToInt(Primitive& str) {
+    const std::string& value = str.asString();
+    try {
+        return Primitive(std::stoi(value));
+    } catch (std::exception& e) {
+        throw std::runtime_error("Failed to convert string to int in stringToInt().");
+    }
 }

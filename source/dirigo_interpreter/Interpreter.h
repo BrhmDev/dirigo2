@@ -62,6 +62,8 @@ class Interpreter {
             MOVE,
             PRINT,
             REMOVE,
+            READFILE,
+            STRING_TO_INT,
         };
 
         static void print(const Primitive &value, const Primitive& newLine);
@@ -87,8 +89,14 @@ class Interpreter {
                                                                         {"length", FunctionName::LENGTH},
                                                                         {"copy", FunctionName::COPY},
                                                                         {"remove", FunctionName::REMOVE},
-                                                                        {"listAdd", FunctionName::LISTADD}
+                                                                        {"listAdd", FunctionName::LISTADD},
+                                                                        {"readFile", FunctionName::READFILE},
+                                                                        {"stringToInt", FunctionName::STRING_TO_INT},
         };
+
+        static Primitive readFile(Primitive &file);
+
+        static Primitive stringToInt(Primitive &str);
     };
 
 public:

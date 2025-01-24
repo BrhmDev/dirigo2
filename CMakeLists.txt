@@ -47,4 +47,4 @@ add_custom_target(update_dirigo_table
         DEPENDS parserGenerator
 )
 
-configure_file(source/dirigo_interpreter/standard_library/standard_library.dg ./dirigo COPYONLY) # Copy library.dg file to executable directory
+configure_file(source/dirigo_interpreter/standard_library/standard_library.dg ./dirigo/ COPYONLY) # Copy library.dg file to executable directory

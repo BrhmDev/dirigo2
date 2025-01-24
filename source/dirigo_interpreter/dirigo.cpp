@@ -22,7 +22,12 @@ int main(int argc, char* argv[]) {
     Lexer lexer;
 
     LRParser parser(f.getContent());
-    parser.loadTableFromFile(programDir/"table.bin");
+    try {
+        parser.loadTableFromFile(programDir/"table.bin");
+    } catch (std::exception& e) {
+        std::cerr << "Failed to load parsing table (table.bin).";
+        return 1;
+    }
 
     std::unique_ptr<MultiStatement> completeProgram;
 

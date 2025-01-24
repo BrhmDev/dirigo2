@@ -116,13 +116,7 @@ void Interpreter::executeFunctionDeclare(const FunctionDecStatement& statement) 
     if (it != declaredFunctions.end()) {
         throw std::runtime_error("Function \"" + funcName + "\" is already declared.");
     }
-    std::vector<Identifier> argList = statement.argIdentifiers;
-
-    std::vector<std::string> argIdentifiers;
-    for (const auto& arg : argList) {
-        argIdentifiers.push_back(arg);
-    }
-    declaredFunctions.emplace_hint(it, funcName, Function{argIdentifiers, *statement.body});
+    declaredFunctions.emplace_hint(it, funcName, Function {statement.argIdentifiers, *statement.body});
 }
 
 std::optional<Primitive> Interpreter::executeFunctionCall(FunctionCall& statement) {

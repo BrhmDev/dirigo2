@@ -111,6 +111,9 @@ std::vector<std::unique_ptr<Expression>> * LRParser::addToExpressionList(void* e
 }
 
 std::vector<std::string> * LRParser::createIdentifierList(void* identifierToken) {
+    if (identifierToken == nullptr) {
+        return new std::vector<std::string>();
+    }
     const auto* identifier = static_cast<Token *>(identifierToken);
     const auto result = new std::vector {identifier->value};
     delete identifier;

@@ -44,7 +44,7 @@ private:
 
     void saveAST(void* multistatement);
 
-    static std::vector<std::string> * createIdentifierList(void *identifierToken);
+    static std::vector<std::string> * createIdentifierList(void *identifierToken = nullptr);
 
     static void *addToIdentifierList(void *identifierList, void *identifierToken);
 

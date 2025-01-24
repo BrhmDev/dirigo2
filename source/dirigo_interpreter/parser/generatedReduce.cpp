@@ -174,21 +174,24 @@ void PARSER::OnReduce(size_t production, const std::vector<ParseFrame>& frames, 
 			resultFrame->node = createIdentifierList(frames[0].node);
 			break;
 		case 55:
-			resultFrame->node = createFunctionDecStatement(frames[1].node, frames[3].node, frames[5].node);
+			resultFrame->node = createIdentifierList();
 			break;
 		case 56:
-			resultFrame->node = createDeclareStatement(frames[1].node);
+			resultFrame->node = createFunctionDecStatement(frames[1].node, frames[3].node, frames[5].node);
 			break;
 		case 57:
-			resultFrame->node = createAssignStatement(frames[0].node, frames[2].node);
+			resultFrame->node = createDeclareStatement(frames[1].node);
 			break;
 		case 58:
-			resultFrame->node = frames[0].node;
+			resultFrame->node = createAssignStatement(frames[0].node, frames[2].node);
 			break;
 		case 59:
-			resultFrame->node = createExpressionList();
+			resultFrame->node = frames[0].node;
 			break;
 		case 60:
+			resultFrame->node = createExpressionList();
+			break;
+		case 61:
 			resultFrame->node = frames[1].node;
 			break;
 		default:

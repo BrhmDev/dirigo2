@@ -78,10 +78,11 @@ start: <program>
 <expr_list> => <EXPR> %COMMA% <expr_list> {$$ = addToExpressionList($3, $1);}
     | <EXPR> {$$ = createExpressionList($1);}
 
-<function_call> => %IDENTIFIER% %LEFT_PAREN% <expr_list> %RIGHT_PAREN% {$$ = createFunctionCall($1, $3);}
+<function_call> => %IDENTIFIER% %LEFT_PAREN% <expr_list_nullable> %RIGHT_PAREN% {$$ = createFunctionCall($1, $3);}
 
 <identifier_list> => %IDENTIFIER% %COMMA% <identifier_list> {$$ = addToIdentifierList($3, $1);}
     | %IDENTIFIER% {$$ = createIdentifierList($1);}
+    | e {$$ = createIdentifierList();}
 
 #function declaration statement
 <function_dec_stmt> => %KEYWORD_FUNCTION% %IDENTIFIER% %LEFT_PAREN% <identifier_list> %RIGHT_PAREN% <STMT_BLOCK> {$$ = createFunctionDecStatement($2, $4, $6);}

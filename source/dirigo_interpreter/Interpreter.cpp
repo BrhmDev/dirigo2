@@ -229,6 +229,7 @@ Primitive Interpreter::getExpressionValue(Expression& expr) {
         case Expression::Type::BINARY_OPERATOR:
             return getBinaryOperatorExpressionValue(static_cast<BinaryOperatorExpression&>(expr));
     }
+    throw;
 }
 
 Primitive Interpreter::getSingleTokenExpressionValue(SingleTokenExpression& expr) {

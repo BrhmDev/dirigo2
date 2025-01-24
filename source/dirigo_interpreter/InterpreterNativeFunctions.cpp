@@ -55,14 +55,8 @@ void Interpreter::NativeFunctions::move(const Primitive& oldAddress, const Primi
     if (!std::filesystem::exists(newAddress.asString())) {
         std::filesystem::create_directory(newAddress.asString());
     }
-    std::string fileName = "";
-    for (int i = oldAddress.asString().size()-1; i >= 0; --i) {
-        if (oldAddress.asString()[i] != '/') {
-            fileName = oldAddress.asString()[i] + fileName;
-        } else {
-            break;
-        }
-    }
+    std::string old = oldAddress.asString();
+    std::string fileName = old.substr(old.find_last_of("/\\"));
     rename(oldAddress.asString().c_str(), (newAddress.asString() + "/" + fileName).c_str());
 }
 
@@ -76,15 +70,9 @@ void Interpreter::NativeFunctions::copy(const Primitive& oldAddress, const Primi
     if (!std::filesystem::exists(newAddress.asString())) {
         std::filesystem::create_directory(newAddress.asString());
     }
-    std::string fileName;
-    for (int i = oldAddress.asString().size()-1; i >= 0; --i) {
-        if (oldAddress.asString()[i] != '/') {
-            fileName = oldAddress.asString()[i] + fileName;
-        } else {
-            break;
-        }
-    }
-    std::filesystem::copy(oldAddress.asString().c_str(), (newAddress.asString() + "/" + fileName).c_str());
+    std::string old = oldAddress.asString();
+    std::string fileName = old.substr(old.find_last_of("/\\"));
+    std::filesystem::copy(oldAddress.asString().c_str(), (newAddress.asString() + "/" + fileName).c_str(), std::filesystem::copy_options::overwrite_existing);
 }
 
 void Interpreter::NativeFunctions::remove(const Primitive& file) {
